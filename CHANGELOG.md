@@ -1,0 +1,35 @@
+# Changes
+
+*[Deutsch](CHANGELOG.de.md)*
+
+Programs written for an earlier version 1.x compile unchanged with every later one.
+
+## 1.5.0
+
+- Pictures and complete GUIs from SVG also in C, C# and other languages, with `asmui_svg.dll`
+- `asmui.dll` now has the functions for pictures, for example `ImageCreate`, `ControlSetPicture` and `ListSetPicture`
+- New error code `#ErrorCode_WrongVersion` if the two DLLs do not match
+
+## 1.4.0
+
+- `asmui.dll` for C, C++, C# and other languages
+
+## 1.3.0
+
+- Smooth transitions: `AnimationEnable`
+- Tabs the user can close and move: `TabsSetClosable`, `TabsSetMovable`
+- Drag and drop of text and files, also with other programs: `DropEnable`, `DragEnable`, `DragStart`
+
+## 1.2.0
+
+- Zoom in pie charts and a time axis for horizontal bars
+- New event `#Event_Zoom`
+- Screen readers learn how far an editor is scrolled and can scroll it
+
+## 1.1.0
+
+- Charts: stacked and horizontal bars, time axis, zoom
+
+## 1.0.0
+
+- First version with a fixed interface
