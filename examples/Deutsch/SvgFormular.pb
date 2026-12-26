@@ -3,7 +3,7 @@
 ; Die Datei lässt sich in Inkscape ändern: Rechtecke verschieben, speichern, Programm neu starten. Ihre Farben
 ; sind Farbmuster wie "theme-accent", deshalb passt sie zu Hell, Dunkel und hohem Kontrast.
 EnableExplicit
-XIncludeFile "../AsmUI/AsmUI_Svg.pbi"
+XIncludeFile "../../AsmUI/AsmUI_Svg.pbi"
 
 Global view
 

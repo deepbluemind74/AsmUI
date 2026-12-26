@@ -2,7 +2,7 @@
 ;
 ; Die Bilder stehen hier als Text im Programm, aus einer Datei liest sie AUISvg::Load("bild.svg").
 EnableExplicit
-XIncludeFile "../AsmUI/AsmUI_Svg.pbi"
+XIncludeFile "../../AsmUI/AsmUI_Svg.pbi"
 
 ; Ein Icon aus Linien. currentColor ist die Textfarbe des Controls und folgt so dem Design
 Procedure Icon(path$)

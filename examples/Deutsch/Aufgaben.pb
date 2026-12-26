@@ -3,7 +3,7 @@
 ; Das Menü öffnet der Button unten oder ein Rechtsklick auf die Liste. Die Reihenfolge ändert der Benutzer mit der Maus,
 ; also mit Drag-and-drop innerhalb der Liste, oder mit dem Menü.
 EnableExplicit
-XIncludeFile "../AsmUI/AsmUI.pbi"
+XIncludeFile "../../AsmUI/AsmUI.pbi"
 
 Global view, tasks, menu, remove, clear, up, down
 

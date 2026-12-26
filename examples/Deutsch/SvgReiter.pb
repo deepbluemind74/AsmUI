@@ -2,7 +2,7 @@
 ;
 ; Auch die Überschrift steht als Text im SVG. Sie wird mit gezeichnet und wächst nicht mit dem Fenster.
 EnableExplicit
-XIncludeFile "../AsmUI/AsmUI_Svg.pbi"
+XIncludeFile "../../AsmUI/AsmUI_Svg.pbi"
 
 Global view
 

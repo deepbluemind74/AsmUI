@@ -3,7 +3,7 @@
 ; Die Dateien sind erfunden, echte lassen sich aus dem Explorer in die Liste ziehen. Alt+D öffnet das Menü Datei, in der Liste wählen Strg, Umschalt und Strg+A
 ; mehrere Einträge.
 EnableExplicit
-XIncludeFile "../AsmUI/AsmUI_Svg.pbi"
+XIncludeFile "../../AsmUI/AsmUI_Svg.pbi"
 
 Global view, files, count, remove, all
 

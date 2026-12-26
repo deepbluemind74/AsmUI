@@ -3,7 +3,7 @@
 //
 //   C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /platform:x64 /target:winexe SvgForm.cs AsmView.cs ..\..\..\AsmUI\dll\AsmUI.cs ..\..\..\AsmUI\dll\AsmUI_Svg.cs
 //
-// To run it, put asmui.dll, asmui_svg.dll and examples\en\form.svg next to SvgForm.exe.
+// To run it, put asmui.dll, asmui_svg.dll and examples\English\form.svg next to SvgForm.exe.
 
 using System;
 using System.Drawing;

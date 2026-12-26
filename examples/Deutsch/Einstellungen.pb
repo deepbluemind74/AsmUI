@@ -2,7 +2,7 @@
 ;
 ; Titel und Buttons stehen fest, dazwischen scrollt eine lange Seite: mit Mausrad, Leiste oder Tab.
 EnableExplicit
-XIncludeFile "../AsmUI/AsmUI.pbi"
+XIncludeFile "../../AsmUI/AsmUI.pbi"
 
 Global view, area, page
 

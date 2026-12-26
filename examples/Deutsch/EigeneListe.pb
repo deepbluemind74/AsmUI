@@ -3,7 +3,7 @@
 ; Die Personen sind erfunden, ihre Bilder zeichnet das Programm. Der Button oder die Eingabetaste in der Liste setzt ein
 ; Foto aus einer Datei ein. Strg+Plus, Strg+Minus und Strg+0 ändern den Zoom, ebenso Strg+Mausrad über der Liste.
 EnableExplicit
-XIncludeFile "../AsmUI/AsmUI.pbi"
+XIncludeFile "../../AsmUI/AsmUI.pbi"
 
 #Row = 56 ; Höhe einer Zeile
 

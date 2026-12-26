@@ -3,7 +3,7 @@
 ; Mit der Maus oder nach einem Klick mit den Pfeiltasten von Wert zu Wert gehen, auch ein Screenreader liest sie so vor.
 ; In der Auslastung vergrößert das Mausrad, Ziehen verschiebt; ebenso Plus, Minus und 0.
 EnableExplicit
-XIncludeFile "../AsmUI/AsmUI_Chart.pbi"
+XIncludeFile "../../AsmUI/AsmUI_Chart.pbi"
 
 Global view
 

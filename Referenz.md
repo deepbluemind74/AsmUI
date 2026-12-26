@@ -1317,7 +1317,7 @@ EndIf
 - **Waagerecht scrollen:** Sind die Spalten zusammen breiter als die Tabelle, erscheint unten eine zweite Leiste. Dazu gehören
   `ControlSetScrollX` und `ControlGetScrollX`.
 
-Ein fertiges Beispiel ist `examples\Tabelle.pb`.
+Ein fertiges Beispiel ist `examples\Deutsch\Tabelle.pb`.
 
 ### TableCreate
 
@@ -1751,7 +1751,7 @@ Ein Rechtsklick, die Menütaste oder Umschalt+F10 öffnen im Textfeld ein Kontex
 Windows deutsch eingestellt ist, sonst englisch; die Windows-Funktion `SetThreadUILanguage` ändert das für das Programm, in
 PureBasic mit `Import "kernel32.lib"`. Bei
 allen anderen Controls bekommt das übergeordnete Fenster die Nachricht `#WM_CONTEXTMENU`. Dort lässt sich mit
-`MenuShow` ein eigenes Menü öffnen, siehe `examples\Aufgaben.pb`.
+`MenuShow` ein eigenes Menü öffnen, siehe `examples\Deutsch\Aufgaben.pb`.
 
 `TextFieldReplace` fügt Text am Cursor ein oder ersetzt die Auswahl, auch im Editor. Anders als nach `ControlSetText` kann der Benutzer
 das mit Strg+Z zurücknehmen. So wird alles auf einmal ersetzt, als ein Schritt:
@@ -1832,7 +1832,7 @@ waren. Eine Zeile mit mehr als 4096 Zeichen teilt der Editor auch ohne Umbruch, 
 Für ein Protokoll ist `EditorAppend` der richtige Weg. `ControlSetText` mit dem ganzen Text baut alles neu auf, setzt den Cursor
 an den Anfang und leert den Verlauf.
 
-Ein fertiges Beispiel ist `examples\Notizen.pb`.
+Ein fertiges Beispiel ist `examples\Deutsch\Notizen.pb`.
 
 ## Zahlenfeld
 
@@ -2046,7 +2046,7 @@ Es sind dieselben Farben wie bei `ThemeGetColor`. Es gibt zwei Schreibweisen, be
 ```
 
 Einen vertippten Namen nennt `AUISvg::Report()` als `Farbe --theme-akzent`. Was bei hohem Kontrast gilt, steht unter „Hoher
-Kontrast“. Beispiele sind `examples\SvgFormular.pb` mit Farbmustern und `examples\SvgReiter.pb` mit Variablen.
+Kontrast“. Beispiele sind `examples\Deutsch\SvgFormular.pb` mit Farbmustern und `examples\Deutsch\SvgReiter.pb` mit Variablen.
 
 ### AUISvg::Load
 
@@ -2197,7 +2197,7 @@ oben. Der Hintergrund liegt immer unter allen Controls.
 Doppelte, unvollständige und vermutlich vertippte Namen nennt `AUISvg::Report()`, von mehreren gleichen
 Namen entsteht nur das erste Control, auch wenn sie in verschiedenen Behältern liegen. Ausgeblendete Elemente
 ergeben kein Control, außer Seiten. Fertige Beispiele sind
-`examples\SvgFormular.pb` und `examples\SvgReiter.pb`.
+`examples\Deutsch\SvgFormular.pb` und `examples\Deutsch\SvgReiter.pb`.
 
 Das Handle verhält sich wie das einer Zeile oder Spalte: `LayoutFill`, `LayoutAdd` in ein anderes Layout und
 `ControlResize` funktionieren, eigene Einträge nimmt es nicht an. `AUI::ObjectFree` entfernt die Oberfläche
@@ -2291,7 +2291,7 @@ AUI::LayoutFill(seite, 20)
 Beim Ändern der Fenstergröße genügt ein `AUI::ViewResize()`, am besten in einer Prozedur, die
 `BindEvent(#PB_Event_SizeWindow, …)` aufruft: So läuft es schon, während der Benutzer am Rand zieht. Die
 Tab-Reihenfolge ist die, in der die Controls angelegt wurden. Fertig zum Ausprobieren steht das im
-Beispiel `examples\Formular.pb`.
+Beispiel `examples\Deutsch\Formular.pb`.
 
 ### RowCreate
 
@@ -2906,7 +2906,7 @@ AUI::ControlSetRange(sterne, 0, 5)
 ```
 
 Mehr ist nicht nötig: Die Pfeiltasten, der Fokus und die Meldung `#Event_Change` kommen von der Rolle. Ein größeres
-Beispiel ist `examples\EigeneControls.pb`.
+Beispiel ist `examples\Deutsch\EigeneControls.pb`.
 
 | Konstante | Bedeutung |
 |---|---|
@@ -3232,7 +3232,7 @@ AUI::CustomSetRowCount(playlist, anzahl)
 - **Geänderte Daten:** Nach jeder Änderung an den Zeilen `CustomSetRowCount` aufrufen, auch wenn ihre Zahl gleich bleibt. Sind
   sie auch anders zu zeichnen, gehört `CustomRedraw` dazu.
 
-Ein größeres Beispiel ist `examples\EigeneListe.pb`, ein Adressbuch mit Fotos, eigenen Schriften, Suchfeld und Zoom.
+Ein größeres Beispiel ist `examples\Deutsch\EigeneListe.pb`, ein Adressbuch mit Fotos, eigenen Schriften, Suchfeld und Zoom.
 
 `#Role_Text` ist für Text, den das Programm selbst zeichnet, zum Beispiel eine große Uhr oder eine Laufschrift. Ein Screenreader
 liest den Text des Controls vor. `ControlSetText` hält ihn aktuell, und mit `ControlSetAccessibleLive` sagt der Screenreader jede
@@ -4178,14 +4178,14 @@ Außerdem gilt für beide DLLs:
 - **Eigene Controls** gehen ebenso, `AUI_CustomProc` in `asmui.h` und `AUI.CustomProc` in `AsmUI.cs` zeigen die Parameter.
 - **Ausnahmen:** Aus einem Rückruf darf in C++ und C# keine Ausnahme nach außen dringen, sie muss vorher abgefangen sein.
 - **Tasten:** Schleifen mit `IsDialogMessage()` brauchen nichts weiter. Windows Forms behält Pfeiltasten und Eingabetaste sonst für sich, die Klasse
-  `AsmView` in `examples\dll\AsmView.cs` ändert das und lässt sich so übernehmen.
+  `AsmView` in `examples\Deutsch\dll\AsmView.cs` ändert das und lässt sich so übernehmen.
 - **Drag-and-drop:** Vor `DropEnable` gehört in C einmal `OleInitialize(NULL)`. In Windows Forms genügt `[STAThread]` über `Main` zusammen mit
   `Application.OleRequired()`.
 - **Entladen:** `FreeLibrary()` lässt `asmui.dll` im Speicher, bis das Programm endet. Ein Screenreader darf sie noch benutzen. `asmui_svg.dll`
   verschwindet wirklich, ihre Bilder und Oberflächen bleiben.
 - **Nicht enthalten** sind Diagramme.
 
-Fertige Beispiele stehen in `examples\dll`: `HalloWelt.c` und `HalloWelt.cs` nur mit `asmui.dll`, `SvgFormular.c` und `SvgFormular.cs` mit einer
+Fertige Beispiele stehen in `examples\Deutsch\dll`: `HalloWelt.c` und `HalloWelt.cs` nur mit `asmui.dll`, `SvgFormular.c` und `SvgFormular.cs` mit einer
 Oberfläche aus SVG.
 
 ## Grenzen dieser Version

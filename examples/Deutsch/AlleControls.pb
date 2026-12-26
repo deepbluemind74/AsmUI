@@ -3,7 +3,7 @@
 ; Tab und Umschalt+Tab wechseln das Control, Strg+Tab die Seite, Alt öffnet die Menüleiste. Welche Tasten es sonst gibt,
 ; steht in der Referenz unter „Tastatur“. Eigene Controls zeigt EigeneControls.pb, Diagramme zeigt Diagramme.pb.
 EnableExplicit
-XIncludeFile "../AsmUI/AsmUI_Svg.pbi"
+XIncludeFile "../../AsmUI/AsmUI_Svg.pbi"
 
 #W = 560 : #H = 440
 Define view, bar, menu, light, dark, system, quit, tabs, page, status, group, popup, first, second

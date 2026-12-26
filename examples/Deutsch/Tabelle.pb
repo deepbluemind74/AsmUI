@@ -3,7 +3,7 @@
 ; Die Artikel sind erfunden. Ein Klick auf eine Überschrift sortiert, am Rand einer Überschrift zieht man die
 ; Spalte breiter. Umschalt+Mausrad oder Pfeil links und rechts scrollen waagerecht.
 EnableExplicit
-XIncludeFile "../AsmUI/AsmUI.pbi"
+XIncludeFile "../../AsmUI/AsmUI.pbi"
 
 ; Spalten der Tabelle
 Enumeration

@@ -1,7 +1,7 @@
 ﻿/* HalloWelt.c - AsmUI in C, nur mit asmui.dll. Übersetzen in diesem Ordner:
 
-   gcc HalloWelt.c -municode -mwindows -I..\..\AsmUI\dll ..\..\AsmUI\dll\asmui.lib -o HalloWelt.exe
-   cl /utf-8 HalloWelt.c /I..\..\AsmUI\dll ..\..\AsmUI\dll\asmui.lib user32.lib
+   gcc HalloWelt.c -municode -mwindows -I..\..\..\AsmUI\dll ..\..\..\AsmUI\dll\asmui.lib -o HalloWelt.exe
+   cl /utf-8 HalloWelt.c /I..\..\..\AsmUI\dll ..\..\..\AsmUI\dll\asmui.lib user32.lib
 
    Zum Starten gehört asmui.dll neben HalloWelt.exe. */
 

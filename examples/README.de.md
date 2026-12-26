@@ -2,7 +2,7 @@
 
 *[English](README.md)*
 
-Dieselben Programme auf Englisch liegen im Ordner `en`.
+Die deutschen Programme liegen im Ordner [Deutsch](Deutsch). Der Ordner [English](English) enthält dieselben auf Englisch, mit englischen Namen.
 
 ## PureBasic
 
@@ -27,7 +27,7 @@ Eine Datei in der PureBasic-IDE öffnen und mit F5 starten. Die Programme finden
 
 ## C und C#
 
-Sie liegen im Ordner `dll`. Am Anfang jeder Datei steht der Befehl zum Übersetzen.
+Sie liegen im Ordner `Deutsch\dll`. Am Anfang jeder Datei steht der Befehl zum Übersetzen.
 
 | Datei | Zeigt |
 |---|---|

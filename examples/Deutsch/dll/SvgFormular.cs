@@ -1,8 +1,8 @@
 ﻿// SvgFormular.cs - ein Formular aus formular.svg in C#, mit asmui.dll und asmui_svg.dll. Übersetzen in diesem Ordner (der Compiler gehört zu Windows):
 //
-//   C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /platform:x64 /target:winexe SvgFormular.cs AsmView.cs ..\..\AsmUI\dll\AsmUI.cs ..\..\AsmUI\dll\AsmUI_Svg.cs
+//   C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /platform:x64 /target:winexe SvgFormular.cs AsmView.cs ..\..\..\AsmUI\dll\AsmUI.cs ..\..\..\AsmUI\dll\AsmUI_Svg.cs
 //
-// Zum Starten gehören asmui.dll, asmui_svg.dll und examples\formular.svg neben SvgFormular.exe.
+// Zum Starten gehören asmui.dll, asmui_svg.dll und examples\Deutsch\formular.svg neben SvgFormular.exe.
 
 using System;
 using System.Drawing;

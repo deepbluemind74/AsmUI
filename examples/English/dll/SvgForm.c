@@ -3,7 +3,7 @@
    gcc SvgForm.c -municode -mwindows -I..\..\..\AsmUI\dll ..\..\..\AsmUI\dll\asmui_svg.lib ..\..\..\AsmUI\dll\asmui.lib -o SvgForm.exe
    cl /utf-8 SvgForm.c /I..\..\..\AsmUI\dll ..\..\..\AsmUI\dll\asmui_svg.lib ..\..\..\AsmUI\dll\asmui.lib user32.lib
 
-   To run it, put asmui.dll, asmui_svg.dll and examples\en\form.svg next to SvgForm.exe. */
+   To run it, put asmui.dll, asmui_svg.dll and examples\English\form.svg next to SvgForm.exe. */
 
 #ifndef UNICODE
 #define UNICODE

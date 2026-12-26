@@ -14,7 +14,7 @@ Programme für eine frühere Version 1.x lassen sich mit jeder späteren unverä
 - Eigene Mauszeiger für eigene Controls: `CustomSetCursorHandle`
 - `ViewGetFocus` sagt, welches Control den Fokus hat
 - Neue Fehlercodes `#ErrorCode_InvalidPicture` und `#ErrorCode_NotAsked`
-- Alle Beispiele jetzt auch auf Englisch, in `examples\en`. Neues Beispiel: ein Adressbuch als eigene Liste
+- Alle Beispiele jetzt auch auf Englisch, in `examples\English`. Neues Beispiel: ein Adressbuch als eigene Liste
 
 ## 1.5.1
 

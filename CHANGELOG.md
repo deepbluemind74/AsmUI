@@ -14,7 +14,7 @@ Programs written for an earlier version 1.x compile unchanged with every later o
 - Your own mouse pointers for custom controls: `CustomSetCursorHandle`
 - `ViewGetFocus` tells which control has the focus
 - New error codes `#ErrorCode_InvalidPicture` and `#ErrorCode_NotAsked`
-- All examples now also in English, in `examples\en`. New example: an address book as a custom list
+- All examples now also in English, in `examples\English`. New example: an address book as a custom list
 
 ## 1.5.1
 

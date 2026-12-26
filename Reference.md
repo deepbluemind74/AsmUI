@@ -1184,7 +1184,7 @@ EndIf
 - **Width:** At the right edge of a header the user drags the column wider or narrower, at least 24. To restore it at the next start, the program saves `TableGetColumnWidth` at the end.
 - **Horizontal scrolling:** If the columns together are wider than the table, a second bar appears at the bottom. `ControlSetScrollX` and `ControlGetScrollX` belong to it.
 
-`examples\en\Table.pb` is a complete example.
+`examples\English\Table.pb` is a complete example.
 
 ### TableCreate
 
@@ -1566,7 +1566,7 @@ searchGroup = AUI::TextFieldCreate(view, 32, 24, 176, 24, "") ; the surface for 
 AUI::TextFieldSetFrame(searchGroup, #False)
 ```
 
-A right click, the menu key or Shift+F10 opens a context menu in the text field. It is German if Windows is set to German, otherwise English; the Windows function `SetThreadUILanguage` changes this for the program, in PureBasic with `Import "kernel32.lib"`. For all other controls the parent window receives the message `#WM_CONTEXTMENU`. There you can open your own menu with `MenuShow`, see `examples\en\Tasks.pb`.
+A right click, the menu key or Shift+F10 opens a context menu in the text field. It is German if Windows is set to German, otherwise English; the Windows function `SetThreadUILanguage` changes this for the program, in PureBasic with `Import "kernel32.lib"`. For all other controls the parent window receives the message `#WM_CONTEXTMENU`. There you can open your own menu with `MenuShow`, see `examples\English\Tasks.pb`.
 
 `TextFieldReplace` inserts text at the cursor or replaces the selection, in an editor too. Unlike after `ControlSetText`, the user can undo this with Ctrl+Z. This is how to replace everything at once, as a single step:
 
@@ -1631,7 +1631,7 @@ The text takes 2.2 bytes per character, up to 3.6 while writing because of the r
 
 For a log, `EditorAppend` is the right way. `ControlSetText` with the whole text rebuilds everything, moves the cursor to the start and clears the history.
 
-`examples\en\Notes.pb` is a complete example.
+`examples\English\Notes.pb` is a complete example.
 
 ## Number field
 
@@ -1810,7 +1810,7 @@ These are the same colors as for `ThemeGetColor`. There are two notations, both 
 <text x="20" y="38" fill="var(--theme-accent-text, #fff)">Settings</text>
 ```
 
-`AUISvg::Report()` lists a misspelled name as `Farbe --theme-akzent` (Farbe = color). What applies with high contrast is described under "High contrast". Examples are `examples\en\SvgForm.pb` with swatches and `examples\en\SvgTabs.pb` with variables.
+`AUISvg::Report()` lists a misspelled name as `Farbe --theme-akzent` (Farbe = color). What applies with high contrast is described under "High contrast". Examples are `examples\English\SvgForm.pb` with swatches and `examples\English\SvgTabs.pb` with variables.
 
 ### AUISvg::Load
 
@@ -1932,7 +1932,7 @@ The pages lie on top of each other in the drawing, preferably as layers. They co
 
 **Order.** The Tab key follows the order in the file, that is, the layer list from bottom to top. The background always lies below all controls.
 
-`AUISvg::Report()` lists duplicate, incomplete and presumably misspelled names. Of several identical names, only the first control is created, even if they are in different containers. Hidden elements yield no control, except pages. Complete examples are `examples\en\SvgForm.pb` and `examples\en\SvgTabs.pb`.
+`AUISvg::Report()` lists duplicate, incomplete and presumably misspelled names. Of several identical names, only the first control is created, even if they are in different containers. Hidden elements yield no control, except pages. Complete examples are `examples\English\SvgForm.pb` and `examples\English\SvgTabs.pb`.
 
 The handle behaves like that of a row or column: `LayoutFill`, `LayoutAdd` into another layout and `ControlResize` work; it does not accept items of its own. `AUI::ObjectFree` removes the GUI with all controls in it.
 
@@ -2018,7 +2018,7 @@ AUI::LayoutAdd(page, row, 30, 0)                                             ; 3
 AUI::LayoutFill(page, 20)
 ```
 
-When the window size changes, one `AUI::ViewResize()` is enough, preferably in a procedure called by `BindEvent(#PB_Event_SizeWindow, …)`: it then already runs while the user drags the edge. The tab order is the order in which the controls were created. The example `examples\en\Form.pb` has it ready to try.
+When the window size changes, one `AUI::ViewResize()` is enough, preferably in a procedure called by `BindEvent(#PB_Event_SizeWindow, …)`: it then already runs while the user drags the edge. The tab order is the order in which the controls were created. The example `examples\English\Form.pb` has it ready to try.
 
 ### RowCreate
 
@@ -2559,7 +2559,7 @@ stars = AUI::CustomCreate(view, 20, 20, 120, 30, "Rating", AUI::#Role_Slider, @R
 AUI::ControlSetRange(stars, 0, 5)
 ```
 
-Nothing more is needed: the arrow keys, the focus and the `#Event_Change` report come from the role. A larger example is `examples\en\CustomControls.pb`.
+Nothing more is needed: the arrow keys, the focus and the `#Event_Change` report come from the role. A larger example is `examples\English\CustomControls.pb`.
 
 | Constant | Meaning |
 |---|---|
@@ -2841,7 +2841,7 @@ AUI::CustomSetRowCount(playlist, count)
 - **Answers:** On `#Custom_Row` only answer and change nothing. Without a call of `CustomRow` the row has no name and no position.
 - **Changed data:** Call `CustomSetRowCount` after every change to the rows, even if their number stays the same. If they also have to be drawn differently, call `CustomRedraw` as well.
 
-A larger example is `examples\en\CustomList.pb`, an address book with photos, your own fonts, a search field and zoom.
+A larger example is `examples\English\CustomList.pb`, an address book with photos, your own fonts, a search field and zoom.
 
 `#Role_Text` is for text that the program draws itself, for example a large clock or a ticker. A screen reader reads out the text of the control. `ControlSetText` keeps it up to date, and with `ControlSetAccessibleLive` the screen reader announces every change by itself. Without text the control counts as decoration and is skipped.
 
@@ -3697,12 +3697,12 @@ In addition, the following applies to both DLLs:
 - **Units:** AsmUI calculates in units that grow with the scaling. In a program that handles scaling itself, these are pixels times 96 divided by `GetDpiForWindow()`. The zoom of a view does not change that.
 - **Custom controls** work too, `AUI_CustomProc` in `asmui.h` and `AUI.CustomProc` in `AsmUI.cs` show the parameters.
 - **Exceptions:** In C++ and C#, no exception may escape from a callback, it must be caught before that.
-- **Keys:** Loops with `IsDialogMessage()` need nothing else. Windows Forms otherwise keeps arrow keys and Enter for itself; the class `AsmView` in `examples\en\dll\AsmView.cs` changes that and can be used as it is.
+- **Keys:** Loops with `IsDialogMessage()` need nothing else. Windows Forms otherwise keeps arrow keys and Enter for itself; the class `AsmView` in `examples\English\dll\AsmView.cs` changes that and can be used as it is.
 - **Drag and drop:** In C, `OleInitialize(NULL)` must be called once before `DropEnable`. In Windows Forms, `[STAThread]` above `Main` together with `Application.OleRequired()` is enough.
 - **Unloading:** `FreeLibrary()` leaves `asmui.dll` in memory until the program ends. A screen reader may still be using it. `asmui_svg.dll` really disappears, its pictures and GUIs remain.
 - **Not included** are charts.
 
-Complete examples are in `examples\en\dll`: `HelloWorld.c` and `HelloWorld.cs` with `asmui.dll` only, `SvgForm.c` and `SvgForm.cs` with a GUI from SVG.
+Complete examples are in `examples\English\dll`: `HelloWorld.c` and `HelloWorld.cs` with `asmui.dll` only, `SvgForm.c` and `SvgForm.cs` with a GUI from SVG.
 
 ## Limits of this version
 

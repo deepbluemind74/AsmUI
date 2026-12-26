@@ -1,6 +1,6 @@
 ﻿; HalloWelt.pb - das kleinste Programm mit AsmUI.
 EnableExplicit
-XIncludeFile "../AsmUI/AsmUI.pbi"
+XIncludeFile "../../AsmUI/AsmUI.pbi"
 
 Define view, button, label, clicks, event
 

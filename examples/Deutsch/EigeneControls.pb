@@ -3,7 +3,7 @@
 ; Jedes besteht aus einer Prozedur, die zeichnet und auf Eingaben antwortet. Um Skalierung, Layout, Scrollen, Fokus,
 ; Design und Screenreader kümmert sich AsmUI.
 EnableExplicit
-XIncludeFile "../AsmUI/AsmUI.pbi"
+XIncludeFile "../../AsmUI/AsmUI.pbi"
 
 Structure COLORS ; eigene Daten einer Farbwahl
   count.l

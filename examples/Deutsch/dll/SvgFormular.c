@@ -1,9 +1,9 @@
 ﻿/* SvgFormular.c - ein Formular aus formular.svg in C, mit asmui.dll und asmui_svg.dll. Übersetzen in diesem Ordner:
 
-   gcc SvgFormular.c -municode -mwindows -I..\..\AsmUI\dll ..\..\AsmUI\dll\asmui_svg.lib ..\..\AsmUI\dll\asmui.lib -o SvgFormular.exe
-   cl /utf-8 SvgFormular.c /I..\..\AsmUI\dll ..\..\AsmUI\dll\asmui_svg.lib ..\..\AsmUI\dll\asmui.lib user32.lib
+   gcc SvgFormular.c -municode -mwindows -I..\..\..\AsmUI\dll ..\..\..\AsmUI\dll\asmui_svg.lib ..\..\..\AsmUI\dll\asmui.lib -o SvgFormular.exe
+   cl /utf-8 SvgFormular.c /I..\..\..\AsmUI\dll ..\..\..\AsmUI\dll\asmui_svg.lib ..\..\..\AsmUI\dll\asmui.lib user32.lib
 
-   Zum Starten gehören asmui.dll, asmui_svg.dll und examples\formular.svg neben SvgFormular.exe. */
+   Zum Starten gehören asmui.dll, asmui_svg.dll und examples\Deutsch\formular.svg neben SvgFormular.exe. */
 
 #ifndef UNICODE
 #define UNICODE

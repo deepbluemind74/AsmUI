@@ -1,6 +1,6 @@
 ﻿// HalloWelt.cs - AsmUI in C# mit Windows Forms, nur mit asmui.dll. Übersetzen in diesem Ordner (der Compiler gehört zu Windows):
 //
-//   C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /platform:x64 /target:winexe HalloWelt.cs AsmView.cs ..\..\AsmUI\dll\AsmUI.cs
+//   C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /platform:x64 /target:winexe HalloWelt.cs AsmView.cs ..\..\..\AsmUI\dll\AsmUI.cs
 //
 // Zum Starten gehört asmui.dll neben HalloWelt.exe.
 

@@ -3,7 +3,7 @@
 ; Kein Control hat hier eine feste Position. Das Fenster lässt sich vergrößern, die Textfelder wachsen mit. Alt und der
 ; unterstrichene Buchstabe führen zu einem Feld oder lösen einen Button aus.
 EnableExplicit
-XIncludeFile "../AsmUI/AsmUI.pbi"
+XIncludeFile "../../AsmUI/AsmUI.pbi"
 
 Global view, page
 

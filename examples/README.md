@@ -2,7 +2,7 @@
 
 *[Deutsch](README.de.md)*
 
-The English programs are in the folder `en`. The files next to this text are the same programs in German, with German names.
+The English programs are in the folder [English](English). The folder [Deutsch](Deutsch) contains the same programs in German, with German names.
 
 ## PureBasic
 
@@ -27,7 +27,7 @@ Open a file in the PureBasic IDE and start it with F5. The programs find the lib
 
 ## C and C#
 
-They are in the folder `en\dll`. The first lines of each file give the command to compile it.
+They are in the folder `English\dll`. The first lines of each file give the command to compile it.
 
 | File | Shows |
 |---|---|

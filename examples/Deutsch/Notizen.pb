@@ -3,7 +3,7 @@
 ; Das Protokoll unten ist auch ein Editor, nur ohne Umbruch und nicht änderbar. Eine Datei aus dem Explorer öffnet sich,
 ; wenn der Benutzer sie in den Editor zieht; Text aus einem anderen Programm fügt er so ein.
 EnableExplicit
-XIncludeFile "../AsmUI/AsmUI.pbi"
+XIncludeFile "../../AsmUI/AsmUI.pbi"
 
 Global view, editor, journal, status
 
