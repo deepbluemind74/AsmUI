@@ -70,10 +70,21 @@ Den Rest erklärt der Abschnitt „Andere Sprachen“ der [Referenz](Referenz.md
 | [CHANGELOG.de.md](CHANGELOG.de.md) | was sich in welcher Version geändert hat |
 | `AsmUI` | die Bibliothek für PureBasic |
 | `AsmUI\dll` | die DLLs mit den Dateien für C, C++ und C# |
+| [source](https://github.com/deepbluemind74/AsmUI/tree/main/source) | der vollständige Quelltext, nur auf GitHub |
 | [LICENSE.txt](LICENSE.txt) | Lizenz von AsmUI (MIT) |
 | [THIRD-PARTY.txt](THIRD-PARTY.txt) | Lizenz des XML-Parsers expat |
 
-Die Anleitungen und die Beispielprogramme gibt es auf Deutsch und Englisch. Nur die Kommentare in den Dateien der Bibliothek, zum Beispiel in `AsmUI.pbi` und `asmui.h`, sind deutsch.
+Die Anleitungen und die Beispielprogramme gibt es auf Deutsch und Englisch. Nur die Kommentare in den Dateien der Bibliothek, zum Beispiel in `AsmUI.pbi` und `asmui.h`, und im Quelltext sind deutsch.
+
+## Quelltext
+
+Der [Ordner source auf GitHub](https://github.com/deepbluemind74/AsmUI/tree/main/source) enthält alles, woraus AsmUI entsteht: den Assembler-Code, die Module für PureBasic, alle Tests und die Skripte zum Bauen. So kompilierst du es selbst:
+
+1. Das Repository holen: `git clone https://github.com/deepbluemind74/AsmUI.git` oder auf GitHub „Code“ und dann „Download ZIP“.
+2. Nötig sind Windows, [FASM](https://flatassembler.net/download.php) 1.73.35 in `C:\fasm` und PureBasic 6.50 x64.
+3. In PowerShell, im Ordner `source`: `powershell -ExecutionPolicy Bypass -File tools\Build.ps1`
+
+Nach wenigen Sekunden liegt die Bibliothek in `source\build\AsmUI`. Die [Bauanleitung](https://github.com/deepbluemind74/AsmUI/blob/main/source/README.de.md) erklärt andere Ordner für die Werkzeuge, die Tests und worauf es bei Änderungen ankommt. Wer AsmUI nur benutzen will, braucht das alles nicht.
 
 ## Gut zu wissen
 

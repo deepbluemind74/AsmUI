@@ -1,0 +1,504 @@
+; Api.txt - die festgeschriebene Schnittstelle von AsmUI
+;
+; Je Funktion und Konstante eine Zeile, von den Parametern nur die Typen. Was hier steht, ändert sich in keiner Version 1.x,
+; tools\Build.ps1 bricht sonst ab. Neues kommt unten unter der Version dazu, in der es erscheint; vorhandene Zeilen
+; werden nie geändert oder entfernt.
+
+; --- 1.0.0 ---
+
+AUI::#ErrorCode_None = 0
+AUI::#ErrorCode_NotInitialized = 1
+AUI::#ErrorCode_AlreadyInitialized = 2
+AUI::#ErrorCode_WrongThread = 3
+AUI::#ErrorCode_InvalidHandle = 4
+AUI::#ErrorCode_WrongType = 5
+AUI::#ErrorCode_OutOfMemory = 6
+AUI::#ErrorCode_System = 7
+AUI::#ErrorCode_InvalidWindow = 8
+AUI::#ErrorCode_NotFocusable = 9
+AUI::#ErrorCode_TextTooLong = 10
+AUI::#ErrorCode_LayoutConflict = 11
+AUI::#ErrorCode_Busy = 12
+AUI::#ErrorCode_FileNotFound = 13
+AUI::#ErrorCode_InvalidSvg = 14
+AUI::#ErrorCode_PictureTooBig = 15
+AUI::#ErrorCode_NameNotFound = 16
+AUI::#ErrorCode_WrongView = 17
+AUI::#ErrorCode_InvalidIndex = 18
+AUI::#ErrorCode_InvalidColor = 19
+AUI::#ErrorCode_InvalidCallback = 20
+AUI::#ErrorCode_NotPainting = 21
+AUI::#Event = #PB_Event_FirstCustomValue + $4155
+AUI::#Event_Click = #PB_EventType_FirstCustomValue + 1
+AUI::#Event_Change = #PB_EventType_FirstCustomValue + 2
+AUI::#Event_Theme = #PB_EventType_FirstCustomValue + 3
+AUI::#Event_Sort = #PB_EventType_FirstCustomValue + 4
+AUI::#Landmark_None = 0
+AUI::#Landmark_Main = 1
+AUI::#Landmark_Navigation = 2
+AUI::#Landmark_Search = 3
+AUI::#Landmark_Form = 4
+AUI::#Landmark_Region = 5
+AUI::#Live_Off = 0
+AUI::#Live_Polite = 1
+AUI::#Live_Assertive = 2
+AUI::#Label_Left = 0
+AUI::#Label_Right = 1
+AUI::#Label_Center = 2
+AUI::#Label_Wrap = 16
+AUI::#Role_General = 0
+AUI::#Role_Button = 1
+AUI::#Role_Switch = 2
+AUI::#Role_Slider = 3
+AUI::#Role_Progress = 4
+AUI::#Role_Image = 5
+AUI::#Custom_Paint = 1
+AUI::#Custom_MouseDown = 2
+AUI::#Custom_MouseMove = 3
+AUI::#Custom_MouseUp = 4
+AUI::#Custom_MouseCancel = 5
+AUI::#Custom_MouseWheel = 6
+AUI::#Custom_KeyDown = 7
+AUI::#Custom_KeyUp = 8
+AUI::#Custom_Char = 9
+AUI::#Custom_Free = 10
+AUI::#Custom_RightDown = 11
+AUI::#Custom_RightUp = 12
+AUI::#Custom_Menu = 13
+AUI::#State_Hover = 1
+AUI::#State_Pressed = 2
+AUI::#State_Focused = 4
+AUI::#State_Disabled = 8
+AUI::#Cursor_Arrow = 0
+AUI::#Cursor_Hand = 1
+AUI::#Cursor_Text = 2
+AUI::#Cursor_Cross = 3
+AUI::#Cursor_SizeX = 4
+AUI::#Cursor_SizeY = 5
+AUI::#Cursor_Move = 6
+AUI::#Cursor_Forbidden = 7
+AUI::#Cursor_Wait = 8
+AUI::#Cursor_Help = 9
+AUI::#Text_Left = 0
+AUI::#Text_Right = 1
+AUI::#Text_Center = 2
+AUI::#Text_Top = 4
+AUI::#Text_Bottom = 8
+AUI::#Text_Wrap = 16
+AUI::#Text_Bold = 32
+AUI::#Column_Left = 0
+AUI::#Column_Right = 1
+AUI::#Column_Center = 2
+AUI::#Column_Number = 4
+AUI::#Column_Unsorted = 16
+AUI::#Theme_Light = 0
+AUI::#Theme_Dark = 1
+AUI::#Theme_System = 2
+AUI::#Palette_Background = 0
+AUI::#Palette_Surface = 1
+AUI::#Palette_Field = 2
+AUI::#Palette_Text = 3
+AUI::#Palette_Border = 4
+AUI::#Palette_Accent = 5
+AUI::#Palette_AccentText = 6
+AUI::#Palette_DisabledText = 7
+AUI::#Palette_Default = 16777216
+AUI::#Palette_System = 33554432
+AUI::ControlSetAccessibleName.l(i, s)
+AUI::ControlSetAccessibleHeading.l(i, l)
+AUI::ControlSetAccessibleLandmark.l(i, l)
+AUI::ControlSetAccessibleLive.l(i, l)
+AUI::Init.l()
+AUI::Shutdown.l()
+AUI::LastError.l()
+AUI::PictureWidth.f(i)
+AUI::PictureHeight.f(i)
+AUI::ComboCreate.i(i, l, l, l, l)
+AUI::LabelCreate.i(i, l, l, l, l, s, l)
+AUI::ButtonCreate.i(i, l, l, l, l, s)
+AUI::ImageCreate.i(i, l, l, l, l, i)
+AUI::CheckboxCreate.i(i, l, l, l, l, s)
+AUI::SwitchCreate.i(i, l, l, l, l, s)
+AUI::SliderCreate.i(i, l, l, l, l, l, l)
+AUI::ProgressCreate.i(i, l, l, l, l, l, l)
+AUI::ControlSetText.l(i, s)
+AUI::ControlSetPicture.l(i, i)
+AUI::ControlSetValue.l(i, l)
+AUI::ControlGetValue.l(i)
+AUI::ControlSetRange.l(i, l, l)
+AUI::ControlResize.l(i, l, l, l, l)
+AUI::ControlShow.l(i, l)
+AUI::ControlEnable.l(i, l)
+AUI::ControlFocus.l(i)
+AUI::CustomCreate.i(i, l, l, l, l, s, l, i, i)
+AUI::CustomInfo.i(i)
+AUI::CustomRedraw.l(i)
+AUI::CustomState.l(i)
+AUI::CustomWidth.l(i)
+AUI::CustomHeight.l(i)
+AUI::CustomClick.l(i)
+AUI::CustomChange.l(i, l)
+AUI::CustomSetCursor.l(i, l)
+AUI::PaintBox.l(f, f, f, f, l, f, f)
+AUI::PaintCircle.l(f, f, f, l, f)
+AUI::PaintLine.l(f, f, f, f, l, f)
+AUI::PaintText.l(f, f, f, f, s, l, l, f)
+AUI::PaintTextWidth.f(s, l, f)
+AUI::PaintPicture.l(f, f, f, f, i, l, l)
+AUI::PaintFocus.l()
+AUI::PaintClip.l(f, f, f, f)
+AUI::PathMove.l(f, f)
+AUI::PathLine.l(f, f)
+AUI::PathCurve.l(f, f, f, f, f, f)
+AUI::PathArc.l(f, f, f, f, f)
+AUI::PathClose.l()
+AUI::PathFill.l(l)
+AUI::PathStroke.l(l, f)
+AUI::EditorCreate.i(i, l, l, l, l, s)
+AUI::EditorSetWrap.l(i, l)
+AUI::EditorAppend.l(i, s)
+AUI::TextFieldCreate.i(i, l, l, l, l, s)
+AUI::TextFieldSelect.l(i, l, l)
+AUI::TextFieldReplace.l(i, s)
+AUI::TextFieldSelectionStart.l(i)
+AUI::TextFieldSelectionLength.l(i)
+AUI::TextFieldSetPassword.l(i, l)
+AUI::TextFieldSetReadOnly.l(i, l)
+AUI::GroupCreate.i(i, l, l, l, l, s)
+AUI::KnobCreate.i(i, l, l, l, l, l, l)
+AUI::RowCreate.i(i, l)
+AUI::ColumnCreate.i(i, l)
+AUI::LayoutAdd.l(i, i, l, l)
+AUI::LayoutSpace.l(i, l, l)
+AUI::LayoutFill.l(i, l)
+AUI::ListCreate.i(i, l, l, l, l)
+AUI::ListAdd.l(i, s)
+AUI::ListInsert.l(i, l, s)
+AUI::ListRemove.l(i, l)
+AUI::ListClear.l(i)
+AUI::ListCount.l(i)
+AUI::ListSetText.l(i, l, s)
+AUI::ListSetData.l(i, l, i)
+AUI::ListGetData.i(i, l)
+AUI::ListSetPicture.l(i, l, i)
+AUI::ListSetMultiSelect.l(i, l)
+AUI::ListSelect.l(i, l, l)
+AUI::ListIsSelected.l(i, l)
+AUI::ListSelectedCount.l(i)
+AUI::ListNextSelected.l(i, l)
+AUI::NumberFieldCreate.i(i, l, l, l, l, l, l)
+AUI::NumberFieldSetDecimals.l(i, l)
+AUI::NumberFieldSetStep.l(i, l)
+AUI::OptionCreate.i(i, l, l, l, l, s, i)
+AUI::ScrollAreaCreate.i(i, l, l, l, l)
+AUI::ScrollAreaSetHorizontal.l(i, l)
+AUI::ControlSetScrollX.l(i, l)
+AUI::ControlGetScrollX.l(i)
+AUI::ControlReveal.l(i)
+AUI::TableCreate.i(i, l, l, l, l)
+AUI::TableAddColumn.l(i, s, l, l)
+AUI::TableColumnCount.l(i)
+AUI::TableSetColumnTitle.l(i, l, s)
+AUI::TableSetColumnWidth.l(i, l, l)
+AUI::TableGetColumnWidth.l(i, l)
+AUI::TableSetText.l(i, l, l, s)
+AUI::TableSort.l(i, l, l)
+AUI::TableSortedBy.l(i)
+AUI::TableIsDescending.l(i)
+AUI::TabsCreate.i(i, l, l, l, l)
+AUI::TabsAdd.i(i, s)
+AUI::ThemeSet.l(l)
+AUI::ThemeGet.l()
+AUI::ThemeBackground.l()
+AUI::ThemeHighContrast.l()
+AUI::ThemeIsDark.l()
+AUI::ThemeSetColor.l(l, l, l)
+AUI::ThemeGetColor.l(l)
+AUI::ThemeContrast.f(l)
+AUI::ThemeTitleBar.l(i)
+AUI::ViewSetAccessKeys.l(i, l)
+AUI::MenuCreate.i(i)
+AUI::MenuAdd.i(i, s)
+AUI::MenuAddSub.i(i, s)
+AUI::MenuShow.l(i, i)
+AUI::MenuBarCreate.i(i, l, l, l, l)
+AUI::ControlSetTooltip.l(i, s)
+AUI::ViewCreate.i(i, l, l, l, l)
+AUI::ViewResize.l(i, l, l, l, l)
+AUI::ViewWindow.i(i)
+AUI::ObjectFree.l(i)
+AUI::Version.l()
+AUI::ControlGetText.s(i)
+AUI::ListGetText.s(i, l)
+AUI::TableGetText.s(i, l, l)
+AUISvg::Load.i(s)
+AUISvg::Parse.i(s)
+AUISvg::GuiLoad.i(i, s)
+AUISvg::GuiParse.i(i, s)
+AUISvg::GuiControl.i(i, s)
+AUISvg::GuiWidth.l(i)
+AUISvg::GuiHeight.l(i)
+AUISvg::Report.s()
+AUIChart::#Type_Line = 0
+AUIChart::#Type_Bar = 1
+AUIChart::#Type_Pie = 2
+AUIChart::#Color_Auto = -1
+AUIChart::Create.i(i, l, l, l, l, s, l)
+AUIChart::SeriesAdd.l(i, s, l = #Color_Auto)
+AUIChart::SeriesSetValues.l(i, l, Array d(1))
+AUIChart::SeriesSetColor.l(i, l, l)
+AUIChart::ValueAdd.l(i, l, d)
+AUIChart::ValueSet.l(i, l, l, d)
+AUIChart::ValueGet.d(i, l, l)
+AUIChart::ValueCount.l(i)
+AUIChart::ValueText.s(i, l)
+AUIChart::LabelSet.l(i, l, s)
+AUIChart::RangeSet.l(i, d, d)
+AUIChart::FormatSet.l(i, l, s)
+AUIChart::Clear.l(i)
+
+; --- 1.1.0 ---
+
+AUIChart::#Type_BarStacked = 3
+AUIChart::#Type_BarHorizontal = 4
+AUIChart::#Type_BarHorizontalStacked = 5
+AUIChart::TimeSet.l(i, l, d)
+AUIChart::TimeSetValues.l(i, Array d(1))
+AUIChart::TimeGet.d(i, l)
+AUIChart::ZoomEnable.l(i, l)
+AUIChart::ZoomSet.l(i, d, d)
+AUIChart::ZoomFrom.d(i)
+AUIChart::ZoomTill.d(i)
+
+; --- 1.2.0 ---
+
+AUI::#Event_Zoom = #PB_EventType_FirstCustomValue + 5
+
+; --- 1.3.0 ---
+
+AUI::AnimationEnable.l(l)
+AUI::AnimationIsActive.l()
+AUI::#Event_Close = #PB_EventType_FirstCustomValue + 6
+AUI::#Event_Move = #PB_EventType_FirstCustomValue + 7
+AUI::TabsCount.l(i)
+AUI::TabsGetPage.i(i, l)
+AUI::TabsGetIndex.l(i)
+AUI::TabsMove.l(i, l)
+AUI::TabsSetClosable.l(i, l)
+AUI::TabsSetMovable.l(i, l)
+AUI::#Event_Drop = #PB_EventType_FirstCustomValue + 8
+AUI::#Event_Drag = #PB_EventType_FirstCustomValue + 9
+AUI::#Drop_Text = 1
+AUI::#Drop_Files = 2
+AUI::#Drop_Private = 4
+AUI::#Drag_None = 0
+AUI::#Drag_Copy = 1
+AUI::#Drag_Move = 2
+AUI::DropEnable.l(i, l)
+AUI::DropText.s()
+AUI::DropFormat.l()
+AUI::DropAction.l()
+AUI::DropSource.i()
+AUI::DropIndex.l()
+AUI::DropX.l()
+AUI::DropY.l()
+AUI::DragEnable.l(i, l)
+AUI::DragStart.l(i, l, s, l)
+
+; --- 1.4.0 ---
+
+asmui.dll::AUI_AnimationEnable.l(l)
+asmui.dll::AUI_AnimationIsActive.l()
+asmui.dll::AUI_ButtonCreate.i(i, l, l, l, l, s)
+asmui.dll::AUI_CheckboxCreate.i(i, l, l, l, l, s)
+asmui.dll::AUI_ColumnCreate.i(i, l)
+asmui.dll::AUI_ComboCreate.i(i, l, l, l, l)
+asmui.dll::AUI_ControlEnable.l(i, l)
+asmui.dll::AUI_ControlFocus.l(i)
+asmui.dll::AUI_ControlGetScrollX.l(i)
+asmui.dll::AUI_ControlGetText.s(i)
+asmui.dll::AUI_ControlGetValue.l(i)
+asmui.dll::AUI_ControlResize.l(i, l, l, l, l)
+asmui.dll::AUI_ControlReveal.l(i)
+asmui.dll::AUI_ControlSetAccessibleHeading.l(i, l)
+asmui.dll::AUI_ControlSetAccessibleLandmark.l(i, l)
+asmui.dll::AUI_ControlSetAccessibleLive.l(i, l)
+asmui.dll::AUI_ControlSetAccessibleName.l(i, s)
+asmui.dll::AUI_ControlSetRange.l(i, l, l)
+asmui.dll::AUI_ControlSetScrollX.l(i, l)
+asmui.dll::AUI_ControlSetText.l(i, s)
+asmui.dll::AUI_ControlSetTooltip.l(i, s)
+asmui.dll::AUI_ControlSetValue.l(i, l)
+asmui.dll::AUI_ControlShow.l(i, l)
+asmui.dll::AUI_CustomChange.l(i, l)
+asmui.dll::AUI_CustomClick.l(i)
+asmui.dll::AUI_CustomCreate.i(i, l, l, l, l, s, l, i, i)
+asmui.dll::AUI_CustomHeight.l(i)
+asmui.dll::AUI_CustomInfo.i(i)
+asmui.dll::AUI_CustomRedraw.l(i)
+asmui.dll::AUI_CustomSetCursor.l(i, l)
+asmui.dll::AUI_CustomState.l(i)
+asmui.dll::AUI_CustomWidth.l(i)
+asmui.dll::AUI_DragEnable.l(i, l)
+asmui.dll::AUI_DragStart.l(i, l, s, l)
+asmui.dll::AUI_DropAction.l()
+asmui.dll::AUI_DropEnable.l(i, l)
+asmui.dll::AUI_DropFormat.l()
+asmui.dll::AUI_DropIndex.l()
+asmui.dll::AUI_DropSource.i()
+asmui.dll::AUI_DropText.s()
+asmui.dll::AUI_DropX.l()
+asmui.dll::AUI_DropY.l()
+asmui.dll::AUI_EditorAppend.l(i, s)
+asmui.dll::AUI_EditorCreate.i(i, l, l, l, l, s)
+asmui.dll::AUI_EditorSetWrap.l(i, l)
+asmui.dll::AUI_EventSetCallback.l(i, i)
+asmui.dll::AUI_GroupCreate.i(i, l, l, l, l, s)
+asmui.dll::AUI_Init.l()
+asmui.dll::AUI_KnobCreate.i(i, l, l, l, l, l, l)
+asmui.dll::AUI_LabelCreate.i(i, l, l, l, l, s, l)
+asmui.dll::AUI_LastError.l()
+asmui.dll::AUI_LayoutAdd.l(i, i, l, l)
+asmui.dll::AUI_LayoutFill.l(i, l)
+asmui.dll::AUI_LayoutSpace.l(i, l, l)
+asmui.dll::AUI_ListAdd.l(i, s)
+asmui.dll::AUI_ListClear.l(i)
+asmui.dll::AUI_ListCount.l(i)
+asmui.dll::AUI_ListCreate.i(i, l, l, l, l)
+asmui.dll::AUI_ListGetData.i(i, l)
+asmui.dll::AUI_ListGetText.s(i, l)
+asmui.dll::AUI_ListInsert.l(i, l, s)
+asmui.dll::AUI_ListIsSelected.l(i, l)
+asmui.dll::AUI_ListNextSelected.l(i, l)
+asmui.dll::AUI_ListRemove.l(i, l)
+asmui.dll::AUI_ListSelect.l(i, l, l)
+asmui.dll::AUI_ListSelectedCount.l(i)
+asmui.dll::AUI_ListSetData.l(i, l, i)
+asmui.dll::AUI_ListSetMultiSelect.l(i, l)
+asmui.dll::AUI_ListSetText.l(i, l, s)
+asmui.dll::AUI_MenuAdd.i(i, s)
+asmui.dll::AUI_MenuAddSub.i(i, s)
+asmui.dll::AUI_MenuBarCreate.i(i, l, l, l, l)
+asmui.dll::AUI_MenuCreate.i(i)
+asmui.dll::AUI_MenuShow.l(i, i)
+asmui.dll::AUI_NumberFieldCreate.i(i, l, l, l, l, l, l)
+asmui.dll::AUI_NumberFieldSetDecimals.l(i, l)
+asmui.dll::AUI_NumberFieldSetStep.l(i, l)
+asmui.dll::AUI_ObjectFree.l(i)
+asmui.dll::AUI_OptionCreate.i(i, l, l, l, l, s, i)
+asmui.dll::AUI_PaintBox.l(f, f, f, f, l, f, f)
+asmui.dll::AUI_PaintCircle.l(f, f, f, l, f)
+asmui.dll::AUI_PaintClip.l(f, f, f, f)
+asmui.dll::AUI_PaintFocus.l()
+asmui.dll::AUI_PaintLine.l(f, f, f, f, l, f)
+asmui.dll::AUI_PaintText.l(f, f, f, f, s, l, l, f)
+asmui.dll::AUI_PaintTextWidth.f(s, l, f)
+asmui.dll::AUI_PathArc.l(f, f, f, f, f)
+asmui.dll::AUI_PathClose.l()
+asmui.dll::AUI_PathCurve.l(f, f, f, f, f, f)
+asmui.dll::AUI_PathFill.l(l)
+asmui.dll::AUI_PathLine.l(f, f)
+asmui.dll::AUI_PathMove.l(f, f)
+asmui.dll::AUI_PathStroke.l(l, f)
+asmui.dll::AUI_ProgressCreate.i(i, l, l, l, l, l, l)
+asmui.dll::AUI_RowCreate.i(i, l)
+asmui.dll::AUI_ScrollAreaCreate.i(i, l, l, l, l)
+asmui.dll::AUI_ScrollAreaSetHorizontal.l(i, l)
+asmui.dll::AUI_Shutdown.l()
+asmui.dll::AUI_SliderCreate.i(i, l, l, l, l, l, l)
+asmui.dll::AUI_SwitchCreate.i(i, l, l, l, l, s)
+asmui.dll::AUI_TableAddColumn.l(i, s, l, l)
+asmui.dll::AUI_TableColumnCount.l(i)
+asmui.dll::AUI_TableCreate.i(i, l, l, l, l)
+asmui.dll::AUI_TableGetColumnWidth.l(i, l)
+asmui.dll::AUI_TableGetText.s(i, l, l)
+asmui.dll::AUI_TableIsDescending.l(i)
+asmui.dll::AUI_TableSetColumnTitle.l(i, l, s)
+asmui.dll::AUI_TableSetColumnWidth.l(i, l, l)
+asmui.dll::AUI_TableSetText.l(i, l, l, s)
+asmui.dll::AUI_TableSort.l(i, l, l)
+asmui.dll::AUI_TableSortedBy.l(i)
+asmui.dll::AUI_TabsAdd.i(i, s)
+asmui.dll::AUI_TabsCount.l(i)
+asmui.dll::AUI_TabsCreate.i(i, l, l, l, l)
+asmui.dll::AUI_TabsGetIndex.l(i)
+asmui.dll::AUI_TabsGetPage.i(i, l)
+asmui.dll::AUI_TabsMove.l(i, l)
+asmui.dll::AUI_TabsSetClosable.l(i, l)
+asmui.dll::AUI_TabsSetMovable.l(i, l)
+asmui.dll::AUI_TextFieldCreate.i(i, l, l, l, l, s)
+asmui.dll::AUI_TextFieldReplace.l(i, s)
+asmui.dll::AUI_TextFieldSelect.l(i, l, l)
+asmui.dll::AUI_TextFieldSelectionLength.l(i)
+asmui.dll::AUI_TextFieldSelectionStart.l(i)
+asmui.dll::AUI_TextFieldSetPassword.l(i, l)
+asmui.dll::AUI_TextFieldSetReadOnly.l(i, l)
+asmui.dll::AUI_ThemeBackground.l()
+asmui.dll::AUI_ThemeContrast.f(l)
+asmui.dll::AUI_ThemeGet.l()
+asmui.dll::AUI_ThemeGetColor.l(l)
+asmui.dll::AUI_ThemeHighContrast.l()
+asmui.dll::AUI_ThemeIsDark.l()
+asmui.dll::AUI_ThemeSet.l(l)
+asmui.dll::AUI_ThemeSetColor.l(l, l, l)
+asmui.dll::AUI_ThemeTitleBar.l(i)
+asmui.dll::AUI_Version.l()
+asmui.dll::AUI_ViewCreate.i(i, l, l, l, l)
+asmui.dll::AUI_ViewResize.l(i, l, l, l, l)
+asmui.dll::AUI_ViewSetAccessKeys.l(i, l)
+asmui.dll::AUI_ViewWindow.i(i)
+
+; --- 1.5.0 ---
+AUI::#ErrorCode_WrongVersion = 22
+asmui.dll::AUI_ControlSetPicture.l(i, i)
+asmui.dll::AUI_ImageCreate.i(i, l, l, l, l, i)
+asmui.dll::AUI_ListSetPicture.l(i, l, i)
+asmui.dll::AUI_PaintPicture.l(f, f, f, f, i, l, l)
+asmui.dll::AUI_PictureHeight.f(i)
+asmui.dll::AUI_PictureWidth.f(i)
+asmui_svg.dll::AUISvg_GuiControl.i(i, s)
+asmui_svg.dll::AUISvg_GuiHeight.l(i)
+asmui_svg.dll::AUISvg_GuiLoad.i(i, s)
+asmui_svg.dll::AUISvg_GuiParse.i(i, s)
+asmui_svg.dll::AUISvg_GuiWidth.l(i)
+asmui_svg.dll::AUISvg_Load.i(s)
+asmui_svg.dll::AUISvg_Parse.i(s)
+asmui_svg.dll::AUISvg_Report.s()
+
+; --- 1.6.0 ---
+AUI::#Font_Italic = 1
+AUI::#Font_Tabular = 2
+AUI::ControlSetFont.l(i, i, f)
+AUI::#Custom_Row = 14
+AUI::CustomRow.l(s, f, f, f, f)
+AUI::#Custom_RowShow = 15
+AUI::CustomSetCursorHandle.l(i, i)
+AUI::CustomSetRowCount.l(i, l)
+AUI::#ErrorCode_InvalidPicture = 23
+AUI::#ErrorCode_NotAsked = 24
+AUI::FontCreate.i(s, l, f, l)
+AUI::FontTextHeight.f(i, f, s, f)
+AUI::FontTextWidth.f(i, f, s)
+AUI::PaintSetFont.l(i)
+AUI::PictureFromImage.i(i)
+AUI::PictureLoad.i(s)
+AUI::#Role_List = 7
+AUI::#Role_Text = 6
+AUI::TextFieldSetFrame.l(i, l)
+AUI::ViewGetFocus.i(i)
+AUI::ViewGetZoom.l(i)
+AUI::ViewSetZoom.l(i, l)
+asmui.dll::AUI_ControlSetFont.l(i, i, f)
+asmui.dll::AUI_CustomRow.l(s, f, f, f, f)
+asmui.dll::AUI_CustomSetCursorHandle.l(i, i)
+asmui.dll::AUI_CustomSetRowCount.l(i, l)
+asmui.dll::AUI_FontCreate.i(s, l, f, l)
+asmui.dll::AUI_FontTextHeight.f(i, f, s, f)
+asmui.dll::AUI_FontTextWidth.f(i, f, s)
+asmui.dll::AUI_PaintSetFont.l(i)
+asmui.dll::AUI_PictureFromImage.i(i)
+asmui.dll::AUI_PictureLoad.i(s)
+asmui.dll::AUI_TextFieldSetFrame.l(i, l)
+asmui.dll::AUI_ViewGetFocus.i(i)
+asmui.dll::AUI_ViewGetZoom.l(i)
+asmui.dll::AUI_ViewSetZoom.l(i, l)

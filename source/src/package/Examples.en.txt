@@ -1,0 +1,985 @@
+# Examples.en.txt - die englische Fassung der Beispiele
+#
+# Build.ps1 macht daraus und aus examples\Deutsch den Ordner examples\English. Ändert sich ein deutscher Text, bricht der Build ab, bis hier die neue Fassung steht. Der Code selbst ist immer derselbe.
+#
+#   file         Name eines Beispiels, einer Zeichnung oder einer Klasse
+#   word         Name eines Elements in einer Zeichnung oder ein Teil davon
+#   de/en        ein ganzer Text oder ein Kommentar, auch über mehrere Zeilen
+#   same         ein Text, der in beiden Sprachen gleich ist
+#   line/en      eine ganze Zeile Code, nur für Zahlen in deutscher Schreibweise
+
+file AlleControls AllControls
+file Aufgaben Tasks
+file Bilder Pictures
+file Dateien Files
+file Diagramme Charts
+file EigeneControls CustomControls
+file EigeneListe CustomList
+file Einstellungen Settings
+file Formular Form
+file HalloWelt HelloWorld
+file Notizen Notes
+file SvgFormular SvgForm
+file SvgReiter SvgTabs
+file Tabelle Table
+file formular form
+file einstellungen settings
+
+word abbrechen cancel
+word anlegen create
+word anmeldung login
+word blau blue
+word checkbox-karte checkbox-map
+word dienste services
+word farbe color
+word fertig done
+word flug flight
+word gruen green
+word himmel sky
+word karte card
+word kennwort password
+word kopf header
+word land country
+word laut volume
+word menge amount
+word nummer number
+word orte towns
+word rot red
+word seite page
+word seiten pages
+word sonne sun
+word speicher storage
+word stand level
+word termine events
+word titel title
+word verkehr traffic
+word welle wave
+word wetter weather
+word zug train
+
+de AlleControls.pb - jedes Control von AsmUI zum Ausprobieren, unten ein normales Gadget von PureBasic.
+en AllControls.pb - every control of AsmUI to try out, with an ordinary PureBasic gadget at the bottom.
+de Tab und Umschalt+Tab wechseln das Control, Strg+Tab die Seite, Alt öffnet die Menüleiste. Welche Tasten es sonst gibt, steht in der Referenz unter „Tastatur“. Eigene Controls zeigt EigeneControls.pb, Diagramme zeigt Diagramme.pb.
+en Tab and Shift+Tab move between controls, Ctrl+Tab between pages, Alt opens the menu bar. All other keys are listed in the reference under "Keyboard". CustomControls.pb shows custom controls, Charts.pb shows charts.
+same AsmUI
+de Init: Fehler 
+en Init: error 
+de AsmUI – alle Controls
+en AsmUI – all controls
+de weiche Übergänge, wenn sie in Windows nicht abgeschaltet sind
+en smooth transitions, unless they are turned off in Windows
+de Menüleiste mit einem Untermenü
+en menu bar with a submenu
+de &Datei
+en &File
+de &Beenden
+en E&xit
+same Alt+F4
+de &Ansicht
+en &View
+de &Design
+en &Theme
+de &Hell
+en &Light
+de &Dunkel
+en &Dark
+de &Wie in Windows
+en &Same as Windows
+de Noch nichts passiert
+en Nothing has happened yet
+de ein Screenreader liest jede Änderung vor
+en a screen reader reads every change aloud
+de Erste Seite: Schalten und Regeln
+en First page: switches and sliders
+de Schalten
+en Switches
+de Eingeben
+en Input
+de Auswählen
+en Selection
+de Zeigen
+en Display
+de Übernehmen
+en Apply
+de Jedes Control kann einen Tooltip haben.
+en Every control can have a tooltip.
+de Bestätigen
+en Confirm
+de ohne Beschriftung braucht er einen Namen
+en without a caption it needs a name
+de Menü …
+en Menu …
+de Gesperrt
+en Disabled
+de Erster Eintrag
+en First item
+de Zweiter Eintrag
+en Second item
+same Checkbox
+de Schalter
+en Switch
+de Größe
+en Size
+de Klein
+en Small
+de 0 = neue Gruppe
+en 0 = new group
+de Mittel
+en Medium
+de Groß
+en Large
+same Slider
+de Drehregler
+en Knob
+de Fortschrittsbalken
+en Progress bar
+de Zweite Seite: Eingeben. Ein Label unmittelbar davor gibt dem Feld auch seinen Namen für Screenreader
+en Second page: input. A label directly before a field also gives it its name for screen readers
+de Textfeld
+en Text field
+de Passwort
+en Password
+de geheim
+en secret
+de Nur lesen
+en Read-only
+de C:\Bilder\Urlaub
+en C:\Pictures\Holiday
+de Zahl
+en Number
+de Kommazahl
+en Decimal number
+same Editor
+de Mehrere Zeilen, mit Umbruch, Rückgängig und Kontextmenü.
+en Several lines, with word wrap, undo and a context menu.
+de Strg+Tab wechselt hier die Seite.
+en Ctrl+Tab switches the page here.
+de Dritte Seite: Auswählen
+en Third page: selection
+de Liste
+en List
+de Eintrag 
+en Item 
+de Tabelle
+en Table
+de Werkzeug
+en Tools
+de Preis
+en Price
+same Hammer
+de Zange
+en Pliers
+de Bohrmaschine
+en Drill
+de 12,50
+en 12.50
+de 9,80
+en 9.80
+de 129,00
+en 129.00
+same ComboBox
+de Abholen
+en Pickup
+de Liefern
+en Delivery
+de Vierte Seite: Bild und Scrollbereich
+en Fourth page: picture and scroll area
+de Bild aus SVG
+en Picture from SVG
+de Haken
+en Check mark
+de Button und Bild zeigen es weiter
+en the button and the image keep showing it
+de Scrollbereich
+en Scroll area
+de Zeile 
+en Row 
+de Ein Gadget von PureBasic
+en A PureBasic gadget
+de der Benutzer hat einen Reiter verschoben
+en the user has moved a tab
+de  steht jetzt an Stelle 
+en  is now at position 
+de #Event_Theme: in Windows änderten sich die Farben
+en #Event_Theme: the colors changed in Windows
+de Button betätigt
+en Button pressed
+de  gewählt
+en  selected
+de  aus| an
+en  off| on
+de Größe: 
+en Size: 
+de  Zeichen
+en  characters
+de Zahl: 
+en Number: 
+de Kommazahl: 
+en Decimal number: 
+de Gewählt: 
+en Selected: 
+de Sortiert nach Spalte 
+en Sorted by column 
+de  kostet 
+en  costs 
+de Das war das Gadget
+en That was the gadget
+de Aufgaben.pb - Liste, ComboBox, Menü und Tooltip.
+en Tasks.pb - list, combo box, menu and tooltip.
+de Das Menü öffnet der Button unten oder ein Rechtsklick auf die Liste. Die Reihenfolge ändert der Benutzer mit der Maus, also mit Drag-and-drop innerhalb der Liste, oder mit dem Menü.
+en The menu is opened by the button at the bottom or by a right click on the list. The user changes the order with the mouse, by drag and drop inside the list, or with the menu.
+de Läuft schon, während der Benutzer am Fensterrand zieht
+en Already runs while the user is dragging the window border
+de Fenster und Titelleiste gehören dem Programm, die Views färben sich selbst
+en The window and its title bar belong to the program, the views color themselves
+de Zeigt nur an, was gerade geht. control = 0: an der Maus
+en Enables only what is possible right now. control = 0: at the mouse
+de Stellt eine Aufgabe vor eine andere, before = Zahl der Aufgaben: ans Ende
+en Moves a task in front of another one, before = number of tasks: to the end
+de das Einfügen und das Entfernen verschieben die Nummern
+en inserting and removing shift the numbers
+de Einen Rechtsklick und die Menütaste meldet die View ihrem Fenster, wenn kein Textfeld sie braucht
+en The view reports a right click and the menu key to its window unless a text field needs them
+de Aufgaben
+en Tasks
+de Neue Aufgabe
+en New task
+de Oben: neue Aufgabe mit Wichtigkeit
+en Top: new task with its priority
+de Wichtig
+en Important
+same Normal
+de Irgendwann
+en Someday
+de Hinzufügen
+en Add
+de Mitte: die Liste bekommt den ganzen übrigen Platz
+en Middle: the list gets all the remaining space
+de Wichtig: Steuererklärung abgeben
+en Important: file the tax return
+de Normal: Fahrrad reparieren
+en Normal: repair the bike
+de Irgendwann: Keller aufräumen
+en Someday: tidy up the basement
+de Menü
+en Menu
+de 3 Aufgaben
+en 3 tasks
+de Ein Menü entsteht einmal und lässt sich beliebig oft öffnen
+en A menu is created once and can be opened as often as you like
+de Erledigt
+en Done
+de Nach oben
+en Move up
+de Nach unten
+en Move down
+de Alle entfernen
+en Remove all
+de Dunkles Design
+en Dark theme
+de Die Nummer der Aufgabe geht nur dieses Programm etwas an
+en The number of the task matters only to this program
+de Hängt die Aufgabe unten an die Liste an
+en Appends the task to the end of the list
+de Wie wichtig ist die neue Aufgabe?
+en How important is the new task?
+de Ohne Beschriftung daneben braucht ein Control einen Namen für Screenreader
+en Without a caption next to it, a control needs a name for screen readers
+de Wichtigkeit
+en Priority
+de wählt sie und scrollt hin
+en selects it and scrolls to it
+de #Event_Theme: der hohe Kontrast von Windows ging an oder aus
+en #Event_Theme: high contrast was turned on or off in Windows
+de  Aufgaben
+en  tasks
+de Bilder.pb - SVG als Bild und als Icon in Buttons.
+en Pictures.pb - SVG as a picture and as an icon in buttons.
+de Die Bilder stehen hier als Text im Programm, aus einer Datei liest sie AUISvg::Load("bild.svg").
+en Here the pictures are text inside the program, AUISvg::Load("picture.svg") reads them from a file.
+de Ein Icon aus Linien. currentColor ist die Textfarbe des Controls und folgt so dem Design
+en An icon made of lines. currentColor is the text color of the control, so it follows the theme
+de Legt einen Button mit Icon an. Das Bild gehört danach dem Button
+en Creates a button with an icon. The picture then belongs to the button
+de Bilder
+en Pictures
+de Fehler 
+en Error 
+de Landschaft mit Sonne und Bergen
+en Landscape with sun and mountains
+de was ein Screenreader vorliest
+en what a screen reader reads aloud
+de Speichern
+en Save
+de Suchen
+en Search
+de Löschen
+en Delete
+de Gespeichert, jetzt lässt sich auch löschen
+en Saved, now you can also delete
+de Nichts gefunden
+en Nothing found
+de Gelöscht
+en Deleted
+de Dateien.pb - Menüleiste mit Untermenüs, dazu eine Liste mit Bildern und Mehrfachauswahl.
+en Files.pb - menu bar with submenus, plus a list with pictures and multiple selection.
+de Die Dateien sind erfunden, echte lassen sich aus dem Explorer in die Liste ziehen. Alt+D öffnet das Menü Datei, in der Liste wählen Strg, Umschalt und Strg+A mehrere Einträge.
+en The files are made up, real ones can be dragged from Explorer into the list. Alt+F opens the File menu; in the list, Ctrl, Shift and Ctrl+A select several items.
+de Sagt unten, wie viele gewählt sind, und sperrt, was gerade nicht geht
+en Shows at the bottom how many are selected and disables what is not possible right now
+de  von 
+en  of 
+de Der Benutzer hat Dateien aus dem Explorer abgelegt
+en The user has dropped files from Explorer
+same png jpg jpeg gif bmp svg
+de Von hinten nach vorn wäre auch möglich, so stimmt aber jede Nummer sofort
+en Going from back to front would work too, but this way every number is right immediately
+de Dateien
+en Files
+de currentColor nimmt die Farbe der Schrift an, auch im dunklen Design
+en currentColor takes on the text color, in the dark theme too
+de Das & steht vor dem Buchstaben, der das Menü öffnet oder den Eintrag wählt
+en The & goes before the letter that opens the menu or chooses the item
+de &Neu
+en &New
+same &Text
+de &Bild
+en &Picture
+de &Bearbeiten
+en &Edit
+de &Alle auswählen
+en Select &all
+de Strg+A
+en Ctrl+A
+de &Entfernen
+en &Remove
+de Entf
+en Del
+de D&unkel
+en &Dark
+de Wie &Windows
+en Same as &Windows
+de Einkauf.txt
+en Shopping.txt
+de Garten.png
+en Garden.png
+de Rechnung März.txt
+en Invoice March.txt
+de Rechnung April.txt
+en Invoice April.txt
+de Urlaub.png
+en Holiday.png
+de Das Kürzel im Menü ist nur Text, auslösen muss es das Programm
+en The shortcut in the menu is only text, the program has to trigger it
+de Neu 
+en New 
+same .txt
+same .png
+de #Event_Theme: Windows hat das Design gewechselt
+en #Event_Theme: Windows has changed the theme
+de Diagramme.pb - Linien, Balken und Kreis mit AsmUI_Chart.pbi.
+en Charts.pb - lines, bars and a pie with AsmUI_Chart.pbi.
+de Mit der Maus oder nach einem Klick mit den Pfeiltasten von Wert zu Wert gehen, auch ein Screenreader liest sie so vor. In der Auslastung vergrößert das Mausrad, Ziehen verschiebt; ebenso Plus, Minus und 0.
+en Go from value to value with the mouse or, after a click, with the arrow keys; a screen reader reads them aloud that way too. In the load chart the mouse wheel zooms and dragging pans; so do plus, minus and 0.
+de Beschriftet ein Diagramm mit Texten, die durch Komma getrennt sind
+en Labels a chart with texts separated by commas
+de Hängt eine Reihe aus Zahlen an, die durch Komma getrennt sind. Was fehlt, ist leer
+en Appends a series of numbers separated by commas. Whatever is missing is empty
+de Diagramme
+en Charts
+de Ergebnis je Quartal
+en Result per quarter
+de Nord
+en North
+de Süd
+en South
+same West
+de 1. Quartal,2. Quartal,3. Quartal,4. Quartal
+en 1st quarter,2nd quarter,3rd quarter,4th quarter
+de T€
+en k€
+de Ausgaben
+en Expenses
+de Betrag
+en Amount
+de Miete,Essen,Auto,Freizeit,Sonstiges
+en Rent,Food,Car,Leisure,Other
+de Stunden je Projekt
+en Hours per project
+de Entwurf
+en Design
+de Umsetzung
+en Implementation
+same Tests
+de Webseite,Lagerverwaltung,Kundenportal,Handbuch
+en Website,Stock control,Customer portal,Manual
+de Auslastung
+en Load
+de läuft mit
+en moves along
+de Prozessor
+en Processor
+de Dunkel
+en Dark
+de Mausrad, Ziehen, Plus, Minus und 0
+en Mouse wheel, dragging, plus, minus and 0
+de Zu sehen: 
+en Showing: 
+same %hh:%ii:%ss
+de  bis 
+en  to 
+de EigeneControls.pb - vier Controls, die es in AsmUI nicht gibt: Sterne, Farbwahl, Anzeigeinstrument und Verlauf.
+en CustomControls.pb - four controls that AsmUI does not have: stars, color picker, gauge and history.
+de Jedes besteht aus einer Prozedur, die zeichnet und auf Eingaben antwortet. Um Skalierung, Layout, Scrollen, Fokus, Design und Screenreader kümmert sich AsmUI.
+en Each one is a single procedure that draws and responds to input. AsmUI takes care of scaling, layout, scrolling, focus, theme and screen readers.
+de eigene Daten einer Farbwahl
+en own data of a color picker
+de Feld unter der Maus oder -1
+en field under the mouse or -1
+de Sterne: Wert von 0 bis 5, sonst wie ein Slider, mit Kontextmenü
+en Stars: value from 0 to 5, otherwise like a slider, with a context menu
+de X und Y sind hier Breite und Höhe
+en here X and Y are width and height
+de außen und innen abwechselnd
+en outside and inside in turn
+de die Taste ist unten
+en the button is down
+de ganz links heißt: kein Stern
+en far left means: no star
+de rechte Maustaste oder Menütaste
+en right mouse button or menu key
+de Anzeigeinstrument: Wert mit Bereich 0 bis 100, nur Anzeige
+en Gauge: value with range 0 to 100, display only
+de 0 Grad ist oben
+en 0 degrees is at the top
+de Farbwahl: eigene Daten, eigene Tasten
+en Color picker: own data, own keys
+de davon weiß AsmUI nichts
+en AsmUI knows nothing about this
+de die Ziffern wählen direkt, alles andere macht die Rolle
+en the digits select directly, the role does everything else
+de kommt genau einmal, auch beim Schließen des Fensters
+en comes exactly once, also when the window is closed
+de dann kommt kein #Custom_Free
+en then there will be no #Custom_Free
+de blau, grün, rot wie bei RGB()
+en blue, green, red as with RGB()
+de Verlauf: zeichnet die letzten Werte, die das Programm sammelt
+en History: draws the latest values collected by the program
+de Programm
+en Program
+de Eigene Controls
+en Custom controls
+de Bewertung
+en Rating
+de das Label davor ist sein Name
+en the label before it is its name
+de Farbe, auch mit den Tasten 1 bis 5
+en Color, also with keys 1 to 5
+de Farbe
+en Color
+de Verlauf der letzten Minute
+en History of the last minute
+de &Kein Stern
+en &No star
+de &Alle Sterne
+en &All stars
+de aus dem Kontextmenü
+en from the context menu
+de  von 5 Sternen
+en  of 5 stars
+de Farbe 
+en Color 
+de EigeneListe.pb - ein Adressbuch als selbst gezeichnete Liste, mit Fotos, Schriften, Suchfeld ohne Rahmen und Zoom.
+en CustomList.pb - an address book as a custom drawn list, with photos, fonts, a search field without a frame and zoom.
+de Die Personen sind erfunden, ihre Bilder zeichnet das Programm. Der Button oder die Eingabetaste in der Liste setzt ein Foto aus einer Datei ein. Strg+Plus, Strg+Minus und Strg+0 ändern den Zoom, ebenso Strg+Mausrad über der Liste.
+en The people are made up, the program draws their pictures. The button, or Enter in the list, inserts a photo from a file. Ctrl+Plus, Ctrl+Minus and Ctrl+0 change the zoom, and so does Ctrl+mouse wheel over the list.
+de Höhe einer Zeile
+en height of a row
+de *Found() sind die, die zur Suche passen, count ist ihre Zahl
+en *Found() are those that match the search, count is their number
+de Breite und Höhe der View bleiben beim Zoom gleich, aber es passt weniger oder mehr hinein
+en Width and height of the view stay the same when zooming, but less or more fits inside
+de das geht schon, während der Benutzer am Fensterrand zieht
+en this already works while the user is dragging the window border
+de Rahmen um das Suchfeld: Das Feld selbst zeichnet keinen
+en Frame around the search field: the field itself does not draw one
+de eine Lupe
+en a magnifying glass
+de Großer Text unten: der gewählte Name, so groß, wie er in die Breite passt
+en Large text at the bottom: the selected name, as large as the width allows
+de Die Liste
+en The list
+de Rollt höchstens so weit, dass unter der letzten Zeile keine Lücke entsteht
+en Scrolls only so far that no gap appears below the last row
+de nur die Zeilen, die zu sehen sind
+en only the rows that are visible
+de wieder die Schrift der Controls
+en the font of the controls again
+de gleich breite Ziffern stehen genau untereinander
+en digits of equal width line up exactly
+de zeigt, wo man gerade ist
+en shows the current position
+de ein Screenreader fragt, was in einer Zeile steht und wo sie liegt
+en a screen reader asks what a row says and where it is
+de Tasten oder ein Screenreader haben eine Zeile gewählt
+en keys or a screen reader have selected a row
+de wie Strg+Plus und Strg+Minus
+en like Ctrl+Plus and Ctrl+Minus
+de Pfeile, Pos1, Ende und Eingabetaste macht schon die Rolle
+en the role already handles arrows, Home, End and Enter
+de Daten
+en Data
+de Ein Bild aus zwei Farben, gezeichnet mit PureBasic
+en A picture of two colors, drawn with PureBasic
+de eine Kopie, auch für Bilder aus CatchImage()
+en a copy, also for images from CatchImage()
+de Niemand gewählt
+en Nobody selected
+de Zeigt alle, in deren Name oder Ort der gesuchte Text vorkommt
+en Shows everyone whose name or town contains the search text
+de die Zahl für Screenreader und Tasten, neu zeichnen für alle
+en the count for screen readers and keys, the redraw for everyone
+de Foto wählen
+en Choose a photo
+de Fotos|*.jpg;*.jpeg;*.png;*.bmp;*.gif;*.tif;*.tiff
+en Photos|*.jpg;*.jpeg;*.png;*.bmp;*.gif;*.tif;*.tiff
+de Foto
+en Photo
+de Dieses Bild lässt sich nicht lesen, Fehler 
+en This picture cannot be read, error 
+de Adressbuch
+en Address book
+de "" = die Schrift der Controls, halbfett
+en "" = the font of the controls, semibold
+de ohne Text übergeht ihn ein Screenreader
+en without text a screen reader skips it
+de nach dem Rahmen angelegt, liegt also darüber
+en created after the frame, so it lies on top
+de Personen
+en People
+de ein Mauszeiger von Windows: Pfeil mit Person
+en a mouse pointer from Windows: arrow with a person
+de Foto wählen …
+en Choose photo …
+same Anna Berger
+same Lübeck
+same Ben Çelik
+de Köln
+en Cologne
+same Clara Dubois
+de Straßburg
+en Strasbourg
+same David Eriksen
+same Flensburg
+same Emilia Fischer-Hohenstein
+same Garmisch-Partenkirchen
+same Felix Grün
+same Graz
+same Greta Hansen
+same Husum
+same Hugo Imhof
+same Bern
+same Ida Jansen
+same Emden
+same Jonas Kovač
+de München
+en Munich
+de begrenzt auf 25 bis 400 %
+en limited to 25 to 400 %
+de wann der Fokus wechselt, meldet kein Ereignis
+en no event reports when the focus changes
+de Einstellungen.pb - Scrollbereich mit Zeilen und Spalten, Design und Akzentfarbe.
+en Settings.pb - scroll area with rows and columns, theme and accent color.
+de Titel und Buttons stehen fest, dazwischen scrollt eine lange Seite: mit Mausrad, Leiste oder Tab.
+en The title and the buttons stay in place, a long page scrolls between them: with the mouse wheel, the scroll bar or Tab.
+de Eine Überschrift. Alles auf der Seite entsteht in area statt in view
+en A heading. Everything on the page is created in area instead of view
+de Eine Auswahl, items$ trennt die Einträge mit |
+en A choice, items$ separates the items with |
+de In beiden Designs dieselbe Akzentfarbe: 0 = die von AsmUI, 1 = die von Windows, sonst eine eigene
+en The same accent color in both themes: 0 = that of AsmUI, 1 = that of Windows, otherwise a custom one
+de Einstellungen
+en Settings
+de Außen: der Scrollbereich bekommt den ganzen Platz, den die Buttons übrig lassen
+en Outside: the scroll area gets all the space the buttons leave
+de Schließen
+en Close
+de Zum Anfang
+en Back to top
+de Innen: die Seite. Ist sie höher als der Bereich, erscheint die Bildlaufleiste
+en Inside: the page. If it is taller than the area, the scroll bar appears
+de Darstellung
+en Appearance
+de Design
+en Theme
+de Hell|Dunkel|Wie Windows
+en Light|Dark|Same as Windows
+de die Reihenfolge der Werte von ThemeSet()
+en the order of the values of ThemeSet()
+de Akzentfarbe
+en Accent color
+de Blau|Wie Windows|Grün|Violett
+en Blue|Same as Windows|Green|Purple
+de Große Symbole
+en Large icons
+de Seitenleiste anzeigen
+en Show sidebar
+de Konto
+en Account
+same Name
+de E-Mail
+en Email
+de Benachrichtigungen
+en Notifications
+de Neue Nachrichten
+en New messages
+de Termine
+en Events
+de Neue Versionen
+en New versions
+de Ordner
+en Folders
+de Ordner 
+en Folder 
+de D:\Daten\
+en D:\Data\
+de #Event_Theme: in Windows änderte sich das Design, die Akzentfarbe oder der hohe Kontrast
+en #Event_Theme: the theme, the accent color or high contrast changed in Windows
+de Farben mit theme- im Namen kommen aus dem Design, die zweite gilt nur in anderen Programmen
+en Colors with theme- in their name come from the theme, the second one is only used by other programs
+de Hintergrund: Der Titel bleibt links, der Untertitel rückt mit dem rechten Rand mit
+en Background: the title stays on the left, the subtitle moves with the right edge
+de Reiter: Das Rechteck gibt nur die Größe an, die Seiten liegen übereinander
+en Tabs: the rectangle only gives the size, the pages lie on top of each other
+de gezeichnet in SVG
+en drawn in SVG
+de Anmeldung
+en Login
+de Kennwort
+en Password
+de Nummer
+en Number
+de Blau
+en Blue
+de Grün
+en Green
+de Rot
+en Red
+de Lautstärke
+en Volume
+de Orte
+en Towns
+de Land
+en Country
+de Karte
+en Map
+de Wetter
+en Weather
+de Verkehr
+en Traffic
+de Zugverbindungen
+en Trains
+de Flüge
+en Flights
+same Hotels
+de Noch nichts geändert
+en Nothing changed yet
+de Fertig
+en Done
+de Formular.pb - Zeilen und Spalten, helles und dunkles Design.
+en Form.pb - rows and columns, light and dark theme.
+de Kein Control hat hier eine feste Position. Das Fenster lässt sich vergrößern, die Textfelder wachsen mit. Alt und der unterstrichene Buchstabe führen zu einem Feld oder lösen einen Button aus.
+en No control has a fixed position here. The window can be enlarged and the text fields grow with it. Alt and the underlined letter go to a field or press a button.
+de Eine Zeile aus Beschriftung und Textfeld, Ergebnis: das Textfeld
+en A row of a caption and a text field, result: the text field
+de Formular
+en Form
+de ab jetzt unterstreicht & den Buchstaben danach
+en from here on & underlines the letter after it
+same &Name
+de &Ort
+en &Town
+de &Passwort
+en &Password
+de Versand
+en Shipping
+de per Post
+en By mail
+de 0 beginnt eine neue Gruppe
+en 0 starts a new group
+de Abholung
+en Pickup
+de gehört zur selben Gruppe wie post
+en belongs to the same group as post
+de Neuigkeiten schicken
+en Send me news
+de E-Mail-Adresse
+en Email address
+de für Screenreader, denn daneben steht keine Beschriftung
+en for screen readers, because there is no caption next to it
+de belegt so keinen Platz
+en takes up no space this way
+de ein Screenreader liest jede Meldung vor
+en a screen reader reads every message aloud
+de schiebt die Buttons nach rechts
+en pushes the buttons to the right
+de &Speichern
+en &Save
+de S&chließen
+en &Close
+de die anderen rücken nach
+en the others move up
+de Bitte einen Namen eingeben.
+en Please enter a name.
+de , Abholung
+en , pickup
+de , per Post
+en , by mail
+de Gespeichert: 
+en Saved: 
+de Neues Konto
+en New account
+de Speicher
+en Storage
+same 100 GB
+de Ausgefüllt
+en Completed
+de Bitte ausfüllen
+en Please fill in
+de Abbrechen
+en Cancel
+de Anlegen
+en Create
+de HalloWelt.pb - das kleinste Programm mit AsmUI.
+en HelloWorld.pb - the smallest program with AsmUI.
+de Hallo Welt
+en Hello World
+de Noch kein Klick
+en No click yet
+de Klick mich
+en Click me
+de Klicks: 
+en Clicks: 
+de Notizen.pb - mehrzeiliger Editor mit Menüleiste, Laden und Speichern, dazu ein Protokoll.
+en Notes.pb - multi-line editor with a menu bar, loading and saving, plus a log.
+de Das Protokoll unten ist auch ein Editor, nur ohne Umbruch und nicht änderbar. Eine Datei aus dem Explorer öffnet sich, wenn der Benutzer sie in den Editor zieht; Text aus einem anderen Programm fügt er so ein.
+en The log at the bottom is an editor too, but read-only and without word wrap. A file from Explorer opens when the user drags it into the editor; text from another program is inserted the same way.
+de Hängt eine Zeile an. Wer im Protokoll nach oben gescrollt hat, bleibt dort
+en Appends a line. If the user has scrolled up in the log, it stays there
+same %hh:%ii:%ss  
+de  Zeilen, 
+en  lines, 
+de ohne Kennung am Anfang ist es meistens UTF-8
+en without a byte order mark it is usually UTF-8
+de Geöffnet: 
+en Opened: 
+de Zu groß: 
+en Too large: 
+de Nicht lesbar: 
+en Not readable: 
+de Im Editor ist ein Umbruch ein Zeichen, in Textdateien sind es unter Windows zwei
+en In the editor a line break is one character, in Windows text files it is two
+de Nicht gespeichert: 
+en Not saved: 
+de Notizen
+en Notes
+de Ö&ffnen …
+en &Open …
+de &Speichern unter …
+en Save &as …
+de &Zeilenumbruch
+en &Word wrap
+de &Dunkles Design
+en &Dark theme
+de Hier schreiben.
+en Write here.
+de Strg+Tab fügt einen Tabulator ein, Tab wechselt zum nächsten Control.
+en Ctrl+Tab inserts a tab character, Tab moves to the next control.
+de Protokoll
+en Log
+de zugleich der Name des Protokolls für Screenreader
+en also the name of the log for screen readers
+de Notiz
+en Note
+de Gestartet
+en Started
+de Öffnen
+en Open
+de Text (*.txt)|*.txt|Alle Dateien|*.*
+en Text (*.txt)|*.txt|All files|*.*
+de Speichern unter
+en Save as
+de Notiz.txt
+en Note.txt
+de SvgFormular.pb - ein Formular, das vollständig aus formular.svg entsteht.
+en SvgForm.pb - a form created entirely from form.svg.
+de Die Datei lässt sich in Inkscape ändern: Rechtecke verschieben, speichern, Programm neu starten. Ihre Farben sind Farbmuster wie "theme-accent", deshalb passt sie zu Hell, Dunkel und hohem Kontrast.
+en The file can be changed in Inkscape: move rectangles, save, restart the program. Its colors are swatches such as "theme-accent", which is why it matches light, dark and high contrast.
+de Fenster und Titelleiste passen zu den Views
+en Window and title bar match the views
+de Formular aus SVG
+en Form from SVG
+de vertippte und doppelte Namen
+en mistyped and duplicate names
+same 50 GB
+same  GB
+de Konto angelegt
+en Account created
+de Angelegt, mit Neuigkeiten
+en Created, with news
+de #Event_Theme: in Windows änderte sich das Design oder der hohe Kontrast
+en #Event_Theme: the theme or high contrast changed in Windows
+de SvgReiter.pb - Reiter, Rahmen und alle Arten von Eingaben aus einstellungen.svg.
+en SvgTabs.pb - tabs, groups and all kinds of input from settings.svg.
+de Auch die Überschrift steht als Text im SVG. Sie wird mit gezeichnet und wächst nicht mit dem Fenster.
+en The heading is text in the SVG as well. It is drawn along with it and does not grow with the window.
+de Füllt die Liste passend zum Land
+en Fills the list to match the country
+de Berlin,Hamburg,Köln,Leipzig,München
+en Berlin,Hamburg,Cologne,Leipzig,Munich
+de Graz,Innsbruck,Linz,Salzburg,Wien
+en Graz,Innsbruck,Linz,Salzburg,Vienna
+de Basel,Bern,Genf,Luzern,Zürich
+en Basel,Bern,Geneva,Lucerne,Zurich
+de Reiter aus SVG
+en Tabs from SVG
+de Reiter
+en Tabs
+de Deutschland
+en Germany
+de Österreich
+en Austria
+de Schweiz
+en Switzerland
+de Geändert
+en Changed
+de Windows hat das Design gewechselt
+en Windows has changed the theme
+de Tabelle.pb - Tabelle mit Spalten, die sich sortieren und ziehen lassen, dazu Ändern und Entfernen von Zeilen.
+en Table.pb - table with columns that can be sorted and resized, plus changing and removing rows.
+de Die Artikel sind erfunden. Ein Klick auf eine Überschrift sortiert, am Rand einer Überschrift zieht man die Spalte breiter. Umschalt+Mausrad oder Pfeil links und rechts scrollen waagerecht.
+en The items are made up. A click on a heading sorts, dragging the edge of a heading makes the column wider. Shift+mouse wheel or the left and right arrow keys scroll horizontally.
+de Spalten der Tabelle
+en columns of the table
+de Der Wert der ganzen Tabelle, gelesen aus ihren Zellen
+en The value of the whole table, read from its cells
+de ListSetData merkt sich zu jeder Zeile die Artikelnummer. Sie bleibt bei der Zeile, auch beim Sortieren
+en ListSetData remembers the item number for each row. It stays with the row, even when sorting
+de Lager
+en Stock
+de Artikel
+en Item
+de Gruppe
+en Group
+de Preis in €
+en Price in €
+de Bestand
+en Quantity
+de 14,90
+en 14.90
+de Schrauben M4
+en Screws M4
+de Kleinteile
+en Small parts
+de 3,49
+en 3.49
+de Schrauben M10
+en Screws M10
+de 6,95
+en 6.95
+de Maschinen
+en Machines
+de Standbohrmaschine
+en Drill press
+de 1.249,00
+en 1,249.00
+de Säge
+en Saw
+de 22,50
+en 22.50
+de Leim
+en Glue
+de 5,20
+en 5.20
+de Eins verkaufen
+en Sell one
+de Entfernen
+en Remove
+de Doppelklick oder Eingabetaste
+en double click or Enter
+de Artikel 
+en Item 
+de , Gruppe 
+en , group 
+de AsmView.cs - eine View von AsmUI als Control für Windows Forms, für beide Beispiele und zum Übernehmen
+en AsmView.cs - an AsmUI view as a control for Windows Forms, used by both examples and free to reuse
+de Einfach mit übersetzen, ab OnLoad des Formulars gibt es area.View.
+en Just compile it along with your program, area.View exists from OnLoad of the form on.
+de Windows soll den nächsten Tabstopp auch hier drin suchen. Sonst bliebe Tab am letzten Control stehen, wenn es im Fenster nichts anderes gibt
+en Windows should look for the next tab stop in here too. Otherwise Tab would stop at the last control if there is nothing else in the window
+same WS_EX_CONTROLPARENT
+de AsmUI rechnet in Einheiten, die mit der Skalierung wachsen, Windows Forms in Pixeln
+en AsmUI uses units that grow with the scaling, Windows Forms uses pixels
+de Sonst behielte Windows Forms die Pfeiltasten und die Eingabetaste für sich
+en Otherwise Windows Forms would keep the arrow keys and Enter for itself
+de Ein Klick in die View macht auch für Windows Forms dieses Control zum aktiven
+en A click into the view makes this control the active one for Windows Forms as well
+de HalloWelt.c - AsmUI in C, nur mit asmui.dll. Übersetzen in diesem Ordner:
+en HelloWorld.c - AsmUI in C, with asmui.dll only. Compile in this folder:
+de Zum Starten gehört asmui.dll neben HalloWelt.exe.
+en To run it, put asmui.dll next to HelloWorld.exe.
+de AsmUI rechnet in Einheiten, die mit der Skalierung wachsen, Windows in Pixeln
+en AsmUI uses units that grow with the scaling, Windows uses pixels
+de gehört AsmUI
+en belongs to AsmUI
+de Hallo %ls!
+en Hello %ls!
+de Welt
+en World
+de Bekommt alle Ereignisse, sobald die Schleife in wWinMain Nachrichten abholt
+en Receives all events as soon as the loop in wWinMain fetches messages
+de sonst käme die Tastatur nach Alt+Tab nicht wieder an
+en otherwise the keyboard would not come back after Alt+Tab
+same AsmUI in C
+de Dein Name
+en Your name
+de Grüßen
+en Greet
+de HalloWelt.cs - AsmUI in C# mit Windows Forms, nur mit asmui.dll. Übersetzen in diesem Ordner (der Compiler gehört zu Windows):
+en HelloWorld.cs - AsmUI in C# with Windows Forms, with asmui.dll only. Compile in this folder (the compiler is part of Windows):
+same AsmUI in C#
+de Bekommt alle Ereignisse, sobald die Schleife in Application.Run Nachrichten abholt
+en Receives all events as soon as the loop in Application.Run fetches messages
+de Hallo 
+en Hello 
+de je Bildschirm, Version 2
+en per monitor, version 2
+de SvgFormular.c - ein Formular aus formular.svg in C, mit asmui.dll und asmui_svg.dll. Übersetzen in diesem Ordner:
+en SvgForm.c - a form from form.svg in C, with asmui.dll and asmui_svg.dll. Compile in this folder:
+de Zum Starten gehören asmui.dll, asmui_svg.dll und examples\Deutsch\formular.svg neben SvgFormular.exe.
+en To run it, put asmui.dll, asmui_svg.dll and examples\English\form.svg next to SvgForm.exe.
+same %d GB
+de AUI_Event_Theme: in Windows änderte sich das Design
+en AUI_Event_Theme: the theme changed in Windows
+de nicht kleiner als der Entwurf
+en not smaller than the design
+de Formular aus SVG in C
+en Form from SVG in C
+de formular.svg lässt sich nicht laden.
+en form.svg cannot be loaded.
+de SvgFormular.cs - ein Formular aus formular.svg in C#, mit asmui.dll und asmui_svg.dll. Übersetzen in diesem Ordner (der Compiler gehört zu Windows):
+en SvgForm.cs - a form from form.svg in C#, with asmui.dll and asmui_svg.dll. Compile in this folder (the compiler is part of Windows):
+de Formular aus SVG in C#
+en Form from SVG in C#
+de formular.svg lässt sich nicht laden, Fehler 
+en form.svg cannot be loaded, error 
+de wächst mit dem Fenster, aber nicht kleiner als der Entwurf
+en grows with the window, but never smaller than the design
+de Event_Theme: in Windows änderte sich das Design
+en Event_Theme: the theme changed in Windows
+
+line price$ = ReplaceString(ReplaceString(AUI::TableGetText(items, row, #Price), ".", ""), ",", ".")
+en price$ = ReplaceString(AUI::TableGetText(items, row, #Price), ",", "")
+line AUI::ControlSetText(total, Str(AUI::ListCount(items)) + " Artikel, zusammen " + FormatNumber(sum, 2, ",", ".") + " €")
+en AUI::ControlSetText(total, Str(AUI::ListCount(items)) + " items, total " + FormatNumber(sum, 2, ".", ",") + " €")

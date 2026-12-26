@@ -1,0 +1,52 @@
+# Changes
+
+*[Deutsch](CHANGELOG.de.md)*
+
+Programs written for an earlier version 1.x compile unchanged with every later one.
+
+## 1.6.0
+
+- Zoom for a whole view, from 25 to 400 %: `ViewSetZoom`, `ViewGetZoom`
+- Any installed font for controls and custom drawing, with weight, italics, letter spacing and digits of equal width: `FontCreate`, `ControlSetFont`, `PaintSetFont`, `FontTextWidth`, `FontTextHeight`
+- Photos: `PictureLoad` reads JPEG, PNG and other formats from a file, `PictureFromImage` takes over a PureBasic image
+- Custom lists and texts that screen readers can read: `#Role_List`, `#Role_Text`, `CustomSetRowCount`, `CustomRow`
+- Text fields without their own frame: `TextFieldSetFrame`
+- Your own mouse pointers for custom controls: `CustomSetCursorHandle`
+- `ViewGetFocus` tells which control has the focus
+- New error codes `#ErrorCode_InvalidPicture` and `#ErrorCode_NotAsked`
+- All examples now also in English, in `examples\English`. New example: an address book as a custom list
+
+## 1.5.1
+
+- Fixed: the mouse wheel did not change the slider, not even with the focus. The same applied to custom controls with `#Role_Slider`
+- A closed combo box with the focus selects the next or previous item with the mouse wheel
+
+## 1.5.0
+
+- Pictures and complete GUIs from SVG also in C, C# and other languages, with `asmui_svg.dll`
+- `asmui.dll` now has the functions for pictures, for example `ImageCreate`, `ControlSetPicture` and `ListSetPicture`
+- New error code `#ErrorCode_WrongVersion` if the two DLLs do not match
+
+## 1.4.0
+
+- `asmui.dll` for C, C++, C# and other languages
+
+## 1.3.0
+
+- Smooth transitions: `AnimationEnable`
+- Tabs the user can close and move: `TabsSetClosable`, `TabsSetMovable`
+- Drag and drop of text and files, also with other programs: `DropEnable`, `DragEnable`, `DragStart`
+
+## 1.2.0
+
+- Zoom in pie charts and a time axis for horizontal bars
+- New event `#Event_Zoom`
+- Screen readers learn how far an editor is scrolled and can scroll it
+
+## 1.1.0
+
+- Charts: stacked and horizontal bars, time axis, zoom
+
+## 1.0.0
+
+- First version with a fixed interface

@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="60mm"
+   height="45mm"
+   viewBox="0 0 160 120"
+   version="1.1"
+   id="svg11"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs8">
+    <linearGradient
+       id="sky"
+       x1="0"
+       y1="0"
+       x2="0"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#2a6fdb"
+         id="stop1" />
+      <stop
+         offset="0.6"
+         stop-color="#7fc1ff"
+         id="stop2" />
+      <stop
+         offset="1"
+         stop-color="#fff"
+         stop-opacity="0.4"
+         id="stop3" />
+    </linearGradient>
+    <radialGradient
+       id="sun"
+       cx="0.5"
+       cy="0.5"
+       r="0.5">
+      <stop
+         offset="0.2"
+         stop-color="#fff6b0"
+         id="stop4" />
+      <stop
+         offset="1"
+         stop-color="#ff9d00"
+         id="stop5" />
+    </radialGradient>
+    <linearGradient
+       id="line"
+       gradientUnits="userSpaceOnUse"
+       x1="10"
+       y1="100"
+       x2="150"
+       y2="100">
+      <stop
+         offset="0"
+         stop-color="#083"
+         id="stop6" />
+      <stop
+         offset="1"
+         stop-color="#8d0"
+         id="stop7" />
+    </linearGradient>
+    <g
+       id="leaf">
+      <path
+         d="M0 0c6-10 18-10 24 0-6 10-18 10-24 0z"
+         id="path7" />
+      <path
+         d="M2 0h20"
+         fill="none"
+         stroke="#fff"
+         stroke-width="1"
+         id="path8" />
+    </g>
+  </defs>
+  <rect
+     x="4"
+     y="4"
+     width="152"
+     height="112"
+     rx="14"
+     ry="10"
+     fill="url(#sky)"
+     stroke="#123"
+     stroke-width="2"
+     id="rect8" />
+  <circle
+     cx="122"
+     cy="34"
+     r="16"
+     fill="url(#sun)"
+     id="circle8" />
+  <g
+     opacity="0.7"
+     fill="#fff"
+     id="g9">
+    <ellipse
+       cx="48"
+       cy="38"
+       rx="20"
+       ry="9"
+       id="ellipse8" />
+    <ellipse
+       cx="62"
+       cy="32"
+       rx="14"
+       ry="10"
+       id="ellipse9" />
+  </g>
+  <path
+     d="M10 100 L50 60 L74 84 L98 52 L150 100"
+     fill="none"
+     stroke="url(#line)"
+     stroke-width="7"
+     stroke-linejoin="round"
+     stroke-linecap="round"
+     id="path9" />
+  <g
+     fill="#1b7a3a"
+     id="g10">
+    <use
+       xlink:href="#leaf"
+       x="30"
+       y="98"
+       id="use9" />
+    <use
+       xlink:href="#leaf"
+       transform="translate(80 104) rotate(-20) scale(1.3 .8)"
+       id="use10" />
+  </g>
+  <path
+     fill-rule="evenodd"
+     fill="#c02"
+     d="M128 76l5 15h16l-13 9 5 15-13-9-13 9 5-15-13-9h16z"
+     id="path10" />
+  <path
+     d="M20 14a12 12 0 1 1-10 18A9 9 0 0 0 20 14z"
+     fill="#ffd"
+     fill-opacity=".8"
+     id="path11" />
+</svg>

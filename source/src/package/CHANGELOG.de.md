@@ -1,0 +1,52 @@
+# Änderungen
+
+*[English](CHANGELOG.md)*
+
+Programme für eine frühere Version 1.x lassen sich mit jeder späteren unverändert übersetzen.
+
+## 1.6.0
+
+- Zoom für eine ganze View, von 25 bis 400 %: `ViewSetZoom`, `ViewGetZoom`
+- Jede installierte Schrift für Controls und beim Zeichnen, mit Stärke, kursiv, Zeichenabstand und gleich breiten Ziffern: `FontCreate`, `ControlSetFont`, `PaintSetFont`, `FontTextWidth`, `FontTextHeight`
+- Fotos: `PictureLoad` liest JPEG, PNG und andere Formate aus einer Datei, `PictureFromImage` übernimmt ein Bild von PureBasic
+- Eigene Listen und Texte, die ein Screenreader lesen kann: `#Role_List`, `#Role_Text`, `CustomSetRowCount`, `CustomRow`
+- Textfelder ohne eigenen Rahmen: `TextFieldSetFrame`
+- Eigene Mauszeiger für eigene Controls: `CustomSetCursorHandle`
+- `ViewGetFocus` sagt, welches Control den Fokus hat
+- Neue Fehlercodes `#ErrorCode_InvalidPicture` und `#ErrorCode_NotAsked`
+- Alle Beispiele jetzt auch auf Englisch, in `examples\English`. Neues Beispiel: ein Adressbuch als eigene Liste
+
+## 1.5.1
+
+- Behoben: Das Mausrad änderte den Slider nicht, auch nicht mit Fokus. Ebenso eigene Controls mit `#Role_Slider`
+- Eine zugeklappte ComboBox mit Fokus wählt mit dem Mausrad den nächsten oder vorigen Eintrag
+
+## 1.5.0
+
+- Bilder und ganze Oberflächen aus SVG auch in C, C# und anderen Sprachen, mit `asmui_svg.dll`
+- `asmui.dll` hat jetzt die Funktionen für Bilder, zum Beispiel `ImageCreate`, `ControlSetPicture` und `ListSetPicture`
+- Neuer Fehlercode `#ErrorCode_WrongVersion`, wenn die beiden DLLs nicht zusammenpassen
+
+## 1.4.0
+
+- `asmui.dll` für C, C++, C# und andere Sprachen
+
+## 1.3.0
+
+- Weiche Übergänge: `AnimationEnable`
+- Reiter, die der Benutzer schließen und verschieben kann: `TabsSetClosable`, `TabsSetMovable`
+- Drag-and-drop von Text und Dateien, auch mit anderen Programmen: `DropEnable`, `DragEnable`, `DragStart`
+
+## 1.2.0
+
+- Zoom in Kreisdiagrammen und eine Zeitachse für waagerechte Balken
+- Neues Ereignis `#Event_Zoom`
+- Screenreader erfahren, wie weit ein Editor gescrollt ist, und können ihn scrollen
+
+## 1.1.0
+
+- Diagramme: gestapelte und waagerechte Balken, Zeitachse, Zoom
+
+## 1.0.0
+
+- Erste Version mit festgeschriebener Schnittstelle
