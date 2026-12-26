@@ -1,4 +1,4 @@
-# AsmUI 1.5.0 – Referenz
+# AsmUI 1.5.1 – Referenz
 
 AsmUI zeichnet moderne Controls in normale PureBasic-Fenster. Es gehört zum Programm, eine DLL ist
 nicht nötig. Voraussetzung: PureBasic 6.50 x64 mit ASM- oder C-Backend, Windows 10 oder neuer. Für C, C# und andere
@@ -324,7 +324,8 @@ AUI::ControlSetValue(ton, 1)                     ; eingeschaltet
 
 `Ergebnis.i = AUI::SliderCreate(view.i, x.l, y.l, width.l, height.l, minimum.l, maximum.l)`
 
-Waagerechter Schieberegler, meldet AUI::#Event_Change. Der Wert beginnt bei minimum.
+Waagerechter Schieberegler, meldet AUI::#Event_Change. Der Wert beginnt bei minimum. Hat er den Fokus, ändert ihn
+auch das Mausrad über ihm, je Raste um ein Fünfzigstel des Bereichs, mindestens um 1.
 
 **Ausgabe:** Handle, bei Fehler 0
 
@@ -1345,7 +1346,8 @@ sehen, das Übrige scrollt. Ändert das Programm währenddessen Einträge oder A
 
 Auswahl aus einer Liste, die erst beim Anklicken aufklappt. Einträge bekommt sie mit ListAdd() und den
 anderen Funktionen für Listen. ControlSetValue und ControlGetValue sind die Nummer des gewählten
-Eintrags, -1 = keiner; ControlGetText liefert seinen Text. Meldet AUI::#Event_Change.
+Eintrags, -1 = keiner; ControlGetText liefert seinen Text. Meldet AUI::#Event_Change. Hat sie den Fokus, wählt auch
+das Mausrad über ihr den nächsten oder vorigen Eintrag.
 
 **Ausgabe:** Handle, bei Fehler 0
 
@@ -2686,7 +2688,7 @@ Beispiel ist `examples\EigeneControls.pb`.
 | `#Role_General` | nimmt Fokus und Eingaben an, bedient wird es nur von der Prozedur |
 | `#Role_Button` | Maus, Leertaste und Eingabetaste melden #Event_Click |
 | `#Role_Switch` | Maus und Leertaste wechseln den Wert zwischen 0 und 1 |
-| `#Role_Slider` | Wert mit Bereich, die Tasten wirken wie beim Slider |
+| `#Role_Slider` | Wert mit Bereich, Tasten und Mausrad wirken wie beim Slider |
 | `#Role_Progress` | Wert mit Bereich, nur Anzeige ohne Fokus und Maus |
 | `#Role_Image` | nur Anzeige ohne Fokus und Maus |
 
@@ -2715,7 +2717,8 @@ wachsen.
   gehört die Maus dem Control, bis `#Custom_RightUp` oder `#Custom_MouseCancel` kommt. `Value` von `#Custom_MouseMove`
   bleibt dabei 0. Benutzt die Prozedur nichts davon, bekommt das Fenster des Programms wie überall `#WM_CONTEXTMENU`.
 - **Rückgabewert:** 1 heißt „erledigt“. Bei 0 macht das Control, was zu seiner Rolle gehört. Benutzt auch die
-  Rolle Mausrad oder Taste nicht, scrollt der Bereich, in dem das Control liegt.
+  Rolle Mausrad oder Taste nicht, scrollt der Bereich, in dem das Control liegt. Mit `#Role_Slider` ändert das Mausrad
+  den Wert, solange das Control den Fokus hat.
 - **Umschalt und Strg:** `GetKeyState_(#VK_SHIFT) & $8000` sagt, ob die Taste bei der Eingabe unten ist.
 - **Eigene Daten:** Mit `AllocateStructure()` bekommt jedes Control seine eigenen, `Info` ist der Zeiger darauf.
   Freigeben mit `FreeStructure(*Info)` bei `#Custom_Free`: Diese Nachricht kommt genau einmal, auch wenn der
@@ -3706,6 +3709,9 @@ AUI::ControlSetText(status, "Gespeichert")       ; ein Screenreader liest das vo
 | Scrollbereich | Pfeile, auch links und rechts, wenn er waagerecht scrollt, Bild auf und ab, Pos1 und Ende, wenn das Control darin sie nicht selbst braucht |
 | Textfeld | Pfeile, Pos1, Ende, mit Strg wortweise, mit Umschalt auswählend; Strg+A, C, X, V, Z, Y; Menütaste |
 | Editor | dazu Pfeil auf und ab, mit Strg absatzweise, Bild auf und ab; Pos1 und Ende gelten für die Reihe, mit Strg für den Text; Strg+Tab fügt einen Tabulator ein, außer in einem Reiter |
+
+**Mausrad.** Slider, Drehregler, Zahlenfeld und eine zugeklappte ComboBox ändern ihren Wert, wenn sie den Fokus haben und die
+Maus über ihnen steht. Ohne Fokus scrollt der Bereich, in dem sie liegen: So verstellt niemand beim Scrollen aus Versehen etwas.
 
 **Alt+Buchstabe.** In Menüs wirkt ein `&` immer. Für Buttons und andere Beschriftungen schaltet das Programm es je View
 ein:

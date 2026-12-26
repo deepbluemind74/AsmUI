@@ -1,4 +1,4 @@
-# AsmUI 1.5.0 – Reference
+# AsmUI 1.5.1 – Reference
 
 AsmUI draws modern controls in ordinary PureBasic windows. It is linked into your program, no DLL is needed. Requirements: PureBasic 6.50 x64 with the ASM or C backend, Windows 10 or later. For C, C# and other languages there are `asmui.dll` and `asmui_svg.dll`, see "Other languages".
 
@@ -303,7 +303,7 @@ AUI::ControlSetValue(ton, 1)                     ; switched on
 
 `Result.i = AUI::SliderCreate(view.i, x.l, y.l, width.l, height.l, minimum.l, maximum.l)`
 
-Horizontal slider, reports AUI::#Event_Change. The value starts at minimum.
+Horizontal slider, reports AUI::#Event_Change. The value starts at minimum. While it has the focus, the mouse wheel over it changes it too, by one fiftieth of the range per notch, at least by 1.
 
 **Returns:** handle, or 0 on error
 
@@ -1217,7 +1217,7 @@ Items are managed with the same functions as for the list. At most eight rows ar
 
 `Result.i = AUI::ComboCreate(view.i, x.l, y.l, width.l, height.l)`
 
-Selection from a list that only opens when clicked. It gets its items with ListAdd() and the other functions for lists. ControlSetValue and ControlGetValue are the number of the selected item, -1 = none; ControlGetText returns its text. Reports AUI::#Event_Change.
+Selection from a list that only opens when clicked. It gets its items with ListAdd() and the other functions for lists. ControlSetValue and ControlGetValue are the number of the selected item, -1 = none; ControlGetText returns its text. Reports AUI::#Event_Change. While it has the focus, the mouse wheel over it also selects the next or previous item.
 
 **Returns:** handle, or 0 on error
 
@@ -2373,7 +2373,7 @@ Nothing more is needed: the arrow keys, the focus and the `#Event_Change` report
 | `#Role_General` | accepts focus and input, operated only by the procedure |
 | `#Role_Button` | mouse, Space and Enter report #Event_Click |
 | `#Role_Switch` | mouse and Space toggle the value between 0 and 1 |
-| `#Role_Slider` | value with a range, the keys work as for the slider |
+| `#Role_Slider` | value with a range, keys and mouse wheel work as for the slider |
 | `#Role_Progress` | value with a range, display only without focus and mouse |
 | `#Role_Image` | display only without focus and mouse |
 
@@ -2396,7 +2396,7 @@ The procedure receives the handle, your own value `Info`, the message, and in ad
 | `#Custom_Menu` | context menu wanted: Value = 0 with the mouse, 1 with the keyboard |
 
 - **Right mouse button:** To open a context menu, `#Custom_Menu` is sufficient; this message also comes with the menu key and Shift+F10. If you want to drag something with the right button, return 1 for `#Custom_RightDown`: the mouse then belongs to the control until `#Custom_RightUp` or `#Custom_MouseCancel` is sent. `Value` of `#Custom_MouseMove` stays 0 meanwhile. If the procedure uses none of this, the program's window receives `#WM_CONTEXTMENU` as everywhere else.
-- **Return value:** 1 means "handled". On 0 the control does what belongs to its role. If the role does not use the mouse wheel or key either, the area containing the control scrolls.
+- **Return value:** 1 means "handled". On 0 the control does what belongs to its role. If the role does not use the mouse wheel or key either, the area containing the control scrolls. With `#Role_Slider` the mouse wheel changes the value while the control has the focus.
 - **Shift and Ctrl:** `GetKeyState_(#VK_SHIFT) & $8000` tells whether the key is down during input.
 - **Your own data:** With `AllocateStructure()` every control gets its own, `Info` is the pointer to it. Free it with `FreeStructure(*Info)` on `#Custom_Free`: this message comes exactly once, even if the user just closes the window. The handle is no longer valid then.
 - **Freeing:** The procedure may free any control, including its own, and even close the window. Only `Shutdown()` does not work there, the error code is then `#ErrorCode_Busy`.
@@ -3297,6 +3297,8 @@ AUI::ControlSetText(status, "Saved")             ; a screen reader reads this
 | Scroll area | arrows, also left and right if it scrolls horizontally, Page Up and Page Down, Home and End, if the control inside does not need them itself |
 | Text field | arrows, Home, End, by word with Ctrl, selecting with Shift; Ctrl+A, C, X, V, Z, Y; menu key |
 | Editor | in addition Up and Down, by paragraph with Ctrl, Page Up and Page Down; Home and End apply to the row, with Ctrl to the text; Ctrl+Tab inserts a tab character, except inside tabs |
+
+**Mouse wheel.** Slider, knob, number field and a closed combo box change their value when they have the focus and the mouse is over them. Without the focus, the area containing them scrolls, so nobody changes anything by accident while scrolling.
 
 **Alt+letter.** In menus an `&` always works. For buttons and other captions the program turns it on per view:
 

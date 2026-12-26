@@ -1,4 +1,4 @@
-﻿/* asmui.h - AsmUI 1.5.0 für C und C++, Windows x64
+﻿/* asmui.h - AsmUI 1.5.1 für C und C++, Windows x64
 
    Erzeugt von tools\Build.ps1. Jede Funktion heißt wie in Referenz.md, statt AUI::ButtonCreate() also
    AUI_ButtonCreate(), jede Konstante ebenso: AUI_Event_Click statt AUI::#Event_Click. Was für andere Sprachen anders
@@ -12,7 +12,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define AUI_VERSION 10500 /* muss zu AUI_Version() passen */
+#define AUI_VERSION 10501 /* muss zu AUI_Version() passen */
 
 #define AUI_ErrorCode_None 0 /* alles in Ordnung */
 #define AUI_ErrorCode_NotInitialized 1 /* Init() fehlt */
@@ -62,7 +62,7 @@
 #define AUI_Role_General 0 /* nimmt Fokus und Eingaben an, bedient wird es nur von der Prozedur */
 #define AUI_Role_Button 1 /* Maus, Leertaste und Eingabetaste melden AUI_Event_Click */
 #define AUI_Role_Switch 2 /* Maus und Leertaste wechseln den Wert zwischen 0 und 1 */
-#define AUI_Role_Slider 3 /* Wert mit Bereich, die Tasten wirken wie beim Slider */
+#define AUI_Role_Slider 3 /* Wert mit Bereich, Tasten und Mausrad wirken wie beim Slider */
 #define AUI_Role_Progress 4 /* Wert mit Bereich, nur Anzeige ohne Fokus und Maus */
 #define AUI_Role_Image 5 /* nur Anzeige ohne Fokus und Maus */
 #define AUI_Custom_Paint 1 /* zeichnen, X und Y sind Breite und Höhe */

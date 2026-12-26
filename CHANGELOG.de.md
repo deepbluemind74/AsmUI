@@ -4,6 +4,11 @@
 
 Programme für eine frühere Version 1.x lassen sich mit jeder späteren unverändert übersetzen.
 
+## 1.5.1
+
+- Behoben: Das Mausrad änderte den Slider nicht, auch nicht mit Fokus. Ebenso eigene Controls mit `#Role_Slider`
+- Eine zugeklappte ComboBox mit Fokus wählt mit dem Mausrad den nächsten oder vorigen Eintrag
+
 ## 1.5.0
 
 - Bilder und ganze Oberflächen aus SVG auch in C, C# und anderen Sprachen, mit `asmui_svg.dll`

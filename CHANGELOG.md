@@ -4,6 +4,11 @@
 
 Programs written for an earlier version 1.x compile unchanged with every later one.
 
+## 1.5.1
+
+- Fixed: the mouse wheel did not change the slider, not even with the focus. The same applied to custom controls with `#Role_Slider`
+- A closed combo box with the focus selects the next or previous item with the mouse wheel
+
 ## 1.5.0
 
 - Pictures and complete GUIs from SVG also in C, C# and other languages, with `asmui_svg.dll`

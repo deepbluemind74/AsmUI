@@ -10,7 +10,7 @@ CompilerIf #PB_Compiler_OS <> #PB_OS_Windows Or #PB_Compiler_Processor <> #PB_Pr
 CompilerEndIf
 
 DeclareModule AUI
-  #Version = 10500 ; muss zu AUI::Version() passen, sonst stammen .pbi und .obj aus verschiedenen Builds
+  #Version = 10501 ; muss zu AUI::Version() passen, sonst stammen .pbi und .obj aus verschiedenen Builds
 
   ; Ergebnis von AUI::LastError()
   #ErrorCode_None = 0 ; alles in Ordnung
@@ -67,7 +67,7 @@ DeclareModule AUI
   #Role_General = 0 ; nimmt Fokus und Eingaben an, bedient wird es nur von der Prozedur
   #Role_Button = 1 ; Maus, Leertaste und Eingabetaste melden #Event_Click
   #Role_Switch = 2 ; Maus und Leertaste wechseln den Wert zwischen 0 und 1
-  #Role_Slider = 3 ; Wert mit Bereich, die Tasten wirken wie beim Slider
+  #Role_Slider = 3 ; Wert mit Bereich, Tasten und Mausrad wirken wie beim Slider
   #Role_Progress = 4 ; Wert mit Bereich, nur Anzeige ohne Fokus und Maus
   #Role_Image = 5 ; nur Anzeige ohne Fokus und Maus
   #Custom_Paint = 1 ; zeichnen, X und Y sind Breite und Höhe

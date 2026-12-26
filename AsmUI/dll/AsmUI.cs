@@ -1,4 +1,4 @@
-﻿// AsmUI.cs - AsmUI 1.5.0 für C# und andere .NET-Sprachen, Windows x64
+﻿// AsmUI.cs - AsmUI 1.5.1 für C# und andere .NET-Sprachen, Windows x64
 //
 // Erzeugt von tools\Build.ps1. Jede Funktion heißt wie in Referenz.md, statt AUI::ButtonCreate() also
 // AUI.ButtonCreate(), jede Konstante ebenso: AUI.Event_Click statt AUI::#Event_Click. Was für andere Sprachen anders
@@ -10,7 +10,7 @@ using System.Runtime.InteropServices;
 
 public static class AUI
 {
-    public const int Version_Binding = 10500; // muss zu Version() passen
+    public const int Version_Binding = 10501; // muss zu Version() passen
 
     public const int ErrorCode_None = 0; // alles in Ordnung
     public const int ErrorCode_NotInitialized = 1; // Init() fehlt
@@ -60,7 +60,7 @@ public static class AUI
     public const int Role_General = 0; // nimmt Fokus und Eingaben an, bedient wird es nur von der Prozedur
     public const int Role_Button = 1; // Maus, Leertaste und Eingabetaste melden Event_Click
     public const int Role_Switch = 2; // Maus und Leertaste wechseln den Wert zwischen 0 und 1
-    public const int Role_Slider = 3; // Wert mit Bereich, die Tasten wirken wie beim Slider
+    public const int Role_Slider = 3; // Wert mit Bereich, Tasten und Mausrad wirken wie beim Slider
     public const int Role_Progress = 4; // Wert mit Bereich, nur Anzeige ohne Fokus und Maus
     public const int Role_Image = 5; // nur Anzeige ohne Fokus und Maus
     public const int Custom_Paint = 1; // zeichnen, X und Y sind Breite und Höhe
