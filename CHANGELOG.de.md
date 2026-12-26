@@ -4,6 +4,18 @@
 
 Programme für eine frühere Version 1.x lassen sich mit jeder späteren unverändert übersetzen.
 
+## 1.6.0
+
+- Zoom für eine ganze View, von 25 bis 400 %: `ViewSetZoom`, `ViewGetZoom`
+- Jede installierte Schrift für Controls und beim Zeichnen, mit Stärke, kursiv, Zeichenabstand und gleich breiten Ziffern: `FontCreate`, `ControlSetFont`, `PaintSetFont`, `FontTextWidth`, `FontTextHeight`
+- Fotos: `PictureLoad` liest JPEG, PNG und andere Formate aus einer Datei, `PictureFromImage` übernimmt ein Bild von PureBasic
+- Eigene Listen und Texte, die ein Screenreader lesen kann: `#Role_List`, `#Role_Text`, `CustomSetRowCount`, `CustomRow`
+- Textfelder ohne eigenen Rahmen: `TextFieldSetFrame`
+- Eigene Mauszeiger für eigene Controls: `CustomSetCursorHandle`
+- `ViewGetFocus` sagt, welches Control den Fokus hat
+- Neue Fehlercodes `#ErrorCode_InvalidPicture` und `#ErrorCode_NotAsked`
+- Alle Beispiele jetzt auch auf Englisch, in `examples\en`. Neues Beispiel: ein Adressbuch als eigene Liste
+
 ## 1.5.1
 
 - Behoben: Das Mausrad änderte den Slider nicht, auch nicht mit Fokus. Ebenso eigene Controls mit `#Role_Slider`

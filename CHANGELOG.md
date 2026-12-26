@@ -4,6 +4,18 @@
 
 Programs written for an earlier version 1.x compile unchanged with every later one.
 
+## 1.6.0
+
+- Zoom for a whole view, from 25 to 400 %: `ViewSetZoom`, `ViewGetZoom`
+- Any installed font for controls and custom drawing, with weight, italics, letter spacing and digits of equal width: `FontCreate`, `ControlSetFont`, `PaintSetFont`, `FontTextWidth`, `FontTextHeight`
+- Photos: `PictureLoad` reads JPEG, PNG and other formats from a file, `PictureFromImage` takes over a PureBasic image
+- Custom lists and texts that screen readers can read: `#Role_List`, `#Role_Text`, `CustomSetRowCount`, `CustomRow`
+- Text fields without their own frame: `TextFieldSetFrame`
+- Your own mouse pointers for custom controls: `CustomSetCursorHandle`
+- `ViewGetFocus` tells which control has the focus
+- New error codes `#ErrorCode_InvalidPicture` and `#ErrorCode_NotAsked`
+- All examples now also in English, in `examples\en`. New example: an address book as a custom list
+
 ## 1.5.1
 
 - Fixed: the mouse wheel did not change the slider, not even with the focus. The same applied to custom controls with `#Role_Slider`

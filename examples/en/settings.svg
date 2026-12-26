@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="430">
+  <!-- Colors with theme- in their name come from the theme, the second one is only used by other programs -->
+  <!-- Background: the title stays on the left, the subtitle moves with the right edge -->
+  <g id="back-page-lrtb">
+    <rect width="560" height="430" fill="var(--theme-background, #f0f0f0)"/>
+  </g>
+  <g id="back-header-lr">
+    <rect width="560" height="60" fill="var(--theme-accent, #0067c0)"/>
+    <text x="20" y="38" font-size="24" font-weight="600" fill="var(--theme-accent-text, #fff)">Settings</text>
+    <text x="540" y="37" font-size="14" fill="var(--theme-accent-text, #fff)" text-anchor="end">drawn in SVG</text>
+  </g>
+
+  <!-- Tabs: the rectangle only gives the size, the pages lie on top of each other -->
+  <g id="tabs-pages-lrtb">
+    <rect x="16" y="72" width="528" height="296" fill="none" stroke="#999"/>
+    <g id="page-konto"><title>Account</title>
+      <g id="group-login-lr"><rect x="28" y="120" width="240" height="160" fill="none" stroke="#999"/><text x="36" y="132">Login</text>
+        <text id="label-name" x="44" y="168" font-size="12">Name</text>
+        <rect id="field-name-lr" x="120" y="150" width="136" height="30"/>
+        <text id="label-password" x="44" y="206" font-size="12">Password</text>
+        <rect id="password-password-lr" x="120" y="188" width="136" height="30"/>
+        <text id="label-number" x="44" y="244" font-size="12">Number</text>
+        <rect id="readonly-number-lr" x="120" y="226" width="136" height="30"><title>4711</title></rect>
+      </g>
+      <g id="group-color-r"><rect x="284" y="120" width="116" height="160" fill="none" stroke="#999"/><text x="292" y="132">Color</text>
+        <g id="option-color-blue"><rect x="296" y="150" width="96" height="26"/><text>Blue</text></g>
+        <g id="option-color-green"><rect x="296" y="180" width="96" height="26"/><text>Green</text></g>
+        <g id="option-color-red"><rect x="296" y="210" width="96" height="26"/><text>Red</text></g>
+      </g>
+      <text id="label-volume-r" x="440" y="136" font-size="12">Volume</text>
+      <circle id="knob-volume-r" cx="472" cy="190" r="40"/>
+      <rect id="number-volume-r" x="428" y="246" width="88" height="30"/>
+    </g>
+    <g id="page-towns" display="none"><title>Towns</title>
+      <text id="label-country" x="28" y="134" font-size="12">Country</text>
+      <rect id="combo-country" x="70" y="116" width="170" height="30"/>
+      <rect id="list-towns-tb" x="28" y="156" width="212" height="196"/>
+      <g id="scroll-services-lrtb"><rect x="256" y="116" width="276" height="236"/>
+        <rect id="checkbox-map" x="264" y="120" width="240" height="28"><title>Map</title></rect>
+        <rect id="checkbox-weather" x="264" y="160" width="240" height="28"><title>Weather</title></rect>
+        <rect id="checkbox-traffic" x="264" y="200" width="240" height="28"><title>Traffic</title></rect>
+        <rect id="checkbox-events" x="264" y="240" width="240" height="28"><title>Events</title></rect>
+        <rect id="checkbox-train" x="264" y="280" width="240" height="28"><title>Trains</title></rect>
+        <rect id="checkbox-flight" x="264" y="320" width="240" height="28"><title>Flights</title></rect>
+        <rect id="checkbox-hotel" x="264" y="360" width="240" height="28"><title>Hotels</title></rect>
+      </g>
+    </g>
+  </g>
+
+  <text id="label-status-lb" x="20" y="402" font-size="12">Nothing changed yet</text>
+  <g id="button-done-rb"><rect x="434" y="382" width="110" height="34"/><text>Done</text></g>
+</svg>

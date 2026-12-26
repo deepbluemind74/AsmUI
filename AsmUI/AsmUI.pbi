@@ -10,7 +10,7 @@ CompilerIf #PB_Compiler_OS <> #PB_OS_Windows Or #PB_Compiler_Processor <> #PB_Pr
 CompilerEndIf
 
 DeclareModule AUI
-  #Version = 10501 ; muss zu AUI::Version() passen, sonst stammen .pbi und .obj aus verschiedenen Builds
+  #Version = 10600 ; muss zu AUI::Version() passen, sonst stammen .pbi und .obj aus verschiedenen Builds
 
   ; Ergebnis von AUI::LastError()
   #ErrorCode_None = 0 ; alles in Ordnung
@@ -28,7 +28,7 @@ DeclareModule AUI
   #ErrorCode_Busy = 12 ; ViewCreate(), ObjectFree() oder Shutdown() läuft noch
   #ErrorCode_FileNotFound = 13 ; Datei fehlt oder ist nicht lesbar
   #ErrorCode_InvalidSvg = 14 ; kein gültiges SVG
-  #ErrorCode_PictureTooBig = 15 ; mehr Punkte, Elemente, Text oder Schachtelung, als AsmUI zeichnet
+  #ErrorCode_PictureTooBig = 15 ; mehr Punkte, Elemente, Text, Schachtelung oder Pixel, als AsmUI zeichnet
   #ErrorCode_NameNotFound = 16 ; die Oberfläche hat kein Control mit diesem Namen
   #ErrorCode_WrongView = 17 ; die Gruppe des Optionsfelds liegt in einer anderen View
   #ErrorCode_InvalidIndex = 18 ; diesen Eintrag, diese Reihe oder diese Stelle gibt es nicht
@@ -36,6 +36,8 @@ DeclareModule AUI
   #ErrorCode_InvalidCallback = 20 ; CustomCreate() bekam nicht die Adresse einer Prozedur
   #ErrorCode_NotPainting = 21 ; Paint- und Path-Funktionen gehen nur während #Custom_Paint
   #ErrorCode_WrongVersion = 22 ; asmui_svg.dll und asmui.dll stammen aus verschiedenen Versionen
+  #ErrorCode_InvalidPicture = 23 ; kein Bild, das sich lesen lässt, oder abgeschnitten
+  #ErrorCode_NotAsked = 24 ; CustomRow() geht nur während #Custom_Row
 
   #Event = #PB_Event_FirstCustomValue + $4155 ; meldet WaitWindowEvent(), EventData() ist das Handle
 
@@ -60,6 +62,8 @@ DeclareModule AUI
   #Live_Off = 0 ; nur auf Nachfrage vorlesen
   #Live_Polite = 1 ; vorlesen, sobald der Screenreader mit seinem Satz fertig ist
   #Live_Assertive = 2 ; sofort, nur für Dringendes
+  #Font_Italic = 1 ; kursiv
+  #Font_Tabular = 2 ; alle Ziffern gleich breit, für Zahlen untereinander und laufende Uhren
   #Label_Left = 0 ; linksbündig
   #Label_Right = 1 ; rechtsbündig
   #Label_Center = 2 ; zentriert
@@ -70,6 +74,8 @@ DeclareModule AUI
   #Role_Slider = 3 ; Wert mit Bereich, Tasten und Mausrad wirken wie beim Slider
   #Role_Progress = 4 ; Wert mit Bereich, nur Anzeige ohne Fokus und Maus
   #Role_Image = 5 ; nur Anzeige ohne Fokus und Maus
+  #Role_Text = 6 ; nur Anzeige ohne Fokus und Maus, für Screenreader Text statt Bild
+  #Role_List = 7 ; Liste mit Zeilen, der Wert ist die gewählte Zeile, -1 = keine
   #Custom_Paint = 1 ; zeichnen, X und Y sind Breite und Höhe
   #Custom_MouseDown = 2 ; linke Maustaste gedrückt
   #Custom_MouseMove = 3 ; Maus bewegt, Value = 1, solange die Taste unten ist, sonst 0
@@ -83,6 +89,8 @@ DeclareModule AUI
   #Custom_RightDown = 11 ; rechte Maustaste gedrückt; nur bei 1 folgt #Custom_RightUp
   #Custom_RightUp = 12 ; losgelassen, Value wie bei #Custom_MouseUp; bei 0 folgt #Custom_Menu
   #Custom_Menu = 13 ; Kontextmenü gewünscht: Value = 0 mit der Maus, 1 mit der Tastatur
+  #Custom_Row = 14 ; nur #Role_List: Was steht in Zeile Value? Die Antwort gibt CustomRow()
+  #Custom_RowShow = 15 ; nur #Role_List: Zeile Value soll in den sichtbaren Teil rollen
   #State_Hover = 1 ; die Maus steht darüber
   #State_Pressed = 2 ; gedrückt, mit der Maus oder der Leertaste
   #State_Focused = 4 ; hat den Tastaturfokus
@@ -137,8 +145,13 @@ DeclareModule AUI
     Init.l() As "AUI_Init"
     Shutdown.l() As "AUI_Shutdown"
     LastError.l() As "AUI_LastError"
+    PictureLoad.i(file.s) As "AUI_PictureLoad"
+    PictureFromImage.i(image.i) As "AUI_PictureFromImage"
     PictureWidth.f(picture.i) As "AUI_PictureWidth"
     PictureHeight.f(picture.i) As "AUI_PictureHeight"
+    FontCreate.i(family.s, weight.l, spacing.f, flags.l) As "AUI_FontCreate"
+    FontTextWidth.f(font.i, size.f, text.s) As "AUI_FontTextWidth"
+    FontTextHeight.f(font.i, size.f, text.s, width.f) As "AUI_FontTextHeight"
     ComboCreate.i(view.i, x.l, y.l, width.l, height.l) As "AUI_ComboCreate"
     LabelCreate.i(view.i, x.l, y.l, width.l, height.l, text.s, flags.l) As "AUI_LabelCreate"
     ButtonCreate.i(view.i, x.l, y.l, width.l, height.l, text.s) As "AUI_ButtonCreate"
@@ -149,6 +162,7 @@ DeclareModule AUI
     ProgressCreate.i(view.i, x.l, y.l, width.l, height.l, minimum.l, maximum.l) As "AUI_ProgressCreate"
     ControlSetText.l(control.i, text.s) As "AUI_ControlSetText"
     ControlSetPicture.l(control.i, picture.i) As "AUI_ControlSetPicture"
+    ControlSetFont.l(control.i, font.i, size.f) As "AUI_ControlSetFont"
     ControlSetValue.l(control.i, value.l) As "AUI_ControlSetValue"
     ControlGetValue.l(control.i) As "AUI_ControlGetValue"
     ControlSetRange.l(control.i, minimum.l, maximum.l) As "AUI_ControlSetRange"
@@ -165,9 +179,13 @@ DeclareModule AUI
     CustomClick.l(control.i) As "AUI_CustomClick"
     CustomChange.l(control.i, value.l) As "AUI_CustomChange"
     CustomSetCursor.l(control.i, cursor.l) As "AUI_CustomSetCursor"
+    CustomSetCursorHandle.l(control.i, cursor.i) As "AUI_CustomSetCursorHandle"
+    CustomSetRowCount.l(control.i, count.l) As "AUI_CustomSetRowCount"
+    CustomRow.l(text.s, x.f, y.f, width.f, height.f) As "AUI_CustomRow"
     PaintBox.l(x.f, y.f, width.f, height.f, color.l, radius.f, line.f) As "AUI_PaintBox"
     PaintCircle.l(x.f, y.f, radius.f, color.l, line.f) As "AUI_PaintCircle"
     PaintLine.l(x1.f, y1.f, x2.f, y2.f, color.l, width.f) As "AUI_PaintLine"
+    PaintSetFont.l(font.i) As "AUI_PaintSetFont"
     PaintText.l(x.f, y.f, width.f, height.f, text.s, color.l, flags.l, size.f) As "AUI_PaintText"
     PaintTextWidth.f(text.s, flags.l, size.f) As "AUI_PaintTextWidth"
     PaintPicture.l(x.f, y.f, width.f, height.f, picture.i, color.l, alpha.l) As "AUI_PaintPicture"
@@ -192,6 +210,7 @@ DeclareModule AUI
     TextFieldSelectionLength.l(field.i) As "AUI_TextFieldSelectionLength"
     TextFieldSetPassword.l(field.i, on.l) As "AUI_TextFieldSetPassword"
     TextFieldSetReadOnly.l(field.i, on.l) As "AUI_TextFieldSetReadOnly"
+    TextFieldSetFrame.l(field.i, on.l) As "AUI_TextFieldSetFrame"
     GroupCreate.i(view.i, x.l, y.l, width.l, height.l, text.s) As "AUI_GroupCreate"
     KnobCreate.i(view.i, x.l, y.l, width.l, height.l, minimum.l, maximum.l) As "AUI_KnobCreate"
     RowCreate.i(view.i, gap.l) As "AUI_RowCreate"
@@ -268,6 +287,9 @@ DeclareModule AUI
     ControlSetTooltip.l(control.i, text.s) As "AUI_ControlSetTooltip"
     ViewCreate.i(parent.i, x.l, y.l, width.l, height.l) As "AUI_ViewCreate"
     ViewResize.l(view.i, x.l, y.l, width.l, height.l) As "AUI_ViewResize"
+    ViewSetZoom.l(view.i, percent.l) As "AUI_ViewSetZoom"
+    ViewGetZoom.l(view.i) As "AUI_ViewGetZoom"
+    ViewGetFocus.i(view.i) As "AUI_ViewGetFocus"
     ViewWindow.i(view.i) As "AUI_ViewWindow"
     ObjectFree.l(handle.i) As "AUI_ObjectFree"
     Version.l() As "AUI_Version"

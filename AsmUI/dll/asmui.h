@@ -1,4 +1,4 @@
-﻿/* asmui.h - AsmUI 1.5.1 für C und C++, Windows x64
+﻿/* asmui.h - AsmUI 1.6.0 für C und C++, Windows x64
 
    Erzeugt von tools\Build.ps1. Jede Funktion heißt wie in Referenz.md, statt AUI::ButtonCreate() also
    AUI_ButtonCreate(), jede Konstante ebenso: AUI_Event_Click statt AUI::#Event_Click. Was für andere Sprachen anders
@@ -12,7 +12,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define AUI_VERSION 10501 /* muss zu AUI_Version() passen */
+#define AUI_VERSION 10600 /* muss zu AUI_Version() passen */
 
 #define AUI_ErrorCode_None 0 /* alles in Ordnung */
 #define AUI_ErrorCode_NotInitialized 1 /* Init() fehlt */
@@ -29,7 +29,7 @@
 #define AUI_ErrorCode_Busy 12 /* ViewCreate(), ObjectFree() oder Shutdown() läuft noch */
 #define AUI_ErrorCode_FileNotFound 13 /* Datei fehlt oder ist nicht lesbar */
 #define AUI_ErrorCode_InvalidSvg 14 /* kein gültiges SVG */
-#define AUI_ErrorCode_PictureTooBig 15 /* mehr Punkte, Elemente, Text oder Schachtelung, als AsmUI zeichnet */
+#define AUI_ErrorCode_PictureTooBig 15 /* mehr Punkte, Elemente, Text, Schachtelung oder Pixel, als AsmUI zeichnet */
 #define AUI_ErrorCode_NameNotFound 16 /* die Oberfläche hat kein Control mit diesem Namen */
 #define AUI_ErrorCode_WrongView 17 /* die Gruppe des Optionsfelds liegt in einer anderen View */
 #define AUI_ErrorCode_InvalidIndex 18 /* diesen Eintrag, diese Reihe oder diese Stelle gibt es nicht */
@@ -37,6 +37,8 @@
 #define AUI_ErrorCode_InvalidCallback 20 /* CustomCreate() bekam nicht die Adresse einer Prozedur */
 #define AUI_ErrorCode_NotPainting 21 /* Paint- und Path-Funktionen gehen nur während AUI_Custom_Paint */
 #define AUI_ErrorCode_WrongVersion 22 /* asmui_svg.dll und asmui.dll stammen aus verschiedenen Versionen */
+#define AUI_ErrorCode_InvalidPicture 23 /* kein Bild, das sich lesen lässt, oder abgeschnitten */
+#define AUI_ErrorCode_NotAsked 24 /* CustomRow() geht nur während AUI_Custom_Row */
 #define AUI_Event_Click 1 /* Button oder Menüeintrag betätigt, Doppelklick oder Eingabetaste auf einer Zeile */
 #define AUI_Event_Change 2 /* der Benutzer hat Wert oder Text geändert */
 #define AUI_Event_Theme 3 /* Windows hat andere Farben, handle ist eine View */
@@ -55,6 +57,8 @@
 #define AUI_Live_Off 0 /* nur auf Nachfrage vorlesen */
 #define AUI_Live_Polite 1 /* vorlesen, sobald der Screenreader mit seinem Satz fertig ist */
 #define AUI_Live_Assertive 2 /* sofort, nur für Dringendes */
+#define AUI_Font_Italic 1 /* kursiv */
+#define AUI_Font_Tabular 2 /* alle Ziffern gleich breit, für Zahlen untereinander und laufende Uhren */
 #define AUI_Label_Left 0 /* linksbündig */
 #define AUI_Label_Right 1 /* rechtsbündig */
 #define AUI_Label_Center 2 /* zentriert */
@@ -65,6 +69,8 @@
 #define AUI_Role_Slider 3 /* Wert mit Bereich, Tasten und Mausrad wirken wie beim Slider */
 #define AUI_Role_Progress 4 /* Wert mit Bereich, nur Anzeige ohne Fokus und Maus */
 #define AUI_Role_Image 5 /* nur Anzeige ohne Fokus und Maus */
+#define AUI_Role_Text 6 /* nur Anzeige ohne Fokus und Maus, für Screenreader Text statt Bild */
+#define AUI_Role_List 7 /* Liste mit Zeilen, der Wert ist die gewählte Zeile, -1 = keine */
 #define AUI_Custom_Paint 1 /* zeichnen, X und Y sind Breite und Höhe */
 #define AUI_Custom_MouseDown 2 /* linke Maustaste gedrückt */
 #define AUI_Custom_MouseMove 3 /* Maus bewegt, Value = 1, solange die Taste unten ist, sonst 0 */
@@ -78,6 +84,8 @@
 #define AUI_Custom_RightDown 11 /* rechte Maustaste gedrückt; nur bei 1 folgt AUI_Custom_RightUp */
 #define AUI_Custom_RightUp 12 /* losgelassen, Value wie bei AUI_Custom_MouseUp; bei 0 folgt AUI_Custom_Menu */
 #define AUI_Custom_Menu 13 /* Kontextmenü gewünscht: Value = 0 mit der Maus, 1 mit der Tastatur */
+#define AUI_Custom_Row 14 /* nur AUI_Role_List: Was steht in Zeile Value? Die Antwort gibt CustomRow() */
+#define AUI_Custom_RowShow 15 /* nur AUI_Role_List: Zeile Value soll in den sichtbaren Teil rollen */
 #define AUI_State_Hover 1 /* die Maus steht darüber */
 #define AUI_State_Pressed 2 /* gedrückt, mit der Maus oder der Leertaste */
 #define AUI_State_Focused 4 /* hat den Tastaturfokus */
@@ -154,6 +162,7 @@ __declspec(dllimport) int32_t AUI_ControlSetAccessibleHeading(intptr_t control, 
 __declspec(dllimport) int32_t AUI_ControlSetAccessibleLandmark(intptr_t control, int32_t landmark);
 __declspec(dllimport) int32_t AUI_ControlSetAccessibleLive(intptr_t control, int32_t mode);
 __declspec(dllimport) int32_t AUI_ControlSetAccessibleName(intptr_t control, const wchar_t *text);
+__declspec(dllimport) int32_t AUI_ControlSetFont(intptr_t control, intptr_t font, float size);
 __declspec(dllimport) int32_t AUI_ControlSetPicture(intptr_t control, intptr_t picture);
 __declspec(dllimport) int32_t AUI_ControlSetRange(intptr_t control, int32_t minimum, int32_t maximum);
 __declspec(dllimport) int32_t AUI_ControlSetScrollX(intptr_t control, int32_t value);
@@ -167,7 +176,10 @@ __declspec(dllimport) intptr_t AUI_CustomCreate(intptr_t view, int32_t x, int32_
 __declspec(dllimport) int32_t AUI_CustomHeight(intptr_t control);
 __declspec(dllimport) intptr_t AUI_CustomInfo(intptr_t control);
 __declspec(dllimport) int32_t AUI_CustomRedraw(intptr_t control);
+__declspec(dllimport) int32_t AUI_CustomRow(const wchar_t *text, float x, float y, float width, float height);
 __declspec(dllimport) int32_t AUI_CustomSetCursor(intptr_t control, int32_t cursor);
+__declspec(dllimport) int32_t AUI_CustomSetCursorHandle(intptr_t control, intptr_t cursor);
+__declspec(dllimport) int32_t AUI_CustomSetRowCount(intptr_t control, int32_t count);
 __declspec(dllimport) int32_t AUI_CustomState(intptr_t control);
 __declspec(dllimport) int32_t AUI_CustomWidth(intptr_t control);
 __declspec(dllimport) int32_t AUI_DragEnable(intptr_t control, int32_t on);
@@ -184,6 +196,9 @@ __declspec(dllimport) int32_t AUI_EditorAppend(intptr_t editor, const wchar_t *t
 __declspec(dllimport) intptr_t AUI_EditorCreate(intptr_t view, int32_t x, int32_t y, int32_t width, int32_t height, const wchar_t *text);
 __declspec(dllimport) int32_t AUI_EditorSetWrap(intptr_t editor, int32_t on);
 __declspec(dllimport) int32_t AUI_EventSetCallback(AUI_EventProc callback, intptr_t info);
+__declspec(dllimport) intptr_t AUI_FontCreate(const wchar_t *family, int32_t weight, float spacing, int32_t flags);
+__declspec(dllimport) float AUI_FontTextHeight(intptr_t font, float size, const wchar_t *text, float width);
+__declspec(dllimport) float AUI_FontTextWidth(intptr_t font, float size, const wchar_t *text);
 __declspec(dllimport) intptr_t AUI_GroupCreate(intptr_t view, int32_t x, int32_t y, int32_t width, int32_t height, const wchar_t *text);
 __declspec(dllimport) intptr_t AUI_ImageCreate(intptr_t view, int32_t x, int32_t y, int32_t width, int32_t height, intptr_t picture);
 __declspec(dllimport) int32_t AUI_Init(void);
@@ -225,6 +240,7 @@ __declspec(dllimport) int32_t AUI_PaintClip(float x, float y, float width, float
 __declspec(dllimport) int32_t AUI_PaintFocus(void);
 __declspec(dllimport) int32_t AUI_PaintLine(float x1, float y1, float x2, float y2, int32_t color, float width);
 __declspec(dllimport) int32_t AUI_PaintPicture(float x, float y, float width, float height, intptr_t picture, int32_t color, int32_t alpha);
+__declspec(dllimport) int32_t AUI_PaintSetFont(intptr_t font);
 __declspec(dllimport) int32_t AUI_PaintText(float x, float y, float width, float height, const wchar_t *text, int32_t color, int32_t flags, float size);
 __declspec(dllimport) float AUI_PaintTextWidth(const wchar_t *text, int32_t flags, float size);
 __declspec(dllimport) int32_t AUI_PathArc(float x, float y, float radius, float start, float sweep);
@@ -234,7 +250,9 @@ __declspec(dllimport) int32_t AUI_PathFill(int32_t color);
 __declspec(dllimport) int32_t AUI_PathLine(float x, float y);
 __declspec(dllimport) int32_t AUI_PathMove(float x, float y);
 __declspec(dllimport) int32_t AUI_PathStroke(int32_t color, float width);
+__declspec(dllimport) intptr_t AUI_PictureFromImage(intptr_t image);
 __declspec(dllimport) float AUI_PictureHeight(intptr_t picture);
+__declspec(dllimport) intptr_t AUI_PictureLoad(const wchar_t *file);
 __declspec(dllimport) float AUI_PictureWidth(intptr_t picture);
 __declspec(dllimport) intptr_t AUI_ProgressCreate(intptr_t view, int32_t x, int32_t y, int32_t width, int32_t height, int32_t minimum, int32_t maximum);
 __declspec(dllimport) intptr_t AUI_RowCreate(intptr_t view, int32_t gap);
@@ -267,6 +285,7 @@ __declspec(dllimport) int32_t AUI_TextFieldReplace(intptr_t field, const wchar_t
 __declspec(dllimport) int32_t AUI_TextFieldSelect(intptr_t field, int32_t start, int32_t count);
 __declspec(dllimport) int32_t AUI_TextFieldSelectionLength(intptr_t field);
 __declspec(dllimport) int32_t AUI_TextFieldSelectionStart(intptr_t field);
+__declspec(dllimport) int32_t AUI_TextFieldSetFrame(intptr_t field, int32_t on);
 __declspec(dllimport) int32_t AUI_TextFieldSetPassword(intptr_t field, int32_t on);
 __declspec(dllimport) int32_t AUI_TextFieldSetReadOnly(intptr_t field, int32_t on);
 __declspec(dllimport) int32_t AUI_ThemeBackground(void);
@@ -280,8 +299,11 @@ __declspec(dllimport) int32_t AUI_ThemeSetColor(int32_t theme, int32_t index, in
 __declspec(dllimport) int32_t AUI_ThemeTitleBar(intptr_t window);
 __declspec(dllimport) int32_t AUI_Version(void);
 __declspec(dllimport) intptr_t AUI_ViewCreate(intptr_t parent, int32_t x, int32_t y, int32_t width, int32_t height);
+__declspec(dllimport) intptr_t AUI_ViewGetFocus(intptr_t view);
+__declspec(dllimport) int32_t AUI_ViewGetZoom(intptr_t view);
 __declspec(dllimport) int32_t AUI_ViewResize(intptr_t view, int32_t x, int32_t y, int32_t width, int32_t height);
 __declspec(dllimport) int32_t AUI_ViewSetAccessKeys(intptr_t view, int32_t on);
+__declspec(dllimport) int32_t AUI_ViewSetZoom(intptr_t view, int32_t percent);
 __declspec(dllimport) intptr_t AUI_ViewWindow(intptr_t view);
 
 #ifdef __cplusplus

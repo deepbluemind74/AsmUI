@@ -1,0 +1,149 @@
+﻿; AllControls.pb - every control of AsmUI to try out, with an ordinary PureBasic gadget at the bottom.
+;
+; Tab and Shift+Tab move between controls, Ctrl+Tab between pages, Alt opens the menu bar. All other keys are listed
+; in the reference under "Keyboard". CustomControls.pb shows custom controls, Charts.pb shows charts.
+EnableExplicit
+XIncludeFile "../../AsmUI/AsmUI_Svg.pbi"
+
+#W = 560 : #H = 440
+Define view, bar, menu, light, dark, system, quit, tabs, page, status, group, popup, first, second
+Define button, more, icon, check, switch, small, middle, large, slider, knob, progress
+Define name, password, path, number, price, editor
+Define list, table, combo, image, area, picture, i, text$
+
+If AUI::Init() = 0 : MessageRequester("AsmUI", "Init: error " + Str(AUI::LastError())) : End 1 : EndIf
+OpenWindow(0, 0, 0, #W, #H, "AsmUI – all controls", #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
+view = AUI::ViewCreate(WindowID(0), 0, 0, #W, 400)
+
+AUI::AnimationEnable(#True) ; smooth transitions, unless they are turned off in Windows
+
+; menu bar with a submenu
+bar = AUI::MenuBarCreate(view, 0, 0, #W, 32)
+menu = AUI::MenuAddSub(bar, "&File")
+quit = AUI::MenuAdd(menu, "E&xit" + Chr(9) + "Alt+F4")
+menu = AUI::MenuAddSub(AUI::MenuAddSub(bar, "&View"), "&Theme")
+light = AUI::MenuAdd(menu, "&Light")
+dark = AUI::MenuAdd(menu, "&Dark")
+system = AUI::MenuAdd(menu, "&Same as Windows")
+
+tabs = AUI::TabsCreate(view, 12, 44, #W - 24, 316)
+AUI::TabsSetMovable(tabs, #True)
+status = AUI::LabelCreate(view, 20, 368, #W - 40, 24, "Nothing has happened yet", AUI::#Label_Center)
+AUI::ControlSetAccessibleLive(status, AUI::#Live_Polite) ; a screen reader reads every change aloud
+
+; First page: switches and sliders
+page = AUI::TabsAdd(tabs, "Switches")
+picture = AUISvg::Parse("<svg viewBox='0 0 16 16'><path d='M2.5 8.5l4 4 7-9' fill='none' stroke='currentColor' stroke-width='2'/></svg>")
+button = AUI::ButtonCreate(page, 12, 12, 150, 36, "Apply")
+AUI::ControlSetTooltip(button, "Every control can have a tooltip.")
+icon = AUI::ButtonCreate(page, 174, 12, 36, 36, "")
+AUI::ControlSetPicture(icon, picture)
+AUI::ControlSetAccessibleName(icon, "Confirm")           ; without a caption it needs a name
+more = AUI::ButtonCreate(page, 222, 12, 120, 36, "Menu …")
+AUI::ControlEnable(AUI::ButtonCreate(page, 354, 12, 150, 36, "Disabled"), #False)
+popup = AUI::MenuCreate(view)
+first = AUI::MenuAdd(popup, "First item")
+second = AUI::MenuAdd(popup, "Second item")
+check = AUI::CheckboxCreate(page, 12, 64, 220, 28, "Checkbox")
+switch = AUI::SwitchCreate(page, 12, 96, 220, 28, "Switch")
+group = AUI::GroupCreate(page, 12, 136, 220, 124, "Size")
+small = AUI::OptionCreate(group, 12, 28, 190, 28, "Small", 0)      ; 0 = new group
+middle = AUI::OptionCreate(group, 12, 58, 190, 28, "Medium", small)
+large = AUI::OptionCreate(group, 12, 88, 190, 28, "Large", small)
+AUI::ControlSetValue(middle, 1)
+AUI::LabelCreate(page, 260, 64, 240, 24, "Slider", AUI::#Label_Left)
+slider = AUI::SliderCreate(page, 260, 88, 240, 28, 0, 100)
+AUI::LabelCreate(page, 260, 128, 240, 24, "Knob", AUI::#Label_Left)
+knob = AUI::KnobCreate(page, 260, 152, 64, 64, 0, 100)
+AUI::LabelCreate(page, 260, 224, 240, 24, "Progress bar", AUI::#Label_Left)
+progress = AUI::ProgressCreate(page, 260, 250, 240, 8, 0, 100)
+
+; Second page: input. A label directly before a field also gives it its name for screen readers
+page = AUI::TabsAdd(tabs, "Input")
+AUI::LabelCreate(page, 12, 12, 80, 30, "Text field", AUI::#Label_Left)
+name = AUI::TextFieldCreate(page, 100, 12, 160, 30, "")
+AUI::LabelCreate(page, 276, 12, 80, 30, "Password", AUI::#Label_Left)
+password = AUI::TextFieldCreate(page, 356, 12, 150, 30, "secret")
+AUI::TextFieldSetPassword(password, #True)
+AUI::LabelCreate(page, 12, 50, 80, 30, "Read-only", AUI::#Label_Left)
+path = AUI::TextFieldCreate(page, 100, 50, 160, 30, "C:\Pictures\Holiday")
+AUI::TextFieldSetReadOnly(path, #True)
+AUI::LabelCreate(page, 276, 50, 80, 30, "Number", AUI::#Label_Left)
+number = AUI::NumberFieldCreate(page, 356, 50, 70, 30, 0, 99)
+price = AUI::NumberFieldCreate(page, 436, 50, 70, 30, 0, 9999)
+AUI::ControlSetAccessibleName(price, "Decimal number")
+AUI::NumberFieldSetDecimals(price, 2)
+AUI::NumberFieldSetStep(price, 25)
+AUI::LabelCreate(page, 12, 88, 200, 24, "Editor", AUI::#Label_Left)
+editor = AUI::EditorCreate(page, 12, 114, 494, 146, "Several lines, with word wrap, undo and a context menu." + #LF$ + "Ctrl+Tab switches the page here.")
+
+; Third page: selection
+page = AUI::TabsAdd(tabs, "Selection")
+AUI::LabelCreate(page, 12, 8, 150, 24, "List", AUI::#Label_Left)
+list = AUI::ListCreate(page, 12, 34, 150, 226)
+For i = 1 To 100000 : AUI::ListAdd(list, "Item " + Str(i)) : Next
+AUI::LabelCreate(page, 176, 8, 330, 24, "Table", AUI::#Label_Left)
+table = AUI::TableCreate(page, 176, 34, 330, 170)
+AUI::TableAddColumn(table, "Tools", 170, AUI::#Column_Left)
+AUI::TableAddColumn(table, "Price", 100, AUI::#Column_Right | AUI::#Column_Number)
+AUI::ListAdd(table, "Hammer" + #LF$ + "12.50")
+AUI::ListAdd(table, "Pliers" + #LF$ + "9.80")
+AUI::ListAdd(table, "Drill" + #LF$ + "129.00")
+AUI::LabelCreate(page, 176, 230, 80, 30, "ComboBox", AUI::#Label_Left)
+combo = AUI::ComboCreate(page, 266, 230, 240, 30)
+AUI::ListAdd(combo, "Pickup") : AUI::ListAdd(combo, "Delivery") : AUI::ControlSetValue(combo, 0)
+
+; Fourth page: picture and scroll area
+page = AUI::TabsAdd(tabs, "Display")
+AUI::LabelCreate(page, 12, 8, 200, 24, "Picture from SVG", AUI::#Label_Left)
+image = AUI::ImageCreate(page, 12, 34, 120, 120, picture)
+AUI::ControlSetAccessibleName(image, "Check mark")
+AUI::ObjectFree(picture)                                 ; the button and the image keep showing it
+AUI::LabelCreate(page, 176, 8, 330, 24, "Scroll area", AUI::#Label_Left)
+area = AUI::ScrollAreaCreate(page, 176, 34, 330, 226)
+For i = 0 To 19 : AUI::CheckboxCreate(area, 0, i * 32, 300, 28, "Row " + Str(i + 1)) : Next
+
+ButtonGadget(0, 20, 406, #W - 40, 26, "A PureBasic gadget")
+
+Repeat
+  Select WaitWindowEvent()
+    Case AUI::#Event
+      text$ = ""
+      If EventType() = AUI::#Event_Move ; the user has moved a tab
+        text$ = AUI::ControlGetText(EventData()) + " is now at position " + Str(AUI::TabsGetIndex(EventData()) + 1)
+      EndIf
+      Select EventData()
+        Case quit : Break
+        Case light, dark, system
+          AUI::ThemeSet(Bool(EventData() = dark) * AUI::#Theme_Dark + Bool(EventData() = system) * AUI::#Theme_System)
+          SetWindowColor(0, AUI::ThemeBackground()) : AUI::ThemeTitleBar(WindowID(0))
+        Case view ; #Event_Theme: the colors changed in Windows
+          SetWindowColor(0, AUI::ThemeBackground()) : AUI::ThemeTitleBar(WindowID(0))
+        Case more : AUI::MenuShow(popup, more)
+        Case button, icon : text$ = "Button pressed"
+        Case first, second : text$ = AUI::ControlGetText(EventData()) + " selected"
+        Case check, switch : text$ = AUI::ControlGetText(EventData()) + StringField(" off| on", AUI::ControlGetValue(EventData()) + 1, "|")
+        Case small, middle, large : text$ = "Size: " + AUI::ControlGetText(EventData())
+        Case slider, knob
+          i = AUI::ControlGetValue(EventData())
+          AUI::ControlSetValue(slider, i) : AUI::ControlSetValue(knob, i) : AUI::ControlSetValue(progress, i)
+          text$ = Str(i) + " %"
+        Case name, password, editor : text$ = Str(Len(AUI::ControlGetText(EventData()))) + " characters"
+        Case number : text$ = "Number: " + Str(AUI::ControlGetValue(number))
+        Case price : text$ = "Decimal number: " + StrF(AUI::ControlGetValue(price) / 100.0, 2)
+        Case list, combo : text$ = "Selected: " + AUI::ControlGetText(EventData())
+        Case table
+          If EventType() = AUI::#Event_Sort
+            text$ = "Sorted by column " + Str(AUI::TableSortedBy(table) + 1)
+          Else
+            text$ = AUI::ControlGetText(table) + " costs " + AUI::TableGetText(table, AUI::ControlGetValue(table), 1)
+          EndIf
+      EndSelect
+      If text$ : AUI::ControlSetText(status, text$) : EndIf
+    Case #PB_Event_Gadget
+      AUI::ControlSetText(status, "That was the gadget")
+    Case #PB_Event_CloseWindow
+      Break
+  EndSelect
+ForEver
+AUI::Shutdown()

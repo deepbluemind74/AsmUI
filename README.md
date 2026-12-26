@@ -1,4 +1,4 @@
-# AsmUI 1.5.1
+# AsmUI 1.6.0
 
 *[Deutsch](README.de.md)*
 
@@ -13,7 +13,8 @@ AsmUI is a GUI framework for **PureBasic 6.50 x64**, written in assembly languag
 - **Controls:** label, button, check box, radio button, switch, slider, knob, progress bar, text field, number field, multi-line editor, image, list, sortable table, combo box, tabs, group frame, scroll area, menus and tooltips
 - **Charts:** lines, bars and pies with a time axis and zoom (PureBasic only)
 - **SVG:** sharp icons and pictures, or a whole form designed in Inkscape or Figma
-- **Custom controls** that you draw yourself in PureBasic
+- **Custom controls** that you draw yourself in PureBasic, including lists that screen readers can read
+- **Any font, photos and your own mouse pointers,** and a zoom from 25 to 400 % for a whole view
 - **Layout** with rows and columns that grow with the window
 - **Light and dark theme,** custom colors, sharp at any display scaling
 - **Drag and drop, smooth transitions, full keyboard operation**
@@ -65,14 +66,14 @@ The section "Other languages" of the [reference](Reference.md) explains the rest
 | Path | Content |
 |---|---|
 | [Reference.md](Reference.md) | every function and constant, each function with an example |
-| [examples](examples/README.md) | 13 programs in PureBasic, 2 each in C and C# |
+| [examples](examples/README.md) | 14 programs in PureBasic, 2 each in C and C#, all in English and German |
 | [CHANGELOG.md](CHANGELOG.md) | what changed in which version |
 | `AsmUI` | the library for PureBasic |
 | `AsmUI\dll` | the DLLs with the files for C, C++ and C# |
 | [LICENSE.txt](LICENSE.txt) | license of AsmUI (MIT) |
 | [THIRD-PARTY.txt](THIRD-PARTY.txt) | license of the XML parser expat |
 
-The manuals exist in English and German. Comments in the source files, and the text and comments in the example programs, are in German.
+The manuals and the example programs exist in English and German. Only the comments in the library files, for example in `AsmUI.pbi` and `asmui.h`, are in German.
 
 ## Good to know
 

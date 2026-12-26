@@ -2,6 +2,8 @@
 
 *[English](README.md)*
 
+Dieselben Programme auf Englisch liegen im Ordner `en`.
+
 ## PureBasic
 
 Eine Datei in der PureBasic-IDE öffnen und mit F5 starten. Die Programme finden die Bibliothek im Ordner `AsmUI` neben diesem hier. Am besten mit `HalloWelt.pb` anfangen, dann `AlleControls.pb`.
@@ -21,6 +23,7 @@ Eine Datei in der PureBasic-IDE öffnen und mit F5 starten. Die Programme finden
 | `SvgFormular.pb` | ein Formular, das vollständig aus `formular.svg` entsteht; in Inkscape ändern und neu starten |
 | `SvgReiter.pb` | Reiter, Rahmen und alle Arten von Eingaben aus `einstellungen.svg` |
 | `EigeneControls.pb` | vier eigene Controls: Sterne, Farbwahl, Anzeigeinstrument und Verlauf |
+| `EigeneListe.pb` | ein Adressbuch als eigene Liste mit Fotos, eigenen Schriften, Suchfeld und Zoom |
 
 ## C und C#
 

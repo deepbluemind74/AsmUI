@@ -1,4 +1,4 @@
-# AsmUI 1.5.1 – Reference
+# AsmUI 1.6.0 – Reference
 
 AsmUI draws modern controls in ordinary PureBasic windows. It is linked into your program, no DLL is needed. Requirements: PureBasic 6.50 x64 with the ASM or C backend, Windows 10 or later. For C, C# and other languages there are `asmui.dll` and `asmui_svg.dll`, see "Other languages".
 
@@ -61,7 +61,7 @@ If a function fails, it returns 0 and `AUI::LastError()` gives the reason. A wro
 | `#ErrorCode_Busy` | ViewCreate(), ObjectFree() or Shutdown() is still running |
 | `#ErrorCode_FileNotFound` | the file is missing or cannot be read |
 | `#ErrorCode_InvalidSvg` | not a valid SVG |
-| `#ErrorCode_PictureTooBig` | more points, elements, text or nesting than AsmUI draws |
+| `#ErrorCode_PictureTooBig` | more points, elements, text, nesting or pixels than AsmUI draws |
 | `#ErrorCode_NameNotFound` | the GUI has no control with this name |
 | `#ErrorCode_WrongView` | the group of the radio button is in a different view |
 | `#ErrorCode_InvalidIndex` | this item, series or position does not exist |
@@ -69,6 +69,8 @@ If a function fails, it returns 0 and `AUI::LastError()` gives the reason. A wro
 | `#ErrorCode_InvalidCallback` | CustomCreate() was not given the address of a procedure |
 | `#ErrorCode_NotPainting` | paint and path functions only work during #Custom_Paint |
 | `#ErrorCode_WrongVersion` | asmui_svg.dll and asmui.dll come from different versions |
+| `#ErrorCode_InvalidPicture` | not a picture that can be read, or cut off |
+| `#ErrorCode_NotAsked` | CustomRow() only works during #Custom_Row |
 
 ## Events
 
@@ -176,6 +178,46 @@ Changes position and size, values as for ViewCreate.
 AUI::ViewResize(view, 0, 0, WindowWidth(0), WindowHeight(0))
 ```
 
+### ViewSetZoom
+
+`Result.l = AUI::ViewSetZoom(view.i, percent.l)`
+
+Enlarges or shrinks everything in a view: controls, text, pictures and spacing. The view's menus, tooltips and popup windows follow. Position and size of the view itself do not change, and all other sizes in the program stay as they are: a button with a width of 120 appears twice as wide at 200 %, but its width is still 120. A view that is 800 wide then shows only 400 units; LayoutFill rearranges its content within them. Open menus and drop-down lists of the view are closed.
+
+**Parameters:** percent = 25 to 400, initially 100; values below or above are limited
+
+**Returns:** 1, or 0 on error
+
+```purebasic
+AUI::ViewSetZoom(view, 125)                      ; everything in the view a quarter larger, including the text
+```
+
+### ViewGetZoom
+
+`Result.l = AUI::ViewGetZoom(view.i)`
+
+**Returns:** zoom of the view in percent, or 0 on error
+
+```purebasic
+AUI::ViewSetZoom(view, AUI::ViewGetZoom(view) - 25) ; one step smaller, for example for Ctrl and minus
+```
+
+### ViewGetFocus
+
+`Result.i = AUI::ViewGetFocus(view.i)`
+
+Tells which control of the view has the keyboard focus right now, no matter whether it came by a click, by Tab or by ControlFocus. For tabs it is the handle from TabsCreate; a control on a page is returned itself. If a gadget, another view or another program has the keyboard, it is 0. There is no event for the change. To draw your own frame around a field without one, for example, ask in a timer and redraw only when something has changed.
+
+**Returns:** handle of the control, 0 = none, also on error
+
+```purebasic
+; in a procedure called by a timer every 50 ms, focus is global
+If AUI::ViewGetFocus(view) <> focus
+  focus = AUI::ViewGetFocus(view)
+  AUI::CustomRedraw(gauge)                       ; color of your own frame
+EndIf
+```
+
 ### ViewWindow
 
 `Result.i = AUI::ViewWindow(view.i)`
@@ -242,7 +284,7 @@ EndIf
 
 Shows a picture as large as fits the area, centered and without distortion.
 
-**Parameters:** picture = handle from AUISvg::Load() or AUISvg::Parse(), 0 = none yet
+**Parameters:** picture = handle from PictureLoad(), PictureFromImage(), AUISvg::Load() or AUISvg::Parse(), 0 = none yet
 
 **Returns:** handle, or 0 on error
 
@@ -537,7 +579,7 @@ AUI::ControlFocus(name)                          ; the user can type right away
 
 Gives a button or image a different picture. In a button it is shown small in front of the caption; without a caption it fills the button. Shapes with the color currentColor get the text color of the theme. The picture may be freed with ObjectFree() afterwards, the control continues to show it.
 
-**Parameters:** picture = handle from AUISvg::Load() or AUISvg::Parse(), 0 = none
+**Parameters:** picture = handle from PictureLoad(), PictureFromImage(), AUISvg::Load() or AUISvg::Parse(), 0 = none
 
 **Returns:** 1, or 0 on error
 
@@ -546,6 +588,89 @@ disk = AUISvg::Load("save.svg")
 AUI::ControlSetPicture(save, disk)
 AUI::ObjectFree(disk)                            ; the button continues to show it
 ```
+
+## Fonts
+
+Controls use Segoe UI at size 12. A program creates another font once and gives it to as many controls as it likes, each at its own size. In a custom control, `PaintSetFont` selects the font.
+
+```purebasic
+code = AUI::FontCreate("Consolas", 0, 0, 0)
+AUI::ControlSetFont(AUI::EditorCreate(view, 20, 20, 400, 200, ""), code, 14)
+AUI::ControlSetFont(AUI::LabelCreate(view, 20, 240, 400, 40, "Heading", 0), 0, 24)       ; only larger
+AUI::ObjectFree(code)                                              ; the editor keeps it
+```
+
+- **Size:** It counts in the same units as the sizes of controls and grows with the scaling and with the zoom of the view. A larger font does not make a control larger; `FontTextWidth` and `FontTextHeight` tell how much space a text needs.
+- **Missing fonts:** If the font does not exist on the computer, Windows uses another one, without an error. Characters missing from a font, such as emoji, come from another font, as everywhere in Windows.
+- **Which controls:** label, button, checkbox, switch, radio button, text field, number field and editor. Lists, tables, tabs, group frames and menus keep the usual font; `ControlSetFont` returns `#ErrorCode_WrongType` there.
+
+### FontCreate
+
+`Result.i = AUI::FontCreate(family.s, weight.l, spacing.f, flags.l)`
+
+Creates a font for PaintSetFont and ControlSetFont. Its size is given only there, so one font is enough for all sizes. It may be freed with ObjectFree() as soon as it has been set: whatever uses it keeps it.
+
+**Parameters:** family = name such as "Consolas", empty = font of the controls; if it is missing on the computer, Windows uses another one. weight = 1 to 999, 400 = normal, 700 = bold, 0 = 400; spacing = extra space after each character, may be negative, 0 = none; flags = AUI::#Font_... or 0
+
+**Returns:** handle, or 0 on error
+
+```purebasic
+clock = AUI::FontCreate("Segoe UI", 600, 0.5, AUI::#Font_Tabular) ; semibold, slightly spaced, the digits do not jump
+AUI::ControlSetFont(AUI::LabelCreate(view, 20, 20, 120, 40, "12:59:31", 0), clock, 24)
+```
+
+### ControlSetFont
+
+`Result.l = AUI::ControlSetFont(control.i, font.i, size.f)`
+
+Gives a label, button, checkbox, switch, radio button, text field, number field or editor another font or just another size. Position and size of the control do not change. In a text field and in an editor, caret and selection stay. Afterwards the font may be freed with ObjectFree(); the control keeps it.
+
+**Parameters:** font = handle from FontCreate(), 0 = the usual one; size = font size in the same units as the sizes of controls, 0 = the usual one (12)
+
+**Returns:** 1, or 0 on error
+
+```purebasic
+font = AUI::FontCreate("Consolas", 0, 0, 0)
+AUI::ControlSetFont(editor, font, 14)
+AUI::ObjectFree(font)                            ; the editor keeps it
+```
+
+### FontTextWidth
+
+`Result.f = AUI::FontTextWidth(font.i, size.f, text.s)`
+
+Width of a single-line text, also outside #Custom_Paint. With several lines, the widest one counts. The result is exact and not rounded. For the box of a PaintText use PaintTextWidth, which rounds up to whole pixels.
+
+**Parameters:** font = handle from FontCreate, 0 = font of the controls; size = font size in the same units as the sizes of controls, 0 = as for the controls (12)
+
+**Returns:** width, or 0 on error
+
+```purebasic
+; a label exactly as wide as its text
+space = Round(AUI::FontTextWidth(font, 24, "Heading"), #PB_Round_Up) + 1
+AUI::ControlSetFont(AUI::LabelCreate(view, 20, 20, space, 36, "Heading", 0), font, 24)
+```
+
+### FontTextHeight
+
+`Result.f = AUI::FontTextHeight(font.i, size.f, text.s, width.f)`
+
+Height of a text that wraps at this width, as PaintText draws it with #Text_Wrap. An empty text is one line high. The result is exact and not rounded.
+
+**Parameters:** font and size as for FontTextWidth, width = width of the box, 0 = break only at line breaks in the text
+
+**Returns:** height, or 0 on error
+
+```purebasic
+; a wrapping label, 300 wide and as high as the text needs
+height = Round(AUI::FontTextHeight(0, 0, hint$, 300), #PB_Round_Up)
+AUI::LabelCreate(view, 20, 20, 300, height, hint$, AUI::#Label_Wrap)
+```
+
+| Constant | Meaning |
+|---|---|
+| `#Font_Italic` | italic |
+| `#Font_Tabular` | all digits equally wide, for numbers below each other and running clocks |
 
 ## Scroll area
 
@@ -912,7 +1037,7 @@ AUI::ListSetText(list, 0, "Hammer (sold out)")
 
 Gives an item a small picture in front of the text, in a combo box too. As soon as one item has one, all texts are indented so that they line up. Shapes with the color currentColor get the text color. The picture may be freed with ObjectFree() afterwards.
 
-**Parameters:** picture = handle from AUISvg::Load() or AUISvg::Parse(), 0 = none
+**Parameters:** picture = handle from PictureLoad(), PictureFromImage(), AUISvg::Load() or AUISvg::Parse(), 0 = none
 
 **Returns:** 1, or 0 on error
 
@@ -1059,7 +1184,7 @@ EndIf
 - **Width:** At the right edge of a header the user drags the column wider or narrower, at least 24. To restore it at the next start, the program saves `TableGetColumnWidth` at the end.
 - **Horizontal scrolling:** If the columns together are wider than the table, a second bar appears at the bottom. `ControlSetScrollX` and `ControlGetScrollX` belong to it.
 
-`examples\Tabelle.pb` is a complete example.
+`examples\en\Table.pb` is a complete example.
 
 ### TableCreate
 
@@ -1428,7 +1553,20 @@ path = AUI::TextFieldCreate(view, 20, 20, 400, 30, "C:\Pictures\Holiday")
 AUI::TextFieldSetReadOnly(path, #True)           ; read and copy, do not change
 ```
 
-A right click, the menu key or Shift+F10 opens a context menu in the text field. It is German if Windows is set to German, otherwise English; the Windows function `SetThreadUILanguage` changes this for the program, in PureBasic with `Import "kernel32.lib"`. For all other controls the parent window receives the message `#WM_CONTEXTMENU`. There you can open your own menu with `MenuShow`, see `examples\Aufgaben.pb`.
+### TextFieldSetFrame
+
+`Result.l = AUI::TextFieldSetFrame(field.i, on.l)`
+
+Shows a text field or an editor without its frame (on = 0) or with it again, as each one starts. Without the frame it draws only text, selection and caret; whatever lies beneath stays visible. The text starts exactly at the left edge, and in an editor exactly at the top edge too. Only the caret then shows that the field has the focus; the program finds out with ViewGetFocus. The editor keeps its scroll bars. It does not work for a number field.
+
+**Returns:** 1, or 0 on error
+
+```purebasic
+searchGroup = AUI::TextFieldCreate(view, 32, 24, 176, 24, "") ; the surface for it is drawn by a custom control with rounded corners
+AUI::TextFieldSetFrame(searchGroup, #False)
+```
+
+A right click, the menu key or Shift+F10 opens a context menu in the text field. It is German if Windows is set to German, otherwise English; the Windows function `SetThreadUILanguage` changes this for the program, in PureBasic with `Import "kernel32.lib"`. For all other controls the parent window receives the message `#WM_CONTEXTMENU`. There you can open your own menu with `MenuShow`, see `examples\en\Tasks.pb`.
 
 `TextFieldReplace` inserts text at the cursor or replaces the selection, in an editor too. Unlike after `ControlSetText`, the user can undo this with Ctrl+Z. This is how to replace everything at once, as a single step:
 
@@ -1464,7 +1602,7 @@ Appends text, for example a line to a log. This is fast even with very long text
 AUI::EditorAppend(log, FormatDate("%hh:%ii:%ss", Date()) + "  Connection established" + #LF$)
 ```
 
-The editor is a text field with several lines. `ControlGetText`, `ControlSetText`, `TextFieldSelect`, `TextFieldReplace`, `TextFieldSelectionStart`, `TextFieldSelectionLength` and `TextFieldSetReadOnly` work in the same way, and so do context menu, undo and input methods.
+The editor is a text field with several lines. `ControlGetText`, `ControlSetText`, `TextFieldSelect`, `TextFieldReplace`, `TextFieldSelectionStart`, `TextFieldSelectionLength`, `TextFieldSetReadOnly` and `TextFieldSetFrame` work in the same way, and so do context menu, undo and input methods.
 
 ```purebasic
 note = AUI::EditorCreate(view, 20, 20, 400, 200, "First line" + #LF$ + "Second line")
@@ -1493,7 +1631,7 @@ The text takes 2.2 bytes per character, up to 3.6 while writing because of the r
 
 For a log, `EditorAppend` is the right way. `ControlSetText` with the whole text rebuilds everything, moves the cursor to the start and clears the history.
 
-`examples\Notizen.pb` is a complete example.
+`examples\en\Notes.pb` is a complete example.
 
 ## Number field
 
@@ -1537,6 +1675,86 @@ Debug AUI::ControlGetValue(price) / 100.0
 ```
 
 Because value and range have 32 bits, two places are enough for up to about 21 million. Pasted text is only accepted if it fits as a number as a whole: "1.234,50" with a thousands separator is not turned into something else.
+
+## Photos and other pictures
+
+`PictureLoad` reads PNG, JPEG, BMP, TIFF and GIF, `PictureFromImage` takes over a PureBasic image. After that the picture works wherever one from SVG does: in `ImageCreate`, `ControlSetPicture`, `ListSetPicture`, and in custom controls with `PaintPicture`. `PictureLoad` needs no decoder such as `UsePNGImageDecoder()`, Windows takes care of that.
+
+```purebasic
+photo = AUI::PictureLoad("holiday.jpg")
+AUI::ImageCreate(view, 20, 20, 300, 200, photo)
+AUI::ObjectFree(photo)                       ; the control continues to show it
+```
+
+- **Size:** A photo is shown as large as fits into the area without distorting it. When it is reduced, every pixel counts, so fine patterns do not shimmer. If it fits exactly, every pixel stays as it is.
+- **Memory:** Every pixel takes four bytes, so a photo with 24 million pixels takes 96 MB. A program that shows many small previews should reduce them first with `ResizeImage()` and use `PictureFromImage`.
+- **Limits:** More than 64 million pixels or files of 1 GB and more give `#ErrorCode_PictureTooBig`. Broken and truncated files give `#ErrorCode_InvalidPicture`, missing ones `#ErrorCode_FileNotFound`.
+- **Rotation:** If a JPEG or TIFF states how the camera was held, the photo comes out upright. In PNG this information is ignored.
+- **Ignored** are color profiles and all further images in GIF and TIFF. Formats such as WebP or HEIC only work if Windows can read them on that computer; they are not guaranteed.
+
+### PictureLoad
+
+`Result.i = AUI::PictureLoad(file.s)`
+
+Reads a photo or another picture from a file: PNG, JPEG, BMP, TIFF or GIF, the first image in it. It works wherever a picture from SVG does. Phone photos come out upright, transparent areas stay transparent.
+
+**Returns:** handle, free it with ObjectFree(), or 0 on error
+
+```purebasic
+photo = AUI::PictureLoad("holiday.jpg")
+If photo = 0
+  Debug "Not loaded, error code " + Str(AUI::LastError())
+EndIf
+```
+
+### PictureFromImage
+
+`Result.i = AUI::PictureFromImage(image.i)`
+
+Turns a PureBasic image into a picture for AsmUI, for example after CatchImage() or when the program has drawn it itself, in that case only after StopDrawing(). It is a copy, FreeImage() may follow.
+
+**Parameters:** image = ImageID() of an image. With 32 bits its alpha channel applies; if that is 0 everywhere, the image counts as opaque
+
+**Returns:** handle, free it with ObjectFree(), or 0 on error
+
+```purebasic
+colors = CreateImage(#PB_Any, 256, 40)           ; a gradient the program draws itself
+If StartDrawing(ImageOutput(colors))
+  For x = 0 To 255
+    Line(x, 0, 1, 40, RGB(x, 0, 255 - x))
+  Next
+  StopDrawing()
+EndIf
+picture = AUI::PictureFromImage(ImageID(colors))
+FreeImage(colors)                                ; AsmUI has a copy
+AUI::ImageCreate(view, 20, 20, 256, 40, picture)
+AUI::ObjectFree(picture)
+```
+
+### PictureWidth
+
+`Result.f = AUI::PictureWidth(picture.i)`
+
+Width of a photo in pixels; for an SVG the width stated in it, in pixels at 100 % scaling.
+
+**Returns:** width, or 0 on error
+
+```purebasic
+AUI::ImageCreate(view, 20, 20, AUI::PictureWidth(picture), AUI::PictureHeight(picture), picture) ; in original size
+```
+
+### PictureHeight
+
+`Result.f = AUI::PictureHeight(picture.i)`
+
+Height of a photo in pixels; for an SVG the height stated in it, in pixels at 100 % scaling.
+
+**Returns:** height, or 0 on error
+
+```purebasic
+; 300 wide and just high enough to leave nothing empty
+AUI::ImageCreate(view, 20, 20, 300, 300 * AUI::PictureHeight(picture) / AUI::PictureWidth(picture), picture)
+```
 
 ## Pictures from SVG
 
@@ -1592,7 +1810,7 @@ These are the same colors as for `ThemeGetColor`. There are two notations, both 
 <text x="20" y="38" fill="var(--theme-accent-text, #fff)">Settings</text>
 ```
 
-`AUISvg::Report()` lists a misspelled name as `Farbe --theme-akzent` (Farbe = color). What applies with high contrast is described under "High contrast". Examples are `examples\SvgFormular.pb` with swatches and `examples\SvgReiter.pb` with variables.
+`AUISvg::Report()` lists a misspelled name as `Farbe --theme-akzent` (Farbe = color). What applies with high contrast is described under "High contrast". Examples are `examples\en\SvgForm.pb` with swatches and `examples\en\SvgTabs.pb` with variables.
 
 ### AUISvg::Load
 
@@ -1635,31 +1853,6 @@ logo = AUISvg::Load("logo.svg")
 If AUISvg::Report() <> ""
   Debug "Missing in the picture:" + #LF$ + AUISvg::Report()
 EndIf
-```
-
-### PictureWidth
-
-`Result.f = AUI::PictureWidth(picture.i)`
-
-Width stated in the SVG, in pixels at 100 % scaling.
-
-**Returns:** width, or 0 on error
-
-```purebasic
-AUI::ImageCreate(view, 20, 20, AUI::PictureWidth(picture), AUI::PictureHeight(picture), picture) ; in original size
-```
-
-### PictureHeight
-
-`Result.f = AUI::PictureHeight(picture.i)`
-
-Height stated in the SVG, in pixels at 100 % scaling.
-
-**Returns:** height, or 0 on error
-
-```purebasic
-; 300 wide and just high enough to leave nothing empty
-AUI::ImageCreate(view, 20, 20, 300, 300 * AUI::PictureHeight(picture) / AUI::PictureWidth(picture), picture)
 ```
 
 ## GUI from SVG
@@ -1739,7 +1932,7 @@ The pages lie on top of each other in the drawing, preferably as layers. They co
 
 **Order.** The Tab key follows the order in the file, that is, the layer list from bottom to top. The background always lies below all controls.
 
-`AUISvg::Report()` lists duplicate, incomplete and presumably misspelled names. Of several identical names, only the first control is created, even if they are in different containers. Hidden elements yield no control, except pages. Complete examples are `examples\SvgFormular.pb` and `examples\SvgReiter.pb`.
+`AUISvg::Report()` lists duplicate, incomplete and presumably misspelled names. Of several identical names, only the first control is created, even if they are in different containers. Hidden elements yield no control, except pages. Complete examples are `examples\en\SvgForm.pb` and `examples\en\SvgTabs.pb`.
 
 The handle behaves like that of a row or column: `LayoutFill`, `LayoutAdd` into another layout and `ControlResize` work; it does not accept items of its own. `AUI::ObjectFree` removes the GUI with all controls in it.
 
@@ -1825,7 +2018,7 @@ AUI::LayoutAdd(page, row, 30, 0)                                             ; 3
 AUI::LayoutFill(page, 20)
 ```
 
-When the window size changes, one `AUI::ViewResize()` is enough, preferably in a procedure called by `BindEvent(#PB_Event_SizeWindow, …)`: it then already runs while the user drags the edge. The tab order is the order in which the controls were created. The example `examples\Formular.pb` has it ready to try.
+When the window size changes, one `AUI::ViewResize()` is enough, preferably in a procedure called by `BindEvent(#PB_Event_SizeWindow, …)`: it then already runs while the user drags the edge. The tab order is the order in which the controls were created. The example `examples\en\Form.pb` has it ready to try.
 
 ### RowCreate
 
@@ -2366,7 +2559,7 @@ stars = AUI::CustomCreate(view, 20, 20, 120, 30, "Rating", AUI::#Role_Slider, @R
 AUI::ControlSetRange(stars, 0, 5)
 ```
 
-Nothing more is needed: the arrow keys, the focus and the `#Event_Change` report come from the role. A larger example is `examples\EigeneControls.pb`.
+Nothing more is needed: the arrow keys, the focus and the `#Event_Change` report come from the role. A larger example is `examples\en\CustomControls.pb`.
 
 | Constant | Meaning |
 |---|---|
@@ -2376,8 +2569,10 @@ Nothing more is needed: the arrow keys, the focus and the `#Event_Change` report
 | `#Role_Slider` | value with a range, keys and mouse wheel work as for the slider |
 | `#Role_Progress` | value with a range, display only without focus and mouse |
 | `#Role_Image` | display only without focus and mouse |
+| `#Role_Text` | display only without focus and mouse, text instead of a picture for screen readers |
+| `#Role_List` | list with rows, the value is the selected row, -1 = none |
 
-The procedure receives the handle, your own value `Info`, the message, and in addition what is stated with the message. For the mouse, `X` and `Y` are its position in the control. Like all sizes they count in units that grow with the scaling.
+The procedure receives the handle, your own value `Info`, the message, and in addition what is stated with the message. For the mouse, `X` and `Y` are its position in the control. Like all sizes they count in units that grow with the scaling and with the zoom of the view.
 
 | Constant | Meaning |
 |---|---|
@@ -2394,6 +2589,8 @@ The procedure receives the handle, your own value `Info`, the message, and in ad
 | `#Custom_RightDown` | right mouse button pressed; #Custom_RightUp only follows on 1 |
 | `#Custom_RightUp` | released, Value as for #Custom_MouseUp; #Custom_Menu follows on 0 |
 | `#Custom_Menu` | context menu wanted: Value = 0 with the mouse, 1 with the keyboard |
+| `#Custom_Row` | #Role_List only: what is in row Value? CustomRow() gives the answer |
+| `#Custom_RowShow` | #Role_List only: row Value should be scrolled into the visible part |
 
 - **Right mouse button:** To open a context menu, `#Custom_Menu` is sufficient; this message also comes with the menu key and Shift+F10. If you want to drag something with the right button, return 1 for `#Custom_RightDown`: the mouse then belongs to the control until `#Custom_RightUp` or `#Custom_MouseCancel` is sent. `Value` of `#Custom_MouseMove` stays 0 meanwhile. If the procedure uses none of this, the program's window receives `#WM_CONTEXTMENU` as everywhere else.
 - **Return value:** 1 means "handled". On 0 the control does what belongs to its role. If the role does not use the mouse wheel or key either, the area containing the control scrolls. With `#Role_Slider` the mouse wheel changes the value while the control has the focus.
@@ -2510,7 +2707,7 @@ EndIf
 
 `Result.l = AUI::CustomChange(control.i, value.l)`
 
-The user has changed the value: limits it to the range, sets it and reports #Event_Change if it really differs. This works with #Role_Switch, #Role_Slider and #Role_Progress. ControlSetValue() sets it without an event.
+The user has changed the value: limits it to the range, sets it and reports #Event_Change if it really differs. This works with #Role_Switch, #Role_Slider, #Role_Progress and #Role_List. ControlSetValue() sets it without an event.
 
 **Returns:** 1, or 0 on error
 
@@ -2538,6 +2735,52 @@ Else
 EndIf
 ```
 
+### CustomSetCursorHandle
+
+`Result.l = AUI::CustomSetCursorHandle(control.i, cursor.i)`
+
+Like CustomSetCursor, but with a mouse pointer from Windows, for example from LoadCursor_(), LoadCursorFromFile_() or CreateCursor_(). It still belongs to the program and must exist as long as the control uses it. CustomSetCursor replaces it again. If it is invalid or already destroyed, the arrow appears.
+
+**Parameters:** cursor = handle from Windows (HCURSOR), 0 = arrow
+
+**Returns:** 1, or 0 on error
+
+```purebasic
+AUI::CustomSetCursorHandle(Control, LoadCursor_(0, #IDC_UPARROW))   ; a pointer that #Cursor_... does not offer
+```
+
+### CustomSetRowCount
+
+`Result.l = AUI::CustomSetRowCount(control.i, count.l)`
+
+Tells how many rows a custom control with #Role_List has, 0 at first. The program keeps what is in them: AsmUI asks for a row with #Custom_Row when a screen reader wants to know it. If only texts or the order have changed, a call with the same number lets a screen reader know. If the selected row no longer exists, none is selected afterwards. No event is sent for this.
+
+**Parameters:** count = number of rows, at most 4194304, negative numbers count as 0
+
+**Returns:** 1, or 0 on error
+
+```purebasic
+count + 1
+song(count - 1) = "Now at the very bottom"
+AUI::CustomSetRowCount(playlist, count)
+AUI::CustomRedraw(playlist)
+```
+
+### CustomRow
+
+`Result.l = AUI::CustomRow(text.s, x.f, y.f, width.f, height.f)`
+
+Answers #Custom_Row, so it only works in the procedure of a custom control while it receives this message. The position counts as for PaintBox. It must also be right for rows that are not visible at the moment, and then lies above or below the control: this is how a screen reader finds the row under the mouse. For this the rows must lie one below the other in order; they may differ in height.
+
+**Parameters:** text = what a screen reader reads out for this row; x to height = its position from the top left corner of the control. On a second call the new answer counts
+
+**Returns:** 1, or 0 on error
+
+```purebasic
+; in #Custom_Row: rows that are 40 units high each
+AUI::CustomRow(song(Value), 0, Value * 40 - scroll, AUI::CustomWidth(Control), 40)
+```
+
 | Constant | Meaning |
 |---|---|
 | `#State_Hover` | the mouse is over it |
@@ -2558,7 +2801,51 @@ EndIf
 | `#Cursor_Wait` | please wait |
 | `#Cursor_Help` | arrow with question mark |
 
-### Zeichnen
+### Lists and texts
+
+`#Role_List` is for a list that does not exist yet: a playlist with pictures, or rows of different heights. The program draws the rows, scrolls them and keeps their data. AsmUI only knows their number from `CustomSetRowCount` and the selected row, which is the value of the control. When a screen reader wants to know what is in a row, AsmUI asks the procedure with `#Custom_Row`:
+
+```purebasic
+Global Dim song.s(99999), count, scroll.f          ; scroll = how far it is scrolled down
+
+Procedure.l Playlist(Control.i, *Info, Event.l, Value.l, X.f, Y.f)
+  Protected row, color
+  Select Event
+    Case AUI::#Custom_Paint
+      For row = Int(scroll / 40) To count - 1
+        If row * 40 >= scroll + Y : Break : EndIf
+        color = AUI::ThemeGetColor(AUI::#Palette_Text)
+        If row = AUI::ControlGetValue(Control) : color = AUI::ThemeGetColor(AUI::#Palette_Accent) : EndIf
+        AUI::PaintText(12, row * 40 - scroll, X - 24, 40, song(row), color, 0, 0)
+      Next
+      AUI::PaintFocus()
+    Case AUI::#Custom_Row                          ; What is in row Value, and where is it?
+      AUI::CustomRow(song(Value), 0, Value * 40 - scroll, AUI::CustomWidth(Control), 40)
+    Case AUI::#Custom_RowShow                      ; Row Value should be visible
+      If Value * 40 < scroll : scroll = Value * 40 : EndIf
+      If Value * 40 + 40 > scroll + AUI::CustomHeight(Control) : scroll = Value * 40 + 40 - AUI::CustomHeight(Control) : EndIf
+      AUI::CustomRedraw(Control)
+    Case AUI::#Custom_MouseDown
+      row = Int((scroll + Y) / 40)
+      If row < count : AUI::CustomChange(Control, row) : EndIf
+      ProcedureReturn 1
+  EndSelect
+EndProcedure
+
+playlist = AUI::CustomCreate(view, 20, 20, 300, 200, "Playlist", AUI::#Role_List, @Playlist(), 0)
+AUI::CustomSetRowCount(playlist, count)
+```
+
+- **Keys:** Up, Down, Home and End select a row and report `#Event_Change`, Enter reports `#Event_Click`. `#Custom_RowShow` follows each time. The procedure handles Page Up and Page Down itself on `#Custom_KeyDown`, because only it knows how many rows are visible.
+- **Screen readers** read, select, activate and scroll every row. Only rows that one is interested in are asked for: even 100,000 rows cost nothing, and without a screen reader `#Custom_Row` is never sent.
+- **Answers:** On `#Custom_Row` only answer and change nothing. Without a call of `CustomRow` the row has no name and no position.
+- **Changed data:** Call `CustomSetRowCount` after every change to the rows, even if their number stays the same. If they also have to be drawn differently, call `CustomRedraw` as well.
+
+A larger example is `examples\en\CustomList.pb`, an address book with photos, your own fonts, a search field and zoom.
+
+`#Role_Text` is for text that the program draws itself, for example a large clock or a ticker. A screen reader reads out the text of the control. `ControlSetText` keeps it up to date, and with `ControlSetAccessibleLive` the screen reader announces every change by itself. Without text the control counts as decoration and is skipped.
+
+### Drawing
 
 The following functions only work while the procedure receives `#Custom_Paint`, otherwise the error code is `#ErrorCode_NotPainting`. It starts on an empty area each time, through which the background of the view shows. AsmUI remembers what it draws: when scrolling or when another window moves aside, it is not called again. If data changes that AsmUI knows nothing about, `CustomRedraw` helps. While drawing, the control should change neither text nor value, because it would draw again afterwards.
 
@@ -2619,11 +2906,28 @@ Draws a straight line. Horizontal and vertical ones lie on whole pixels, so they
 AUI::PaintLine(0, Y - 1, X, Y - 1, AUI::ThemeGetColor(AUI::#Palette_Border), 1)
 ```
 
+### PaintSetFont
+
+`Result.l = AUI::PaintSetFont(font.i)`
+
+From now on PaintText and PaintTextWidth use this font, until the next call or until #Custom_Paint ends. The next time it starts with the font of the controls again. #Text_Bold takes precedence over the weight of the font.
+
+**Parameters:** font = handle from FontCreate, 0 = the font of the controls again
+
+**Returns:** 1, or 0 on error
+
+```purebasic
+AUI::PaintSetFont(font)                          ; for example from FontCreate("Georgia", 700, 0, AUI::#Font_Italic)
+AUI::PaintText(0, 0, X, 30, "Titel", AUI::ThemeGetColor(AUI::#Palette_Text), 0, 22)
+AUI::PaintSetFont(0)                             ; from here on as in the controls again
+AUI::PaintText(0, 32, X, 20, "Name of the artist", AUI::ThemeGetColor(AUI::#Palette_Text), 0, 0)
+```
+
 ### PaintText
 
 `Result.l = AUI::PaintText(x.f, y.f, width.f, height.f, text.s, color.l, flags.l, size.f)`
 
-Draws text in the font of the controls. If it is too long for its box, it ends with "…".
+Draws text in the font of the controls or the one from PaintSetFont. If it is too long for its box, it ends with "…".
 
 **Parameters:** x to height = box, color as for PaintBox, flags = AUI::#Text_..., size = font size in the same units as the sizes, 0 = as for the controls (12)
 
@@ -2656,7 +2960,7 @@ AUI::PaintText(0, 0, columnWidth, 18, "New", AUI::ThemeGetColor(AUI::#Palette_Ac
 
 Draws a picture as large as fits the box, centered and without distortion.
 
-**Parameters:** picture = handle from AUISvg::Load() or AUISvg::Parse(), it may be freed afterwards; color = color for shapes with currentColor; alpha = opacity from 0 to 255
+**Parameters:** picture = handle from PictureLoad(), PictureFromImage(), AUISvg::Load() or AUISvg::Parse(), it may be freed afterwards; color = color for shapes with currentColor; alpha = opacity from 0 to 255
 
 **Returns:** 1, or 0 on error
 
@@ -3170,10 +3474,10 @@ For lists, tables, scroll areas and editors they learn which part is visible and
 
 1. the one from `ControlSetAccessibleName`
 2. its own caption; for text field and editor the content does not count
-3. for text field, editor, number field, slider, knob, progress bar, list, table, combo box and custom controls with `#Role_Slider` or `#Role_Progress`, the label created immediately before
+3. for text field, editor, number field, slider, knob, progress bar, list, table, combo box and custom controls with `#Role_Slider`, `#Role_Progress` or `#Role_List`, the label created immediately before
 4. the tooltip
 
-So you only have to take care of buttons that show nothing but an icon, of images, and of controls whose label is created elsewhere. An image without a name counts as decoration and is skipped.
+So you only have to take care of buttons that show nothing but an icon, of images, and of controls whose label is created elsewhere. An image without a name counts as decoration and is skipped. The program names the rows of a custom control with `#Role_List`, see `CustomRow`.
 
 ```purebasic
 searchButton = AUI::ButtonCreate(view, 20, 20, 34, 34, "")
@@ -3285,7 +3589,7 @@ AUI::ControlSetText(status, "Saved")             ; a screen reader reads this
 | Check box, switch | Space |
 | Radio button | arrows select within the group, Space; Tab stops only once in each group |
 | Slider, knob | arrows, Page Up and Page Down, Home, End |
-| Custom controls | with `#Role_Button`, `#Role_Switch` and `#Role_Slider` like button, switch and slider, otherwise whatever their procedure provides |
+| Custom controls | with `#Role_Button`, `#Role_Switch` and `#Role_Slider` like button, switch and slider; with `#Role_List` Up, Down, Home, End and Enter; otherwise whatever their procedure provides |
 | Chart | like slider: from position to position; for horizontal bars, Down and Page Down go down; with `ZoomEnable` also plus, minus and 0 |
 | Number field | Up and Down, Page Up and Page Down; Enter accepts the typed number; otherwise like text field |
 | List | arrows, Page Up and Page Down, Home, End; typing jumps to the item starting with it |
@@ -3390,15 +3694,15 @@ AUI_LayoutFill(gui, 0);
 In addition, the following applies to both DLLs:
 
 - **Texts:** In C, `ControlGetText`, `ListGetText`, `TableGetText` and `DropText` return a pointer to the text inside AsmUI. It is valid until the next change; copy it if you need it longer. On error it is `NULL`. In C# you always get a copy, on error an empty text.
-- **Units:** AsmUI calculates in units that grow with the scaling. In a program that handles scaling itself, these are pixels times 96 divided by `GetDpiForWindow()`.
+- **Units:** AsmUI calculates in units that grow with the scaling. In a program that handles scaling itself, these are pixels times 96 divided by `GetDpiForWindow()`. The zoom of a view does not change that.
 - **Custom controls** work too, `AUI_CustomProc` in `asmui.h` and `AUI.CustomProc` in `AsmUI.cs` show the parameters.
 - **Exceptions:** In C++ and C#, no exception may escape from a callback, it must be caught before that.
-- **Keys:** Loops with `IsDialogMessage()` need nothing else. Windows Forms otherwise keeps arrow keys and Enter for itself; the class `AsmView` in `examples\dll\AsmView.cs` changes that and can be used as it is.
+- **Keys:** Loops with `IsDialogMessage()` need nothing else. Windows Forms otherwise keeps arrow keys and Enter for itself; the class `AsmView` in `examples\en\dll\AsmView.cs` changes that and can be used as it is.
 - **Drag and drop:** In C, `OleInitialize(NULL)` must be called once before `DropEnable`. In Windows Forms, `[STAThread]` above `Main` together with `Application.OleRequired()` is enough.
 - **Unloading:** `FreeLibrary()` leaves `asmui.dll` in memory until the program ends. A screen reader may still be using it. `asmui_svg.dll` really disappears, its pictures and GUIs remain.
 - **Not included** are charts.
 
-Complete examples are in `examples\dll`: `HalloWelt.c` and `HalloWelt.cs` with `asmui.dll` only, `SvgFormular.c` and `SvgFormular.cs` with a GUI from SVG.
+Complete examples are in `examples\en\dll`: `HelloWorld.c` and `HelloWorld.cs` with `asmui.dll` only, `SvgForm.c` and `SvgForm.cs` with a GUI from SVG.
 
 ## Limits of this version
 

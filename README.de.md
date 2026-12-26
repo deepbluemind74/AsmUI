@@ -1,4 +1,4 @@
-# AsmUI 1.5.1
+# AsmUI 1.6.0
 
 *[English](README.md)*
 
@@ -13,7 +13,8 @@ AsmUI ist ein GUI-Framework für **PureBasic 6.50 x64**, geschrieben in Assemble
 - **Controls:** Label, Button, Checkbox, Optionsfeld, Schalter, Slider, Drehregler, Fortschrittsbalken, Textfeld, Zahlenfeld, mehrzeiliger Editor, Bild, Liste, sortierbare Tabelle, ComboBox, Reiter, Gruppenrahmen, Scrollbereich, Menüs und Tooltips
 - **Diagramme:** Linien, Balken und Kreise mit Zeitachse und Zoom (nur in PureBasic)
 - **SVG:** scharfe Icons und Bilder oder ein ganzes Formular, gestaltet in Inkscape oder Figma
-- **Eigene Controls,** die du in PureBasic selbst zeichnest
+- **Eigene Controls,** die du in PureBasic selbst zeichnest, auch Listen, die ein Screenreader lesen kann
+- **Jede Schrift, Fotos und eigene Mauszeiger,** dazu ein Zoom von 25 bis 400 % für eine ganze View
 - **Anordnung** in Zeilen und Spalten, die mit dem Fenster wachsen
 - **Helles und dunkles Design,** eigene Farben, scharf bei jeder Skalierung
 - **Drag-and-drop, weiche Übergänge, vollständige Bedienung mit der Tastatur**
@@ -65,14 +66,14 @@ Den Rest erklärt der Abschnitt „Andere Sprachen“ der [Referenz](Referenz.md
 | Pfad | Inhalt |
 |---|---|
 | [Referenz.md](Referenz.md) | jede Funktion und Konstante, jede Funktion mit einem Beispiel |
-| [examples](examples/README.de.md) | 13 Programme in PureBasic, je 2 in C und C# |
+| [examples](examples/README.de.md) | 14 Programme in PureBasic, je 2 in C und C#, alle auf Deutsch und Englisch |
 | [CHANGELOG.de.md](CHANGELOG.de.md) | was sich in welcher Version geändert hat |
 | `AsmUI` | die Bibliothek für PureBasic |
 | `AsmUI\dll` | die DLLs mit den Dateien für C, C++ und C# |
 | [LICENSE.txt](LICENSE.txt) | Lizenz von AsmUI (MIT) |
 | [THIRD-PARTY.txt](THIRD-PARTY.txt) | Lizenz des XML-Parsers expat |
 
-Die Anleitungen gibt es auf Deutsch und Englisch. Kommentare in den Quelldateien und die Texte der Beispielprogramme sind deutsch.
+Die Anleitungen und die Beispielprogramme gibt es auf Deutsch und Englisch. Nur die Kommentare in den Dateien der Bibliothek, zum Beispiel in `AsmUI.pbi` und `asmui.h`, sind deutsch.
 
 ## Gut zu wissen
 

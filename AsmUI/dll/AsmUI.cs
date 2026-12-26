@@ -1,4 +1,4 @@
-﻿// AsmUI.cs - AsmUI 1.5.1 für C# und andere .NET-Sprachen, Windows x64
+﻿// AsmUI.cs - AsmUI 1.6.0 für C# und andere .NET-Sprachen, Windows x64
 //
 // Erzeugt von tools\Build.ps1. Jede Funktion heißt wie in Referenz.md, statt AUI::ButtonCreate() also
 // AUI.ButtonCreate(), jede Konstante ebenso: AUI.Event_Click statt AUI::#Event_Click. Was für andere Sprachen anders
@@ -10,7 +10,7 @@ using System.Runtime.InteropServices;
 
 public static class AUI
 {
-    public const int Version_Binding = 10501; // muss zu Version() passen
+    public const int Version_Binding = 10600; // muss zu Version() passen
 
     public const int ErrorCode_None = 0; // alles in Ordnung
     public const int ErrorCode_NotInitialized = 1; // Init() fehlt
@@ -27,7 +27,7 @@ public static class AUI
     public const int ErrorCode_Busy = 12; // ViewCreate(), ObjectFree() oder Shutdown() läuft noch
     public const int ErrorCode_FileNotFound = 13; // Datei fehlt oder ist nicht lesbar
     public const int ErrorCode_InvalidSvg = 14; // kein gültiges SVG
-    public const int ErrorCode_PictureTooBig = 15; // mehr Punkte, Elemente, Text oder Schachtelung, als AsmUI zeichnet
+    public const int ErrorCode_PictureTooBig = 15; // mehr Punkte, Elemente, Text, Schachtelung oder Pixel, als AsmUI zeichnet
     public const int ErrorCode_NameNotFound = 16; // die Oberfläche hat kein Control mit diesem Namen
     public const int ErrorCode_WrongView = 17; // die Gruppe des Optionsfelds liegt in einer anderen View
     public const int ErrorCode_InvalidIndex = 18; // diesen Eintrag, diese Reihe oder diese Stelle gibt es nicht
@@ -35,6 +35,8 @@ public static class AUI
     public const int ErrorCode_InvalidCallback = 20; // CustomCreate() bekam nicht die Adresse einer Prozedur
     public const int ErrorCode_NotPainting = 21; // Paint- und Path-Funktionen gehen nur während Custom_Paint
     public const int ErrorCode_WrongVersion = 22; // asmui_svg.dll und asmui.dll stammen aus verschiedenen Versionen
+    public const int ErrorCode_InvalidPicture = 23; // kein Bild, das sich lesen lässt, oder abgeschnitten
+    public const int ErrorCode_NotAsked = 24; // CustomRow() geht nur während Custom_Row
     public const int Event_Click = 1; // Button oder Menüeintrag betätigt, Doppelklick oder Eingabetaste auf einer Zeile
     public const int Event_Change = 2; // der Benutzer hat Wert oder Text geändert
     public const int Event_Theme = 3; // Windows hat andere Farben, handle ist eine View
@@ -53,6 +55,8 @@ public static class AUI
     public const int Live_Off = 0; // nur auf Nachfrage vorlesen
     public const int Live_Polite = 1; // vorlesen, sobald der Screenreader mit seinem Satz fertig ist
     public const int Live_Assertive = 2; // sofort, nur für Dringendes
+    public const int Font_Italic = 1; // kursiv
+    public const int Font_Tabular = 2; // alle Ziffern gleich breit, für Zahlen untereinander und laufende Uhren
     public const int Label_Left = 0; // linksbündig
     public const int Label_Right = 1; // rechtsbündig
     public const int Label_Center = 2; // zentriert
@@ -63,6 +67,8 @@ public static class AUI
     public const int Role_Slider = 3; // Wert mit Bereich, Tasten und Mausrad wirken wie beim Slider
     public const int Role_Progress = 4; // Wert mit Bereich, nur Anzeige ohne Fokus und Maus
     public const int Role_Image = 5; // nur Anzeige ohne Fokus und Maus
+    public const int Role_Text = 6; // nur Anzeige ohne Fokus und Maus, für Screenreader Text statt Bild
+    public const int Role_List = 7; // Liste mit Zeilen, der Wert ist die gewählte Zeile, -1 = keine
     public const int Custom_Paint = 1; // zeichnen, X und Y sind Breite und Höhe
     public const int Custom_MouseDown = 2; // linke Maustaste gedrückt
     public const int Custom_MouseMove = 3; // Maus bewegt, Value = 1, solange die Taste unten ist, sonst 0
@@ -76,6 +82,8 @@ public static class AUI
     public const int Custom_RightDown = 11; // rechte Maustaste gedrückt; nur bei 1 folgt Custom_RightUp
     public const int Custom_RightUp = 12; // losgelassen, Value wie bei Custom_MouseUp; bei 0 folgt Custom_Menu
     public const int Custom_Menu = 13; // Kontextmenü gewünscht: Value = 0 mit der Maus, 1 mit der Tastatur
+    public const int Custom_Row = 14; // nur Role_List: Was steht in Zeile Value? Die Antwort gibt CustomRow()
+    public const int Custom_RowShow = 15; // nur Role_List: Zeile Value soll in den sichtbaren Teil rollen
     public const int State_Hover = 1; // die Maus steht darüber
     public const int State_Pressed = 2; // gedrückt, mit der Maus oder der Leertaste
     public const int State_Focused = 4; // hat den Tastaturfokus
@@ -149,6 +157,7 @@ public static class AUI
     public static int ControlSetAccessibleLandmark(IntPtr control, int landmark) { return Native.ControlSetAccessibleLandmark(control, landmark); }
     public static int ControlSetAccessibleLive(IntPtr control, int mode) { return Native.ControlSetAccessibleLive(control, mode); }
     public static int ControlSetAccessibleName(IntPtr control, string text) { return Native.ControlSetAccessibleName(control, text); }
+    public static int ControlSetFont(IntPtr control, IntPtr font, float size) { return Native.ControlSetFont(control, font, size); }
     public static int ControlSetPicture(IntPtr control, IntPtr picture) { return Native.ControlSetPicture(control, picture); }
     public static int ControlSetRange(IntPtr control, int minimum, int maximum) { return Native.ControlSetRange(control, minimum, maximum); }
     public static int ControlSetScrollX(IntPtr control, int value) { return Native.ControlSetScrollX(control, value); }
@@ -162,7 +171,10 @@ public static class AUI
     public static int CustomHeight(IntPtr control) { return Native.CustomHeight(control); }
     public static IntPtr CustomInfo(IntPtr control) { return Native.CustomInfo(control); }
     public static int CustomRedraw(IntPtr control) { return Native.CustomRedraw(control); }
+    public static int CustomRow(string text, float x, float y, float width, float height) { return Native.CustomRow(text, x, y, width, height); }
     public static int CustomSetCursor(IntPtr control, int cursor) { return Native.CustomSetCursor(control, cursor); }
+    public static int CustomSetCursorHandle(IntPtr control, IntPtr cursor) { return Native.CustomSetCursorHandle(control, cursor); }
+    public static int CustomSetRowCount(IntPtr control, int count) { return Native.CustomSetRowCount(control, count); }
     public static int CustomState(IntPtr control) { return Native.CustomState(control); }
     public static int CustomWidth(IntPtr control) { return Native.CustomWidth(control); }
     public static int DragEnable(IntPtr control, int on) { return Native.DragEnable(control, on); }
@@ -179,6 +191,9 @@ public static class AUI
     public static IntPtr EditorCreate(IntPtr view, int x, int y, int width, int height, string text) { return Native.EditorCreate(view, x, y, width, height, text); }
     public static int EditorSetWrap(IntPtr editor, int on) { return Native.EditorSetWrap(editor, on); }
     public static int EventSetCallback(EventProc callback, IntPtr info) { return Native.EventSetCallback(Keep(callback), info); }
+    public static IntPtr FontCreate(string family, int weight, float spacing, int flags) { return Native.FontCreate(family, weight, spacing, flags); }
+    public static float FontTextHeight(IntPtr font, float size, string text, float width) { return Native.FontTextHeight(font, size, text, width); }
+    public static float FontTextWidth(IntPtr font, float size, string text) { return Native.FontTextWidth(font, size, text); }
     public static IntPtr GroupCreate(IntPtr view, int x, int y, int width, int height, string text) { return Native.GroupCreate(view, x, y, width, height, text); }
     public static IntPtr ImageCreate(IntPtr view, int x, int y, int width, int height, IntPtr picture) { return Native.ImageCreate(view, x, y, width, height, picture); }
     public static int Init() { return Native.Init(); }
@@ -220,6 +235,7 @@ public static class AUI
     public static int PaintFocus() { return Native.PaintFocus(); }
     public static int PaintLine(float x1, float y1, float x2, float y2, int color, float width) { return Native.PaintLine(x1, y1, x2, y2, color, width); }
     public static int PaintPicture(float x, float y, float width, float height, IntPtr picture, int color, int alpha) { return Native.PaintPicture(x, y, width, height, picture, color, alpha); }
+    public static int PaintSetFont(IntPtr font) { return Native.PaintSetFont(font); }
     public static int PaintText(float x, float y, float width, float height, string text, int color, int flags, float size) { return Native.PaintText(x, y, width, height, text, color, flags, size); }
     public static float PaintTextWidth(string text, int flags, float size) { return Native.PaintTextWidth(text, flags, size); }
     public static int PathArc(float x, float y, float radius, float start, float sweep) { return Native.PathArc(x, y, radius, start, sweep); }
@@ -229,7 +245,9 @@ public static class AUI
     public static int PathLine(float x, float y) { return Native.PathLine(x, y); }
     public static int PathMove(float x, float y) { return Native.PathMove(x, y); }
     public static int PathStroke(int color, float width) { return Native.PathStroke(color, width); }
+    public static IntPtr PictureFromImage(IntPtr image) { return Native.PictureFromImage(image); }
     public static float PictureHeight(IntPtr picture) { return Native.PictureHeight(picture); }
+    public static IntPtr PictureLoad(string file) { return Native.PictureLoad(file); }
     public static float PictureWidth(IntPtr picture) { return Native.PictureWidth(picture); }
     public static IntPtr ProgressCreate(IntPtr view, int x, int y, int width, int height, int minimum, int maximum) { return Native.ProgressCreate(view, x, y, width, height, minimum, maximum); }
     public static IntPtr RowCreate(IntPtr view, int gap) { return Native.RowCreate(view, gap); }
@@ -262,6 +280,7 @@ public static class AUI
     public static int TextFieldSelect(IntPtr field, int start, int count) { return Native.TextFieldSelect(field, start, count); }
     public static int TextFieldSelectionLength(IntPtr field) { return Native.TextFieldSelectionLength(field); }
     public static int TextFieldSelectionStart(IntPtr field) { return Native.TextFieldSelectionStart(field); }
+    public static int TextFieldSetFrame(IntPtr field, int on) { return Native.TextFieldSetFrame(field, on); }
     public static int TextFieldSetPassword(IntPtr field, int on) { return Native.TextFieldSetPassword(field, on); }
     public static int TextFieldSetReadOnly(IntPtr field, int on) { return Native.TextFieldSetReadOnly(field, on); }
     public static int ThemeBackground() { return Native.ThemeBackground(); }
@@ -275,8 +294,11 @@ public static class AUI
     public static int ThemeTitleBar(IntPtr window) { return Native.ThemeTitleBar(window); }
     public static int Version() { return Native.Version(); }
     public static IntPtr ViewCreate(IntPtr parent, int x, int y, int width, int height) { return Native.ViewCreate(parent, x, y, width, height); }
+    public static IntPtr ViewGetFocus(IntPtr view) { return Native.ViewGetFocus(view); }
+    public static int ViewGetZoom(IntPtr view) { return Native.ViewGetZoom(view); }
     public static int ViewResize(IntPtr view, int x, int y, int width, int height) { return Native.ViewResize(view, x, y, width, height); }
     public static int ViewSetAccessKeys(IntPtr view, int on) { return Native.ViewSetAccessKeys(view, on); }
+    public static int ViewSetZoom(IntPtr view, int percent) { return Native.ViewSetZoom(view, percent); }
     public static IntPtr ViewWindow(IntPtr view) { return Native.ViewWindow(view); }
 
     // Was AsmUI aufruft, darf .NET nicht wegräumen
@@ -333,6 +355,8 @@ public static class AUI
         public static extern int ControlSetAccessibleLive(IntPtr control, int mode);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_ControlSetAccessibleName")]
         public static extern int ControlSetAccessibleName(IntPtr control, string text);
+        [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_ControlSetFont")]
+        public static extern int ControlSetFont(IntPtr control, IntPtr font, float size);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_ControlSetPicture")]
         public static extern int ControlSetPicture(IntPtr control, IntPtr picture);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_ControlSetRange")]
@@ -359,8 +383,14 @@ public static class AUI
         public static extern IntPtr CustomInfo(IntPtr control);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_CustomRedraw")]
         public static extern int CustomRedraw(IntPtr control);
+        [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_CustomRow")]
+        public static extern int CustomRow(string text, float x, float y, float width, float height);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_CustomSetCursor")]
         public static extern int CustomSetCursor(IntPtr control, int cursor);
+        [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_CustomSetCursorHandle")]
+        public static extern int CustomSetCursorHandle(IntPtr control, IntPtr cursor);
+        [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_CustomSetRowCount")]
+        public static extern int CustomSetRowCount(IntPtr control, int count);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_CustomState")]
         public static extern int CustomState(IntPtr control);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_CustomWidth")]
@@ -393,6 +423,12 @@ public static class AUI
         public static extern int EditorSetWrap(IntPtr editor, int on);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_EventSetCallback")]
         public static extern int EventSetCallback(EventProc callback, IntPtr info);
+        [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_FontCreate")]
+        public static extern IntPtr FontCreate(string family, int weight, float spacing, int flags);
+        [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_FontTextHeight")]
+        public static extern float FontTextHeight(IntPtr font, float size, string text, float width);
+        [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_FontTextWidth")]
+        public static extern float FontTextWidth(IntPtr font, float size, string text);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_GroupCreate")]
         public static extern IntPtr GroupCreate(IntPtr view, int x, int y, int width, int height, string text);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_ImageCreate")]
@@ -475,6 +511,8 @@ public static class AUI
         public static extern int PaintLine(float x1, float y1, float x2, float y2, int color, float width);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_PaintPicture")]
         public static extern int PaintPicture(float x, float y, float width, float height, IntPtr picture, int color, int alpha);
+        [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_PaintSetFont")]
+        public static extern int PaintSetFont(IntPtr font);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_PaintText")]
         public static extern int PaintText(float x, float y, float width, float height, string text, int color, int flags, float size);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_PaintTextWidth")]
@@ -493,8 +531,12 @@ public static class AUI
         public static extern int PathMove(float x, float y);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_PathStroke")]
         public static extern int PathStroke(int color, float width);
+        [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_PictureFromImage")]
+        public static extern IntPtr PictureFromImage(IntPtr image);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_PictureHeight")]
         public static extern float PictureHeight(IntPtr picture);
+        [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_PictureLoad")]
+        public static extern IntPtr PictureLoad(string file);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_PictureWidth")]
         public static extern float PictureWidth(IntPtr picture);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_ProgressCreate")]
@@ -559,6 +601,8 @@ public static class AUI
         public static extern int TextFieldSelectionLength(IntPtr field);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_TextFieldSelectionStart")]
         public static extern int TextFieldSelectionStart(IntPtr field);
+        [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_TextFieldSetFrame")]
+        public static extern int TextFieldSetFrame(IntPtr field, int on);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_TextFieldSetPassword")]
         public static extern int TextFieldSetPassword(IntPtr field, int on);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_TextFieldSetReadOnly")]
@@ -585,10 +629,16 @@ public static class AUI
         public static extern int Version();
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_ViewCreate")]
         public static extern IntPtr ViewCreate(IntPtr parent, int x, int y, int width, int height);
+        [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_ViewGetFocus")]
+        public static extern IntPtr ViewGetFocus(IntPtr view);
+        [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_ViewGetZoom")]
+        public static extern int ViewGetZoom(IntPtr view);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_ViewResize")]
         public static extern int ViewResize(IntPtr view, int x, int y, int width, int height);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_ViewSetAccessKeys")]
         public static extern int ViewSetAccessKeys(IntPtr view, int on);
+        [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_ViewSetZoom")]
+        public static extern int ViewSetZoom(IntPtr view, int percent);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_ViewWindow")]
         public static extern IntPtr ViewWindow(IntPtr view);
     }
