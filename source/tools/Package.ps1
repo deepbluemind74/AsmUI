@@ -24,6 +24,7 @@ try {
 
     Copy-Item "$ProjectRoot\src\package\*" $folder -Recurse -Exclude 'Reference.en.txt', 'Examples.en.txt'
     Copy-Item "$ProjectRoot\build\AsmUI" "$folder\AsmUI" -Recurse
+    Remove-Item "$folder\AsmUI\KI.md" -ErrorAction Ignore # nicht öffentlich
     Move-Item "$folder\AsmUI\Referenz.md" "$folder\Referenz.md"
     Convert-Reference "$folder\Referenz.md" "$ProjectRoot\src\package\Reference.en.txt" "$folder\Reference.md"
 

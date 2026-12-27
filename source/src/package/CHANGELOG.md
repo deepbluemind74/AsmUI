@@ -4,6 +4,12 @@
 
 Programs written for an earlier version 1.x compile unchanged with every later one.
 
+## 1.6.1
+
+- Fixed in the example `CustomList.pb`: the scroll bar did not respond to the mouse
+- Fixed in the example `CustomControls.pb`: a click on the right half of a color selected the next one, and on the last color nothing
+- The library itself is unchanged except for the version number
+
 ## 1.6.0
 
 - Zoom for a whole view, from 25 to 400 %: `ViewSetZoom`, `ViewGetZoom`

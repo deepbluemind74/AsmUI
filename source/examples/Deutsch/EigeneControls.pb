@@ -85,7 +85,7 @@ Procedure.l Colors(Control.i, *Info.COLORS, Event.l, Value.l, X.f, Y.f)
       AUI::PaintFocus()
 
     Case AUI::#Custom_MouseMove, AUI::#Custom_MouseDown
-      field = X / 40 : If X < 0 Or field >= *Info\count : field = -1 : EndIf
+      field = Int(X / 40) : If X < 0 Or field >= *Info\count : field = -1 : EndIf ; ohne Int() rundet PureBasic, dann zählt die rechte Hälfte schon zum nächsten Feld
       If Event = AUI::#Custom_MouseDown And field >= 0 : AUI::CustomChange(Control, field) : EndIf
       If field <> *Info\under : *Info\under = field : AUI::CustomRedraw(Control) : EndIf ; davon weiß AsmUI nichts
       ProcedureReturn 1

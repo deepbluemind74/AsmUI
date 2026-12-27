@@ -6,6 +6,7 @@ EnableExplicit
 XIncludeFile "../../AsmUI/AsmUI.pbi"
 
 #Row = 56 ; height of a row
+#Bar = 12 ; width of the scroll bar for the mouse, it is drawn narrower
 
 Structure PERSON
   name$
@@ -15,6 +16,7 @@ Structure PERSON
 EndStructure
 
 Global view, frame, search, list, title, change, bold, digits, focused, count, scrolled.f
+Global dragging, grip.f ; the mouse is dragging the thumb of the scroll bar, grip = where it holds the thumb, measured from its top edge
 Global NewList People.PERSON(), Dim *Found.PERSON(0) ; *Found() are those that match the search, count is their number
 
 ; Width and height of the view stay the same when zooming, but less or more fits inside
@@ -73,7 +75,7 @@ Procedure ShowRow(row)
 EndProcedure
 
 Procedure.l PeopleList(Control.i, *Info, Event.l, Value.l, X.f, Y.f)
-  Protected row, top.f, text, *person.PERSON
+  Protected row, top.f, text, *person.PERSON, height.f, total.f = count * #Row
   Select Event
     Case AUI::#Custom_Paint ; only the rows that are visible
       AUI::PaintBox(0, 0, X, Y, AUI::ThemeGetColor(AUI::#Palette_Field), 6, 0)
@@ -93,8 +95,9 @@ Procedure.l PeopleList(Control.i, *Info, Event.l, Value.l, X.f, Y.f)
         AUI::PaintSetFont(digits) ; digits of equal width line up exactly
         AUI::PaintText(X - 140, top, 122, #Row, *person\phone$, text, AUI::#Text_Right, 0)
       Next
-      If count * #Row > Y ; shows the current position
-        AUI::PaintBox(X - 7, scrolled / (count * #Row) * Y, 4, Y * Y / (count * #Row), AUI::ThemeGetColor(AUI::#Palette_Border), 2, 0)
+      If total > Y ; the scroll bar shows the current position
+        text = AUI::ThemeGetColor(AUI::#Palette_Border) : If dragging : text = AUI::ThemeGetColor(AUI::#Palette_Text) : EndIf
+        AUI::PaintBox(X - 8, scrolled / total * Y, 6, Y * Y / total, text, 3, 0)
       EndIf
       AUI::PaintFocus()
 
@@ -106,9 +109,24 @@ Procedure.l PeopleList(Control.i, *Info, Event.l, Value.l, X.f, Y.f)
       ShowRow(Value)
 
     Case AUI::#Custom_MouseDown
-      row = Int((scrolled + Y) / #Row)
-      If row < count : AUI::CustomChange(Control, row) : EndIf
+      height = AUI::CustomHeight(Control)
+      If total > height And X >= AUI::CustomWidth(Control) - #Bar
+        dragging = #True : grip = Y - scrolled / total * height
+        If grip < 0 Or grip > height * height / total ; outside the thumb: its center jumps to the mouse
+          grip = height * height / total / 2 : ScrollTo((Y - grip) / height * total)
+        EndIf
+        AUI::CustomRedraw(Control)
+      Else
+        row = Int((scrolled + Y) / #Row)
+        If row < count : AUI::CustomChange(Control, row) : EndIf
+      EndIf
       ProcedureReturn 1
+
+    Case AUI::#Custom_MouseMove ; Value = 1 while the button is down, also outside the list
+      If dragging And Value : ScrollTo((Y - grip) / AUI::CustomHeight(Control) * total) : EndIf
+
+    Case AUI::#Custom_MouseUp, AUI::#Custom_MouseCancel
+      If dragging : dragging = #False : AUI::CustomRedraw(Control) : ProcedureReturn 1 : EndIf
 
     Case AUI::#Custom_MouseWheel
       If GetKeyState_(#VK_CONTROL) & $8000

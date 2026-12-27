@@ -1,4 +1,4 @@
-# AsmUI 1.6.0
+# AsmUI 1.6.1
 
 *[Deutsch](README.de.md)*
 

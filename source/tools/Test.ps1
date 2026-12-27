@@ -149,6 +149,8 @@ $variants = @(
     @{ Test = 'GuiTests'; Suffix = '';        Title = '';                            Options = '/DPIWINDOWAWARE' }
     @{ Test = 'HostTests'; Suffix = '';       Title = '';                            Options = '/DPIWINDOWAWARE' }
     @{ Test = 'ReferenceTests'; Suffix = '';  Title = '';                            Options = '/DPIWINDOWAWARE' }
+    @{ Test = 'ExampleTests'; Suffix = '';    Title = 'EigeneControls';              Options = '/DPIWINDOWAWARE' }
+    @{ Test = 'ExampleTests'; Suffix = '_list'; Title = 'EigeneListe';               Options = '/DPIWINDOWAWARE /CONSTANT LISTE=1' }
     @{ Test = 'ReviewTests'; Suffix = '';     Title = '';                            Options = '/DPIWINDOWAWARE' }
     @{ Test = 'DllTests'; Suffix = '';        Title = '';                            Options = '/DPIWINDOWAWARE /THREAD' }
     @{ Test = 'DllSvgTests'; Suffix = '';     Title = '';                            Options = '/DPIWINDOWAWARE /THREAD' }
@@ -170,7 +172,7 @@ $programs = foreach ($compiler in $backends.Keys) {
     }
 }
 
-# Die Beispiele warten auf Eingaben und werden deshalb nur übersetzt
+# Die Beispiele warten auf Eingaben und werden deshalb nur übersetzt, zwei davon bedient ExampleTests.pb
 $programs += foreach ($compiler in $backends.Keys) {
     foreach ($example in Get-ChildItem "$ProjectRoot\examples\Deutsch", "$ProjectRoot\examples\English" -File -Filter *.pb) {
         [pscustomobject]@{
@@ -383,16 +385,19 @@ if (Test-Path "$ProjectRoot\PLAN.md") {
     Test-Rejected 'Dokument mit anderem Aufbau' 'Der Aufbau ist verschieden' { Test-Outline "$ProjectRoot\README.md" "$work\README.en.md" }
 }
 
-# --- Auch die übrigen Codeblöcke der Referenz müssen sich übersetzen lassen ---
+# --- Auch die übrigen Codeblöcke der Referenz und die der KI-Anleitung müssen sich übersetzen lassen ---
 
-$text = [System.IO.File]::ReadAllText("$ProjectRoot\src\Referenz.md").Replace("`r`n", "`n")
-$blocks = foreach ($match in [regex]::Matches($text, '(?s)```purebasic\n(.*?)\n```')) {
+$blocks = foreach ($name in 'Referenz', 'KI') {
+if (-not (Test-Path "$ProjectRoot\src\$name.md")) { continue } # KI.md ist nicht öffentlich
+$text = [System.IO.File]::ReadAllText("$ProjectRoot\src\$name.md").Replace("`r`n", "`n")
+foreach ($match in [regex]::Matches($text, '(?s)```purebasic\n(.*?)\n```')) {
     $code = $match.Groups[1].Value -replace 'XIncludeFile "AsmUI\\AsmUI\w*\.pbi"', ''
     if ($code -match '^Case ') { $code = "Procedure.l P(Control.i, *Info, Event.l, Value.l, X.f, Y.f)`nSelect Event`n$code`nEndSelect`nEndProcedure" }
     $line = $text.Substring(0, $match.Index).Split("`n").Count
-    $file = "$work\Referenz_$line.pb"
+    $file = "$work\${name}_$line.pb"
     [System.IO.File]::WriteAllText($file, "XIncludeFile `"$($includes[1])`"`nXIncludeFile `"$($includes[2])`"`n#Liste = 1`n$code`n", (New-Object System.Text.UTF8Encoding $true))
-    [pscustomobject]@{ Line = $line; Tool = Start-Tool "$PureBasicDir\pbcompiler.exe" "`"$file`" /CHECK /QUIET" }
+    [pscustomobject]@{ Line = "$line in $name.md"; Tool = Start-Tool "$PureBasicDir\pbcompiler.exe" "`"$file`" /CHECK /QUIET" }
+}
 }
 $bad = foreach ($block in $blocks) {
     $run = Wait-Tool $block.Tool

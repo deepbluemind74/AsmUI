@@ -7,8 +7,8 @@
 #   code         ein Text oder Kommentar in einem Beispiel, steht nur hier, wenn er sich ändert
 #   name         ein Variablen- oder Prozedurname in einem Beispiel
 
-de # AsmUI 1.6.0 – Referenz
-en # AsmUI 1.6.0 – Reference
+de # AsmUI 1.6.1 – Referenz
+en # AsmUI 1.6.1 – Reference
 
 de AsmUI zeichnet moderne Controls in normale PureBasic-Fenster. Es gehört zum Programm, eine DLL ist nicht nötig. Voraussetzung: PureBasic 6.50 x64 mit ASM- oder C-Backend, Windows 10 oder neuer. Für C, C# und andere Sprachen gibt es `asmui.dll` und `asmui_svg.dll`, siehe „Andere Sprachen“.
 en AsmUI draws modern controls in ordinary PureBasic windows. It is linked into your program, no DLL is needed. Requirements: PureBasic 6.50 x64 with the ASM or C backend, Windows 10 or later. For C, C# and other languages there are `asmui.dll` and `asmui_svg.dll`, see "Other languages".

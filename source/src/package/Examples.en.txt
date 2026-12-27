@@ -454,6 +454,8 @@ de 0 Grad ist oben
 en 0 degrees is at the top
 de Farbwahl: eigene Daten, eigene Tasten
 en Color picker: own data, own keys
+de ohne Int() rundet PureBasic, dann zählt die rechte Hälfte schon zum nächsten Feld
+en without Int() PureBasic rounds, and the right half would already count as the next field
 de davon weiß AsmUI nichts
 en AsmUI knows nothing about this
 de die Ziffern wählen direkt, alles andere macht die Rolle
@@ -496,6 +498,10 @@ de Die Personen sind erfunden, ihre Bilder zeichnet das Programm. Der Button ode
 en The people are made up, the program draws their pictures. The button, or Enter in the list, inserts a photo from a file. Ctrl+Plus, Ctrl+Minus and Ctrl+0 change the zoom, and so does Ctrl+mouse wheel over the list.
 de Höhe einer Zeile
 en height of a row
+de so breit ist die Bildlaufleiste für die Maus, gezeichnet ist sie schmaler
+en width of the scroll bar for the mouse, it is drawn narrower
+de die Maus zieht den Griff der Bildlaufleiste, grip = wo sie ihn hält, von seiner Oberkante aus
+en the mouse is dragging the thumb of the scroll bar, grip = where it holds the thumb, measured from its top edge
 de *Found() sind die, die zur Suche passen, count ist ihre Zahl
 en *Found() are those that match the search, count is their number
 de Breite und Höhe der View bleiben beim Zoom gleich, aber es passt weniger oder mehr hinein
@@ -518,12 +524,16 @@ de wieder die Schrift der Controls
 en the font of the controls again
 de gleich breite Ziffern stehen genau untereinander
 en digits of equal width line up exactly
-de zeigt, wo man gerade ist
-en shows the current position
+de die Bildlaufleiste zeigt, wo man gerade ist
+en the scroll bar shows the current position
 de ein Screenreader fragt, was in einer Zeile steht und wo sie liegt
 en a screen reader asks what a row says and where it is
 de Tasten oder ein Screenreader haben eine Zeile gewählt
 en keys or a screen reader have selected a row
+de neben dem Griff: Er springt mit seiner Mitte zur Maus
+en outside the thumb: its center jumps to the mouse
+de Value = 1, solange die Taste unten ist, auch neben der Liste
+en Value = 1 while the button is down, also outside the list
 de wie Strg+Plus und Strg+Minus
 en like Ctrl+Plus and Ctrl+Minus
 de Pfeile, Pos1, Ende und Eingabetaste macht schon die Rolle

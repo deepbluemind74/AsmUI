@@ -4,6 +4,12 @@
 
 Programme für eine frühere Version 1.x lassen sich mit jeder späteren unverändert übersetzen.
 
+## 1.6.1
+
+- Behoben im Beispiel `EigeneListe.pb`: Die Bildlaufleiste ließ sich mit der Maus nicht bedienen
+- Behoben im Beispiel `EigeneControls.pb`: Ein Klick auf die rechte Hälfte einer Farbe wählte die nächste, bei der letzten gar keine
+- Die Bibliothek selbst ist bis auf die Versionsnummer unverändert
+
 ## 1.6.0
 
 - Zoom für eine ganze View, von 25 bis 400 %: `ViewSetZoom`, `ViewGetZoom`

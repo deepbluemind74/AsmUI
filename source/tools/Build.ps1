@@ -42,6 +42,7 @@ try {
     Test-PublicApi "$ProjectRoot\src\Api.txt" $includes (@(Get-DllApi $functions) + @(Get-DllApi $svg 'asmui_svg.dll::AUISvg_'))
     Build-Reference -Template "$ProjectRoot\src\Referenz.md" -Files $files -Examples "$ProjectRoot\tests\ReferenceTests.pb" `
                     -Include $includes[0] -Extras $includes[1, 2] -Output "$ProjectRoot\build\AsmUI\Referenz.md"
+    if (Test-Path "$ProjectRoot\src\KI.md") { Copy-Item "$ProjectRoot\src\KI.md" "$ProjectRoot\build\AsmUI\KI.md" } # nicht öffentlich
 
     Build-EnglishExamples "$ProjectRoot\examples\Deutsch" "$ProjectRoot\src\package\Examples.en.txt" "$ProjectRoot\examples\English"
 

@@ -6,6 +6,7 @@ EnableExplicit
 XIncludeFile "../../AsmUI/AsmUI.pbi"
 
 #Row = 56 ; Höhe einer Zeile
+#Bar = 12 ; so breit ist die Bildlaufleiste für die Maus, gezeichnet ist sie schmaler
 
 Structure PERSON
   name$
@@ -15,6 +16,7 @@ Structure PERSON
 EndStructure
 
 Global view, frame, search, list, title, change, bold, digits, focused, count, scrolled.f
+Global dragging, grip.f ; die Maus zieht den Griff der Bildlaufleiste, grip = wo sie ihn hält, von seiner Oberkante aus
 Global NewList People.PERSON(), Dim *Found.PERSON(0) ; *Found() sind die, die zur Suche passen, count ist ihre Zahl
 
 ; Breite und Höhe der View bleiben beim Zoom gleich, aber es passt weniger oder mehr hinein
@@ -73,7 +75,7 @@ Procedure ShowRow(row)
 EndProcedure
 
 Procedure.l PeopleList(Control.i, *Info, Event.l, Value.l, X.f, Y.f)
-  Protected row, top.f, text, *person.PERSON
+  Protected row, top.f, text, *person.PERSON, height.f, total.f = count * #Row
   Select Event
     Case AUI::#Custom_Paint ; nur die Zeilen, die zu sehen sind
       AUI::PaintBox(0, 0, X, Y, AUI::ThemeGetColor(AUI::#Palette_Field), 6, 0)
@@ -93,8 +95,9 @@ Procedure.l PeopleList(Control.i, *Info, Event.l, Value.l, X.f, Y.f)
         AUI::PaintSetFont(digits) ; gleich breite Ziffern stehen genau untereinander
         AUI::PaintText(X - 140, top, 122, #Row, *person\phone$, text, AUI::#Text_Right, 0)
       Next
-      If count * #Row > Y ; zeigt, wo man gerade ist
-        AUI::PaintBox(X - 7, scrolled / (count * #Row) * Y, 4, Y * Y / (count * #Row), AUI::ThemeGetColor(AUI::#Palette_Border), 2, 0)
+      If total > Y ; die Bildlaufleiste zeigt, wo man gerade ist
+        text = AUI::ThemeGetColor(AUI::#Palette_Border) : If dragging : text = AUI::ThemeGetColor(AUI::#Palette_Text) : EndIf
+        AUI::PaintBox(X - 8, scrolled / total * Y, 6, Y * Y / total, text, 3, 0)
       EndIf
       AUI::PaintFocus()
 
@@ -106,9 +109,24 @@ Procedure.l PeopleList(Control.i, *Info, Event.l, Value.l, X.f, Y.f)
       ShowRow(Value)
 
     Case AUI::#Custom_MouseDown
-      row = Int((scrolled + Y) / #Row)
-      If row < count : AUI::CustomChange(Control, row) : EndIf
+      height = AUI::CustomHeight(Control)
+      If total > height And X >= AUI::CustomWidth(Control) - #Bar
+        dragging = #True : grip = Y - scrolled / total * height
+        If grip < 0 Or grip > height * height / total ; neben dem Griff: Er springt mit seiner Mitte zur Maus
+          grip = height * height / total / 2 : ScrollTo((Y - grip) / height * total)
+        EndIf
+        AUI::CustomRedraw(Control)
+      Else
+        row = Int((scrolled + Y) / #Row)
+        If row < count : AUI::CustomChange(Control, row) : EndIf
+      EndIf
       ProcedureReturn 1
+
+    Case AUI::#Custom_MouseMove ; Value = 1, solange die Taste unten ist, auch neben der Liste
+      If dragging And Value : ScrollTo((Y - grip) / AUI::CustomHeight(Control) * total) : EndIf
+
+    Case AUI::#Custom_MouseUp, AUI::#Custom_MouseCancel
+      If dragging : dragging = #False : AUI::CustomRedraw(Control) : ProcedureReturn 1 : EndIf
 
     Case AUI::#Custom_MouseWheel
       If GetKeyState_(#VK_CONTROL) & $8000
