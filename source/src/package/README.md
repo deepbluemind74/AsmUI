@@ -61,6 +61,37 @@ Everything needed is in `AsmUI\dll`:
 
 The section "Other languages" of the [reference](Reference.md) explains the rest.
 
+## Using AsmUI with an AI assistant
+
+[AsmUI/AI.md](AsmUI/AI.md) is a short guide for AI assistants such as Claude Code, Codex, Cursor or ChatGPT. It tells the AI where to look things up, shows a complete starting program, lists the rules that are easy to break and explains how to convert a WebView2 interface to AsmUI. You do not have to read it yourself. The same guide in German is [AsmUI/KI.md](AsmUI/KI.md); one of the two is enough.
+
+**If the AI can read the files of your project:**
+
+1. Copy the folder `AsmUI` into your project and [Reference.md](Reference.md) next to it. `AI.md` is already in the folder.
+2. Mention the guide in your task, for example:
+
+```text
+Read AsmUI/AI.md completely first and follow it. Then build a window with
+AsmUI that manages addresses: a table, a search field and buttons to add
+and delete.
+```
+
+```text
+Read AsmUI/AI.md completely first and follow it, especially section 5.
+Then convert the WebView2 interface of this project to AsmUI. Show me
+first what cannot be converted.
+```
+
+3. So that you do not have to repeat it, write this line into the file your AI reads at every start, for example `CLAUDE.md` or `AGENTS.md`:
+
+```text
+The user interface uses AsmUI. Read AsmUI/AI.md before changing it.
+```
+
+**In a chat without access to your files:** attach `AI.md`, `AsmUI.pbi` and `Reference.md`, for SVG or charts also `AsmUI_Svg.pbi` or `AsmUI_Chart.pbi`, and describe what you want. Compile the result yourself and paste any error message back into the chat.
+
+An AI can still make mistakes. Compile and try out the program before you pass it on.
+
 ## What is in here
 
 | Path | Content |
@@ -69,6 +100,7 @@ The section "Other languages" of the [reference](Reference.md) explains the rest
 | [examples](examples/README.md) | 14 programs in PureBasic, 2 each in C and C#, all in English and German |
 | [CHANGELOG.md](CHANGELOG.md) | what changed in which version |
 | `AsmUI` | the library for PureBasic |
+| [AsmUI/AI.md](AsmUI/AI.md) | short guide for AI assistants that build a program with AsmUI or convert a WebView2 interface to it |
 | `AsmUI\dll` | the DLLs with the files for C, C++ and C# |
 | [source](https://github.com/deepbluemind74/AsmUI/tree/main/source) | the complete source code, on GitHub only |
 | [LICENSE.txt](LICENSE.txt) | license of AsmUI (MIT) |

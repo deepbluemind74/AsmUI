@@ -24,7 +24,6 @@ try {
 
     Copy-Item "$ProjectRoot\src\package\*" $folder -Recurse -Exclude 'Reference.en.txt', 'Examples.en.txt'
     Copy-Item "$ProjectRoot\build\AsmUI" "$folder\AsmUI" -Recurse
-    Remove-Item "$folder\AsmUI\KI.md" -ErrorAction Ignore # nicht öffentlich
     Move-Item "$folder\AsmUI\Referenz.md" "$folder\Referenz.md"
     Convert-Reference "$folder\Referenz.md" "$ProjectRoot\src\package\Reference.en.txt" "$folder\Reference.md"
 
@@ -35,7 +34,7 @@ try {
 
     # Jede Beschreibung gibt es in beiden Sprachen, jeder Verweis hat ein Ziel, die Version stimmt
     foreach ($file in Get-ChildItem $folder -Recurse -File -Filter *.md) {
-        $twin = switch -Regex ($file.Name) { '^Referenz\.md$' { 'Reference.md' } '^Reference\.md$' { 'Referenz.md' } '\.de\.md$' { $file.Name -replace '\.de\.md$', '.md' } default { $file.Name -replace '\.md$', '.de.md' } }
+        $twin = switch -Regex ($file.Name) { '^Referenz\.md$' { 'Reference.md' } '^Reference\.md$' { 'Referenz.md' } '^KI\.md$' { 'AI.md' } '^AI\.md$' { 'KI.md' } '\.de\.md$' { $file.Name -replace '\.de\.md$', '.md' } default { $file.Name -replace '\.md$', '.de.md' } }
         if (-not (Test-Path "$($file.DirectoryName)\$twin")) { throw "$($file.Name): $twin fehlt." }
         $text = [System.IO.File]::ReadAllText($file.FullName)
         foreach ($link in [regex]::Matches($text, '\]\(([^)#:]+)\)')) {

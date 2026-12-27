@@ -48,6 +48,7 @@ A rebuilt file is not identical byte for byte to the published one, because it c
 | `src\dll` | what only the DLLs need, templates for C and C# |
 | `src\AsmUI*.pbi` | the PureBasic modules |
 | `src\Referenz.md`, `src\package` | texts of the manuals |
+| `src\AI.md`, `src\KI.md` | short guide for AI assistants that use AsmUI, in English and German |
 | `src\Api.txt` | the fixed interface |
 | `tests`, `examples` | tests and example programs |
 

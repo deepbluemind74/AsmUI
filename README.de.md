@@ -61,6 +61,37 @@ Alles Nötige liegt in `AsmUI\dll`:
 
 Den Rest erklärt der Abschnitt „Andere Sprachen“ der [Referenz](Referenz.md).
 
+## AsmUI mit einem KI-Assistenten verwenden
+
+[AsmUI/KI.md](AsmUI/KI.md) ist eine Kurzanleitung für KI-Assistenten wie Claude Code, Codex, Cursor oder ChatGPT. Sie sagt der KI, wo sie nachschlagen soll, zeigt ein vollständiges Grundgerüst, nennt die Regeln, gegen die man leicht verstößt, und erklärt, wie man eine Oberfläche mit WebView2 auf AsmUI umstellt. Du selbst musst sie nicht lesen. Dieselbe Anleitung auf Englisch ist [AsmUI/AI.md](AsmUI/AI.md), eine von beiden genügt.
+
+**Wenn die KI die Dateien deines Projekts lesen kann:**
+
+1. Den Ordner `AsmUI` in dein Projekt kopieren und [Referenz.md](Referenz.md) daneben legen. `KI.md` liegt schon im Ordner.
+2. Die Anleitung im Auftrag nennen, zum Beispiel:
+
+```text
+Lies zuerst AsmUI/KI.md ganz und halte dich daran. Baue dann mit AsmUI
+ein Fenster, das Adressen verwaltet: eine Tabelle, ein Suchfeld und
+Buttons zum Hinzufügen und Löschen.
+```
+
+```text
+Lies zuerst AsmUI/KI.md ganz und halte dich daran, besonders an
+Abschnitt 5. Stelle dann die WebView2-Oberfläche dieses Projekts auf
+AsmUI um. Zeig mir vorher, was sich nicht umstellen lässt.
+```
+
+3. Damit du das nicht jedes Mal schreiben musst, kommt diese Zeile in die Datei, die deine KI bei jedem Start liest, zum Beispiel `CLAUDE.md` oder `AGENTS.md`:
+
+```text
+Die Oberfläche benutzt AsmUI. Lies AsmUI/KI.md, bevor du sie änderst.
+```
+
+**In einem Chat ohne Zugriff auf deine Dateien:** `KI.md`, `AsmUI.pbi` und `Referenz.md` anhängen, für SVG oder Diagramme auch `AsmUI_Svg.pbi` oder `AsmUI_Chart.pbi`, und beschreiben, was du möchtest. Das Ergebnis übersetzt du selbst und kopierst Fehlermeldungen zurück in den Chat.
+
+Auch eine KI macht Fehler. Übersetze das Programm und probiere es aus, bevor du es weitergibst.
+
 ## Was hier liegt
 
 | Pfad | Inhalt |
@@ -69,6 +100,7 @@ Den Rest erklärt der Abschnitt „Andere Sprachen“ der [Referenz](Referenz.md
 | [examples](examples/README.de.md) | 14 Programme in PureBasic, je 2 in C und C#, alle auf Deutsch und Englisch |
 | [CHANGELOG.de.md](CHANGELOG.de.md) | was sich in welcher Version geändert hat |
 | `AsmUI` | die Bibliothek für PureBasic |
+| [AsmUI/KI.md](AsmUI/KI.md) | Kurzanleitung für KI-Assistenten, die mit AsmUI ein Programm bauen oder eine Oberfläche mit WebView2 umstellen |
 | `AsmUI\dll` | die DLLs mit den Dateien für C, C++ und C# |
 | [source](https://github.com/deepbluemind74/AsmUI/tree/main/source) | der vollständige Quelltext, nur auf GitHub |
 | [LICENSE.txt](LICENSE.txt) | Lizenz von AsmUI (MIT) |

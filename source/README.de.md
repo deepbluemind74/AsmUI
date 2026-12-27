@@ -48,6 +48,7 @@ Eine selbst gebaute Datei gleicht der veröffentlichten nicht Byte für Byte, de
 | `src\dll` | was nur die DLLs brauchen, Vorlagen für C und C# |
 | `src\AsmUI*.pbi` | die Module für PureBasic |
 | `src\Referenz.md`, `src\package` | Texte der Anleitungen |
+| `src\KI.md`, `src\AI.md` | Kurzanleitung für KI-Assistenten, die AsmUI benutzen, auf Deutsch und Englisch |
 | `src\Api.txt` | die festgeschriebene Schnittstelle |
 | `tests`, `examples` | Tests und Beispielprogramme |
 

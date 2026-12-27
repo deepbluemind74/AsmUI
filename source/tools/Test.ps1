@@ -376,6 +376,8 @@ function Test-Outline([string]$German, [string]$English) {
         if ($de[$i] -cne $en[$i]) { throw "Der Aufbau ist verschieden, Element $($i + 1) von $($de.Count): '$($de[$i])' und '$($en[$i])', im Abschnitt $(@($de[0..$i] -match '^#').Count)" }
     }
 }
+try { Test-Outline "$ProjectRoot\src\KI.md" "$ProjectRoot\src\AI.md"; Add-Result PASS 'KI.md auf Englisch, gleicher Aufbau' }
+catch { Add-Result FAIL 'KI.md auf Englisch, gleicher Aufbau' $_.Exception.Message }
 if (Test-Path "$ProjectRoot\PLAN.md") {
     foreach ($name in 'README', 'STAND', 'PLAN', 'ROADMAP', 'AGENTS') {
         try { Test-Outline "$ProjectRoot\$name.md" "$ProjectRoot\$name.en.md"; Add-Result PASS "$name auf Englisch, gleicher Aufbau" }
@@ -387,8 +389,7 @@ if (Test-Path "$ProjectRoot\PLAN.md") {
 
 # --- Auch die übrigen Codeblöcke der Referenz und die der KI-Anleitung müssen sich übersetzen lassen ---
 
-$blocks = foreach ($name in 'Referenz', 'KI') {
-if (-not (Test-Path "$ProjectRoot\src\$name.md")) { continue } # KI.md ist nicht öffentlich
+$blocks = foreach ($name in 'Referenz', 'KI', 'AI') {
 $text = [System.IO.File]::ReadAllText("$ProjectRoot\src\$name.md").Replace("`r`n", "`n")
 foreach ($match in [regex]::Matches($text, '(?s)```purebasic\n(.*?)\n```')) {
     $code = $match.Groups[1].Value -replace 'XIncludeFile "AsmUI\\AsmUI\w*\.pbi"', ''
