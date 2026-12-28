@@ -25,7 +25,7 @@ $env:ASMUI_PUREBASIC = 'C:\Pfad\zu\PureBasic'  # darin liegt Compilers
 powershell -ExecutionPolicy Bypass -File tools\Build.ps1
 ```
 
-Nach wenigen Sekunden steht dort `Build PASS`. Die Bibliothek liegt dann in `build\AsmUI`, die DLLs in `build\AsmUI\dll`. Die Beispiele in `examples\Deutsch` finden sie dort und lassen sich aus der PureBasic-IDE starten. Dieselben Programme auf Englisch liegen in `examples\English`.
+Nach wenigen Sekunden steht dort `Build PASS`. Die Bibliothek liegt dann in `build\AsmUI` zusammen mit der Referenz (`Referenz.md`, auf Englisch `Reference.md`), die DLLs in `build\AsmUI\dll`. Die Beispiele in `examples\Deutsch` finden sie dort und lassen sich aus der PureBasic-IDE starten. Dieselben Programme auf Englisch liegen in `examples\English`.
 
 | Skript | Wofür |
 |---|---|
@@ -58,7 +58,7 @@ Eine selbst gebaute Datei gleicht der veröffentlichten nicht Byte für Byte, de
 - **Aufrufe** halten die Win64-Aufrufkonvention ein und benutzen nur `invoke` und `fastcall`.
 - **Nie `[label+register]` schreiben,** sondern `lea rdx,[label]` und dann `[rdx+rcx*8]`. Die Kurzform würde abstürzen, der Build lehnt sie ab.
 - **Die Schnittstelle steht fest.** Vorhandene Zeilen in `src\Api.txt` ändern sich nicht, neue kommen unten dazu.
-- **Eine neue öffentliche Funktion** braucht eine Zeile in `src\Api.txt`, einen Abschnitt in `src\Referenz.md`, ein Beispiel in `tests\ReferenceTests.pb`, einen Aufruf in `tests\dll\Binding.cs` und mindestens einen Test. Für die englische Referenz gehören ihre Texte in `src\package\Reference.en.txt`.
+- **Eine neue öffentliche Funktion** braucht eine Zeile in `src\Api.txt`, einen Abschnitt in `src\Referenz.md`, ein Beispiel in `tests\ReferenceTests.pb`, einen Aufruf in `tests\dll\Binding.cs` und mindestens einen Test. Ihre Texte gehören auf Englisch in `src\package\Reference.en.txt`, sonst scheitert der Build.
 - **Beispiele** stehen auf Deutsch in `examples\Deutsch`. Die englischen macht der Build daraus und aus `src\package\Examples.en.txt` in `examples\English`; fehlt dort ein Text, nennt er ihn.
 - **Kodierung:** `.asm` und `.inc` als UTF-8 ohne BOM, `.pb`, `.pbi`, `.ps1`, `.c`, `.h` und `.cs` mit BOM. Der Build prüft das.
 

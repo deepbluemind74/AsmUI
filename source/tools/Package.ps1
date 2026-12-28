@@ -3,8 +3,7 @@
 #   build\release\AsmUI-<Version>      Bibliothek, Beispiele und Beschreibungen auf Englisch und Deutsch
 #   build\release\AsmUI-<Version>.zip  dasselbe gepackt
 #
-# Die englische Referenz entsteht aus der deutschen und src\package\Reference.en.txt, die englischen Beispiele hat schon
-# Build.ps1 gemacht. Fehlt ein Text, scheitert das Skript und nennt ihn. Zum Schluss übersetzt es alle Beispiele aus der ausgepackten ZIP-Datei.
+# Die englische Referenz und die englischen Beispiele hat schon Build.ps1 gemacht. Fehlt dort ein Text, scheitert es und nennt ihn. Zum Schluss übersetzt es alle Beispiele aus der ausgepackten ZIP-Datei.
 
 . (Join-Path $PSScriptRoot 'Common.ps1')
 . (Join-Path $PSScriptRoot 'English.ps1')
@@ -25,7 +24,7 @@ try {
     Copy-Item "$ProjectRoot\src\package\*" $folder -Recurse -Exclude 'Reference.en.txt', 'Examples.en.txt'
     Copy-Item "$ProjectRoot\build\AsmUI" "$folder\AsmUI" -Recurse
     Move-Item "$folder\AsmUI\Referenz.md" "$folder\Referenz.md"
-    Convert-Reference "$folder\Referenz.md" "$ProjectRoot\src\package\Reference.en.txt" "$folder\Reference.md"
+    Move-Item "$folder\AsmUI\Reference.md" "$folder\Reference.md"
 
     Copy-Item "$ProjectRoot\examples\*" "$folder\examples" -Recurse -Force
     foreach ($file in Get-ChildItem "$folder\examples" -Recurse -File -Include *.pb, *.c, *.cs) {

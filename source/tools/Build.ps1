@@ -1,6 +1,7 @@
 ﻿# Build.ps1 - baut AsmUI
 #
-#   build\AsmUI    fertige Bibliothek: AsmUI.pbi, AsmUI_Svg.pbi, AsmUI_Chart.pbi, asmui.obj, Referenz.md, KI.md und AI.md
+#   build\AsmUI    fertige Bibliothek: AsmUI.pbi, AsmUI_Svg.pbi, AsmUI_Chart.pbi, asmui.obj, Referenz.md, KI.md und auf Englisch
+#                  Reference.md und AI.md
 #   build\AsmUI\dll dasselbe Objekt als asmui.dll für andere Sprachen, mit asmui.lib, asmui.h und AsmUI.cs, dazu
 #                   AsmUI_Svg.pbi als asmui_svg.dll mit asmui_svg.lib, asmui_svg.h und AsmUI_Svg.cs
 #   examples\English   die Beispiele auf Englisch
@@ -42,6 +43,7 @@ try {
     Test-PublicApi "$ProjectRoot\src\Api.txt" $includes (@(Get-DllApi $functions) + @(Get-DllApi $svg 'asmui_svg.dll::AUISvg_'))
     Build-Reference -Template "$ProjectRoot\src\Referenz.md" -Files $files -Examples "$ProjectRoot\tests\ReferenceTests.pb" `
                     -Include $includes[0] -Extras $includes[1, 2] -Output "$ProjectRoot\build\AsmUI\Referenz.md"
+    Convert-Reference "$ProjectRoot\build\AsmUI\Referenz.md" "$ProjectRoot\src\package\Reference.en.txt" "$ProjectRoot\build\AsmUI\Reference.md"
     Copy-Item "$ProjectRoot\src\KI.md", "$ProjectRoot\src\AI.md" "$ProjectRoot\build\AsmUI"
 
     Build-EnglishExamples "$ProjectRoot\examples\Deutsch" "$ProjectRoot\src\package\Examples.en.txt" "$ProjectRoot\examples\English"

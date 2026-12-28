@@ -1,6 +1,6 @@
 # Reference.en.txt - die englische Fassung der Referenz
 #
-# tools\Package.ps1 macht daraus und aus build\AsmUI\Referenz.md die Datei Reference.md des Pakets. Ändert sich ein
+# tools\Build.ps1 macht daraus und aus build\AsmUI\Referenz.md die Datei build\AsmUI\Reference.md. Ändert sich ein
 # deutscher Text, bricht das Skript ab, bis hier die neue Fassung steht. \n steht für einen Zeilenumbruch.
 #
 #   de/en        ein Absatz, ein Listenpunkt oder eine Tabellenzeile
@@ -3210,13 +3210,13 @@ de Waagerechte Lage eines Controls, gezählt wie bei ControlResize: ab der Ecke 
 en Horizontal position of a control, counted as for ControlResize: from the corner of the view or of whatever it lies in, that is the scroll area, the page or the group frame. What counts is where it currently is, even if a layout put it there. Zoom and scrolling do not change it.
 
 de **Ausgabe:** x, bei Fehler 0
-en **Result:** x, 0 on error
+en **Returns:** x, 0 on error
 
 de Senkrechte Lage eines Controls, sonst wie ControlGetX.
 en Vertical position of a control, otherwise like ControlGetX.
 
 de **Ausgabe:** y, bei Fehler 0
-en **Result:** y, 0 on error
+en **Returns:** y, 0 on error
 
 de Breite eines Controls, auch wenn ein Layout sie bestimmt.
 en Width of a control, even if a layout determines it.
@@ -3228,7 +3228,7 @@ de Sagt, ob ein Control zu sehen ist. Ob es gerade aus dem Bild gescrollt oder v
 en Tells whether a control is visible. Whether it is currently scrolled out of sight or covered does not count. For the page of a tab, 1 means that it is selected.
 
 de **Ausgabe:** 1 = zu sehen; 2 = nicht selbst versteckt, aber es liegt auf einer Seite oder in einem Bereich, der nicht zu sehen ist; 0 = versteckt mit ControlShow, auch bei Fehler
-en **Result:** 1 = visible; 2 = not hidden itself, but it lies on a page or in an area that is not visible; 0 = hidden with ControlShow, also on error
+en **Returns:** 1 = visible; 2 = not hidden itself, but it lies on a page or in an area that is not visible; 0 = hidden with ControlShow, also on error
 
 de | `#Custom_DoubleClick` | Doppelklick mit links, kommt nach dem zweiten #Custom_MouseDown |
 en | `#Custom_DoubleClick` | double click with the left button, sent after the second #Custom_MouseDown |

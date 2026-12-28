@@ -25,7 +25,7 @@ $env:ASMUI_PUREBASIC = 'C:\path\to\PureBasic'  # contains Compilers
 powershell -ExecutionPolicy Bypass -File tools\Build.ps1
 ```
 
-After a few seconds it says `Build PASS`. The library is then in `build\AsmUI`, the DLLs in `build\AsmUI\dll`. The examples in `examples\Deutsch` find it there and can be started from the PureBasic IDE. The same programs in English are in `examples\English`.
+After a few seconds it says `Build PASS`. The library is then in `build\AsmUI` together with the reference (`Reference.md`, in German `Referenz.md`), the DLLs in `build\AsmUI\dll`. The examples in `examples\Deutsch` find it there and can be started from the PureBasic IDE. The same programs in English are in `examples\English`.
 
 | Script | Purpose |
 |---|---|
@@ -58,7 +58,7 @@ A rebuilt file is not identical byte for byte to the published one, because it c
 - **Calls** follow the Win64 calling convention and use only `invoke` and `fastcall`.
 - **Never write `[label+register]`.** Use `lea rdx,[label]` and then `[rdx+rcx*8]`; the build rejects the short form because it would crash.
 - **The interface is fixed.** Existing lines in `src\Api.txt` do not change, new ones are added at the bottom.
-- **A new public function** needs a line in `src\Api.txt`, a section in `src\Referenz.md`, an example in `tests\ReferenceTests.pb`, a call in `tests\dll\Binding.cs` and at least one test. For the English reference, add its texts to `src\package\Reference.en.txt`.
+- **A new public function** needs a line in `src\Api.txt`, a section in `src\Referenz.md`, an example in `tests\ReferenceTests.pb`, a call in `tests\dll\Binding.cs` and at least one test. Its texts in English belong in `src\package\Reference.en.txt`, otherwise the build fails.
 - **Examples** are written in German in `examples\Deutsch`. The build creates the English ones in `examples\English` from them and `src\package\Examples.en.txt`, and names every text that is missing there.
 - **File encoding:** `.asm` and `.inc` as UTF-8 without BOM, `.pb`, `.pbi`, `.ps1`, `.c`, `.h` and `.cs` with BOM. The build checks this.
 

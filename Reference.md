@@ -577,7 +577,7 @@ AUI::ControlResize(save, 20, 80, 200, 40)
 
 Horizontal position of a control, counted as for ControlResize: from the corner of the view or of whatever it lies in, that is the scroll area, the page or the group frame. What counts is where it currently is, even if a layout put it there. Zoom and scrolling do not change it.
 
-**Result:** x, 0 on error
+**Returns:** x, 0 on error
 
 ```purebasic
 AUI::ControlResize(save, AUI::ControlGetX(save) + 10, AUI::ControlGetY(save), 120, 34) ; a bit to the right
@@ -589,7 +589,7 @@ AUI::ControlResize(save, AUI::ControlGetX(save) + 10, AUI::ControlGetY(save), 12
 
 Vertical position of a control, otherwise like ControlGetX.
 
-**Result:** y, 0 on error
+**Returns:** y, 0 on error
 
 ```purebasic
 unten = AUI::ControlGetY(save) + AUI::ControlGetHeight(save) ; below that there is space again
@@ -638,7 +638,7 @@ AUI::ControlShow(error, #True)                   ; show again
 
 Tells whether a control is visible. Whether it is currently scrolled out of sight or covered does not count. For the page of a tab, 1 means that it is selected.
 
-**Result:** 1 = visible; 2 = not hidden itself, but it lies on a page or in an area that is not visible; 0 = hidden with ControlShow, also on error
+**Returns:** 1 = visible; 2 = not hidden itself, but it lies on a page or in an area that is not visible; 0 = hidden with ControlShow, also on error
 
 ```purebasic
 AUI::ControlShow(error, Bool(AUI::ControlGetVisible(error) = 0))       ; toggle
