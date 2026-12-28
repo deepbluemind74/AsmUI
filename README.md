@@ -59,7 +59,7 @@ Everything needed is in `AsmUI\dll`:
 - **C#:** compile `AsmUI.cs` along, ship `asmui.dll`. The project must target x64.
 - **SVG:** additionally the files named `asmui_svg` or `AsmUI_Svg`.
 
-The section "Other languages" of the [reference](Reference.md) explains the rest.
+The section "Other languages" of the [reference](AsmUI/Reference.md) explains the rest.
 
 ## Using AsmUI with an AI assistant
 
@@ -67,7 +67,7 @@ The section "Other languages" of the [reference](Reference.md) explains the rest
 
 **If the AI can read the files of your project:**
 
-1. Copy the folder `AsmUI` into your project and [Reference.md](Reference.md) next to it. `AI.md` is already in the folder.
+1. Copy the folder `AsmUI` into your project. It contains `AI.md` and the reference.
 2. Mention the guide in your task, for example:
 
 ```text
@@ -96,7 +96,7 @@ An AI can still make mistakes. Compile and try out the program before you pass i
 
 | Path | Content |
 |---|---|
-| [Reference.md](Reference.md) | every function and constant, each function with an example |
+| [AsmUI/Reference.md](AsmUI/Reference.md) | every function and constant, each function with an example |
 | [examples](examples/README.md) | 14 programs in PureBasic, 2 each in C and C#, all in English and German |
 | [CHANGELOG.md](CHANGELOG.md) | what changed in which version |
 | `AsmUI` | the library for PureBasic |
@@ -123,7 +123,7 @@ After a few seconds the library is in `source\build\AsmUI`. The [build guide](ht
 - **Compatibility:** functions and constants do not change in any version 1.x, things are only added.
 - **Same version:** always take `AsmUI.pbi` and `asmui.obj`, or both DLLs, from the same package.
 - **When you publish a program with SVG support,** include [THIRD-PARTY.txt](THIRD-PARTY.txt). Without SVG this is not necessary.
-- **Known limits** and what has not been tested yet are listed at the end of the [reference](Reference.md).
+- **Known limits** and what has not been tested yet are listed at the end of the [reference](AsmUI/Reference.md).
 
 ## License
 

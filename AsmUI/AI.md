@@ -5,7 +5,7 @@ search everything else for what you need. The source code of AsmUI is not needed
 
 ## 1. What is where
 
-Everything is in the same folder as this file, only `Reference.md` is one folder up in the finished package.
+Everything is in the same folder as this file.
 
 | Question | Source |
 |---|---|

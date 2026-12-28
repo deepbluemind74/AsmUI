@@ -59,7 +59,7 @@ Alles Nötige liegt in `AsmUI\dll`:
 - **C#:** `AsmUI.cs` mit übersetzen, `asmui.dll` mitgeben. Das Projekt muss auf x64 stehen.
 - **SVG:** zusätzlich die Dateien mit `asmui_svg` oder `AsmUI_Svg` im Namen.
 
-Den Rest erklärt der Abschnitt „Andere Sprachen“ der [Referenz](Referenz.md).
+Den Rest erklärt der Abschnitt „Andere Sprachen“ der [Referenz](AsmUI/Referenz.md).
 
 ## AsmUI mit einem KI-Assistenten verwenden
 
@@ -67,7 +67,7 @@ Den Rest erklärt der Abschnitt „Andere Sprachen“ der [Referenz](Referenz.md
 
 **Wenn die KI die Dateien deines Projekts lesen kann:**
 
-1. Den Ordner `AsmUI` in dein Projekt kopieren und [Referenz.md](Referenz.md) daneben legen. `KI.md` liegt schon im Ordner.
+1. Den Ordner `AsmUI` in dein Projekt kopieren. `KI.md` und die Referenz liegen darin.
 2. Die Anleitung im Auftrag nennen, zum Beispiel:
 
 ```text
@@ -96,7 +96,7 @@ Auch eine KI macht Fehler. Übersetze das Programm und probiere es aus, bevor du
 
 | Pfad | Inhalt |
 |---|---|
-| [Referenz.md](Referenz.md) | jede Funktion und Konstante, jede Funktion mit einem Beispiel |
+| [AsmUI/Referenz.md](AsmUI/Referenz.md) | jede Funktion und Konstante, jede Funktion mit einem Beispiel |
 | [examples](examples/README.de.md) | 14 Programme in PureBasic, je 2 in C und C#, alle auf Deutsch und Englisch |
 | [CHANGELOG.de.md](CHANGELOG.de.md) | was sich in welcher Version geändert hat |
 | `AsmUI` | die Bibliothek für PureBasic |
@@ -123,7 +123,7 @@ Nach wenigen Sekunden liegt die Bibliothek in `source\build\AsmUI`. Die [Bauanle
 - **Verträglichkeit:** Funktionen und Konstanten ändern sich in keiner Version 1.x, es kommt nur etwas dazu.
 - **Gleiche Version:** `AsmUI.pbi` und `asmui.obj` oder beide DLLs immer aus demselben Paket nehmen.
 - **Wer ein Programm mit SVG veröffentlicht,** legt [THIRD-PARTY.txt](THIRD-PARTY.txt) bei. Ohne SVG ist das nicht nötig.
-- **Grenzen** und was noch nicht geprüft ist, stehen am Ende der [Referenz](Referenz.md).
+- **Grenzen** und was noch nicht geprüft ist, stehen am Ende der [Referenz](AsmUI/Referenz.md).
 
 ## Lizenz
 

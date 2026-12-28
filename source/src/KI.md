@@ -5,7 +5,7 @@ andere nur gezielt durchsuchen. Der Quelltext von AsmUI wird dafür nicht gebrau
 
 ## 1. Was wo steht
 
-Alles liegt im selben Ordner wie diese Datei, nur `Referenz.md` im fertigen Paket einen Ordner höher.
+Alles liegt im selben Ordner wie diese Datei.
 
 | Frage | Quelle |
 |---|---|

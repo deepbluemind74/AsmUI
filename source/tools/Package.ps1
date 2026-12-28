@@ -23,8 +23,6 @@ try {
 
     Copy-Item "$ProjectRoot\src\package\*" $folder -Recurse -Exclude 'Reference.en.txt', 'Examples.en.txt'
     Copy-Item "$ProjectRoot\build\AsmUI" "$folder\AsmUI" -Recurse
-    Move-Item "$folder\AsmUI\Referenz.md" "$folder\Referenz.md"
-    Move-Item "$folder\AsmUI\Reference.md" "$folder\Reference.md"
 
     Copy-Item "$ProjectRoot\examples\*" "$folder\examples" -Recurse -Force
     foreach ($file in Get-ChildItem "$folder\examples" -Recurse -File -Include *.pb, *.c, *.cs) {
