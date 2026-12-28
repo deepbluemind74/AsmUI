@@ -20,6 +20,10 @@ AsmUI ist ein GUI-Framework für **PureBasic 6.50 x64**, geschrieben in Assemble
 - **Drag-and-drop, weiche Übergänge, vollständige Bedienung mit der Tastatur**
 - **Barrierefrei:** Screenreader lesen und bedienen jedes Control über UI Automation, der hohe Kontrast von Windows gilt sofort
 
+## Mit AsmUI entwickelt
+
+[SysMonPB](https://github.com/deepbluemind74/SysMonPB) ist ein Systemmonitor für Windows mit 40 Designs, Diagrammen und einer sortierbaren Prozesstabelle. Seine Oberfläche ist komplett mit AsmUI entwickelt. Der Quelltext ist öffentlich und zeigt damit auch, wie ein größeres Programm mit AsmUI aufgebaut ist.
+
 ## Voraussetzungen
 
 - Windows 10 oder neuer, 64 Bit. Geprüft ist es unter Windows 10 (22H2), noch nicht unter Windows 11.
