@@ -71,10 +71,7 @@ struct FIELD
   scroll       dd ?                              ; so viele Pixel ist der Text nach links verschoben
   group        dd ?                              ; Art der letzten Änderung, solange nichts dazwischen kam
   lead         dd ?                              ; erste Hälfte eines Zeichens aus zwei WM_CHAR
-  clicks       dd ?                              ; 1 bis 3
-  click_time   dd ?
-  click_x      dd ?
-  click_y      dd ?
+  clicks       CLICKS
   caret_x      dd ?                              ; Cursor in Pixeln der View
   caret_top    dd ?
   caret_bottom dd ?
@@ -1520,49 +1517,6 @@ func fld_HitMouse uses rbx rsi, field:i, x:l, y:l, hit:i
   ret
 endp
 
-; Zählt schnelle Klicks an derselben Stelle.
-; Ausgabe: eax = 1 bis 3, danach wieder 1, zerstört: flüchtige Register
-func fld_CountClick uses rbx rsi rdi, field:i, x:l, y:l
-  mov    rbx,[field]
-  invoke GetMessageTime
-  mov    esi,eax
-  invoke GetDoubleClickTime
-  mov    edi,1                                   ; edi = Klicks
-  mov    ecx,esi
-  sub    ecx,[rbx+FIELD.click_time]
-  cmp    ecx,eax
-  ja     .store
-  invoke GetSystemMetrics,SM_CXDOUBLECLK
-  mov    ecx,[x]
-  sub    ecx,[rbx+FIELD.click_x]
-  add    ecx,ecx
-  add    ecx,eax                                 ; -Breite/2 <= Abstand <= Breite/2
-  lea    edx,[rax*2]
-  cmp    ecx,edx
-  ja     .store
-  invoke GetSystemMetrics,SM_CYDOUBLECLK
-  mov    ecx,[y]
-  sub    ecx,[rbx+FIELD.click_y]
-  add    ecx,ecx
-  add    ecx,eax
-  lea    edx,[rax*2]
-  cmp    ecx,edx
-  ja     .store
-  mov    eax,[rbx+FIELD.clicks]
-  cmp    eax,3
-  jae    .store
-  lea    edi,[rax+1]
-.store:
-  mov    [rbx+FIELD.clicks],edi
-  mov    [rbx+FIELD.click_time],esi
-  mov    eax,[x]
-  mov    [rbx+FIELD.click_x],eax
-  mov    eax,[y]
-  mov    [rbx+FIELD.click_y],eax
-  mov    eax,edi
-  ret
-endp
-
 ; Ein Klick setzt den Cursor, ein doppelter wählt das Wort und ein dreifacher alles, im Editor den Absatz. Mit
 ; Umschalt wird die Auswahl erweitert. Zerstört: flüchtige Register
 func fld_MouseDown uses rbx rsi rdi, field:i, x:l, y:l
@@ -1573,7 +1527,7 @@ func fld_MouseDown uses rbx rsi rdi, field:i, x:l, y:l
   fastcall fld_Finish,rbx
   mov    eax,[x]
   mov    [rbx+CONTROL.mouse],eax
-  fastcall fld_CountClick,rbx,[x],[y]
+  fastcall wgt_CountClick,addr rbx+FIELD.clicks,[x],[y]
   mov    esi,eax
   mov    rax,[rbx+OBJECT.class]
   test   [rax+CTLCLASS.caps],CTL_LINES
@@ -1629,7 +1583,7 @@ func fld_MouseMove uses rbx, field:i, x:l
     .hit TXTHIT
   endl
   mov    rbx,[field]
-  cmp    [rbx+FIELD.clicks],1
+  cmp    [rbx+FIELD.clicks.count],1
   jne    .done
   mov    eax,[x]
   cmp    eax,[rbx+CONTROL.mouse]                 ; Windows meldet Bewegungen auch ohne Bewegung. Hat

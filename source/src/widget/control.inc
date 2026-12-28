@@ -411,6 +411,72 @@ api ControlResize:l uses rbx, control:i, x:l, y:l, width:l, height:l
   ret
 endp
 
+; Waagerechte Lage eines Controls, gezählt wie bei ControlResize: ab der Ecke der View oder dessen, worin es liegt, also des
+; Scrollbereichs, der Seite oder des Gruppenrahmens. Es zählt, wo es gerade liegt, auch wenn ein Layout es dorthin gelegt hat.
+; Zoom und Scrollen ändern daran nichts.
+; Ausgabe: x, bei Fehler 0
+api ControlGetX:l, control:i
+  fastcall ctl_Settled,[control]
+  test   rax,rax
+  jz     .failed
+  mov    eax,[rax+WIDGET.x]
+.failed:
+  ret
+endp
+
+; Senkrechte Lage eines Controls, sonst wie ControlGetX.
+; Ausgabe: y, bei Fehler 0
+api ControlGetY:l, control:i
+  fastcall ctl_Settled,[control]
+  test   rax,rax
+  jz     .failed
+  mov    eax,[rax+WIDGET.y]
+.failed:
+  ret
+endp
+
+; Breite eines Controls, auch wenn ein Layout sie bestimmt.
+; Ausgabe: Breite, bei Fehler 0
+api ControlGetWidth:l, control:i
+  fastcall ctl_Settled,[control]
+  test   rax,rax
+  jz     .failed
+  mov    eax,[rax+WIDGET.width]
+.failed:
+  ret
+endp
+
+; Höhe eines Controls, sonst wie ControlGetWidth.
+; Ausgabe: Höhe, bei Fehler 0
+api ControlGetHeight:l, control:i
+  fastcall ctl_Settled,[control]
+  test   rax,rax
+  jz     .failed
+  mov    eax,[rax+WIDGET.height]
+.failed:
+  ret
+endp
+
+; Sagt, ob ein Control zu sehen ist. Ob es gerade aus dem Bild gescrollt oder verdeckt ist, zählt nicht. Bei der Seite eines
+; Reiters heißt 1, dass sie gewählt ist.
+; Ausgabe: 1 = zu sehen; 2 = nicht selbst versteckt, aber es liegt auf einer Seite oder in einem Bereich, der nicht zu sehen
+; ist; 0 = versteckt mit ControlShow, auch bei Fehler
+api ControlGetVisible:l, control:i
+  fastcall ctl_Get,[control],0
+  test   rax,rax
+  jz     .failed
+  mov    ecx,[rax+WIDGET.flags]
+  xor    eax,eax
+  test   ecx,WGT_VISIBLE
+  jz     .failed
+  inc    eax
+  test   ecx,WGT_COVERED
+  jz     .failed
+  inc    eax
+.failed:
+  ret
+endp
+
 ; Zeigt (visible <> 0) oder versteckt ein Control. In einem Layout rücken die übrigen nach. Für ein
 ; Layout selbst geht es nicht, dort die Controls darin verstecken, und auch nicht für die Seite eines Reiters.
 ; Ausgabe: 1, bei Fehler 0
@@ -565,6 +631,19 @@ func ctl_Get, control:i, caps:l
   je     .failed
 .wrong_type:
   fastcall core_Fail,AUI_ERROR_WRONG_TYPE
+.failed:
+  ret
+endp
+
+; ctl_Get für Lage und Größe, die ein Scrollbereich noch ändern kann.
+; Ausgabe: rax = CONTROL, bei Fehler 0 mit Fehlercode, zerstört: flüchtige Register
+func ctl_Settled uses rbx, control:i
+  fastcall ctl_Get,[control],0
+  mov    rbx,rax
+  test   rax,rax
+  jz     .failed
+  fastcall scr_Settle,[rbx+WIDGET.view]
+  mov    rax,rbx
 .failed:
   ret
 endp
@@ -1027,7 +1106,7 @@ func ctl_FontCreate, view:i, family:s, size:l
   imul   eax,[size]
   cvtsi2ss xmm1,eax
   divss  xmm1,[ctl_dpi]
-  fastcall txt_FontCreate,[family],float xmm1,400,0
+  fastcall txt_FontCreate,[family],float xmm1,400,0,DWRITE_FONT_STRETCH_NORMAL
   ret
 endp
 

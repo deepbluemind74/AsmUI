@@ -26,10 +26,18 @@ $ClientInterfaces = 'IUIAutomationCondition', 'IUIAutomationElement', 'IUIAutoma
 $use = @{
     Methods = [ordered]@{
         IUnknown                 = 'Release'
-        IDWriteFactory2          = 'CreateTextFormat', 'CreateEllipsisTrimmingSign', 'CreateTextLayout',
+        IDWriteFactory2          = 'QueryInterface', 'CreateTextFormat', 'CreateEllipsisTrimmingSign', 'CreateTextLayout',
                                    'CreateGlyphRunAnalysis', 'GetSystemFontCollection', 'CreateTypography'
         IDWriteTypography        = , 'AddFontFeature'
-        IDWriteFontCollection    = , 'FindFamilyName'
+        IDWriteFactory5          = 'RegisterFontFileLoader', 'UnregisterFontFileLoader', 'CreateFontCollectionFromFontSet',
+                                   'CreateFontSetBuilder', 'CreateInMemoryFontFileLoader'
+        IDWriteInMemoryFontFileLoader = , 'CreateInMemoryFontFileReference'
+        IDWriteFontFile          = , 'Analyze'
+        IDWriteFontSetBuilder1   = 'AddFontSet', 'CreateFontSet', 'AddFontFile'
+        IDWriteFontCollection    = 'GetFontFamilyCount', 'GetFontFamily', 'FindFamilyName'
+        IDWriteFontFamily        = 'GetFamilyNames', 'GetFirstMatchingFont'
+        IDWriteLocalizedStrings  = 'GetStringLength', 'GetString'
+        IDWriteFont              = 'GetWeight', 'GetStretch', 'GetStyle'
         IDWriteFontFace          = 'GetMetrics', 'GetGlyphRunOutline'
         ID2D1SimplifiedGeometrySink = , 'Close'
         IDWriteTextLayout1       = , 'SetCharacterSpacing'
@@ -57,7 +65,7 @@ $use = @{
               'ITableItemProvider'
     # Ziehen und Ablegen: ebenso, aber ohne Deklaration für die Tests, PureBasic kennt sie schon
     Drag    = 'IDropTarget', 'IDropSource', 'IDataObject'
-    Guids   = 'IDWriteFactory2', 'IUnknown', 'IDWriteTextLayout1'
+    Guids   = 'IDWriteFactory2', 'IDWriteFactory5', 'IUnknown', 'IDWriteTextLayout1'
     # DEFINE_GUID in wincodec.h
     Formats = , 'GUID_WICPixelFormat32bppPBGRA'
     # const long in UIAutomationClient.h
@@ -238,7 +246,7 @@ try {
         }
     }
 
-    $dwrite = (Read-Header 'um\dwrite.h') + (Read-Header 'um\dwrite_1.h') + (Read-Header 'um\dwrite_2.h')
+    $dwrite = (Read-Header 'um\dwrite.h') + (Read-Header 'um\dwrite_1.h') + (Read-Header 'um\dwrite_2.h') + (Read-Header 'um\dwrite_3.h')
 
     $uiaCore = Read-Header 'um\UIAutomationCore.h'
     $uiaClient = Read-Header 'um\UIAutomationClient.h'
@@ -307,8 +315,13 @@ try {
         $name = $found.Groups[2].Value
         $own = @([regex]::Matches($found.Groups[4].Value, 'STDMETHOD(?:_\([^,]+,\s*|\()(\w+)\)') |
                  ForEach-Object { $_.Groups[1].Value })
-        # MSVC ordnet überladene Methoden derselben Schnittstelle anders an
-        if (@($own | Select-Object -Unique).Count -ne $own.Count) { $own = @($own | ForEach-Object { "?$_" }) }
+        # MSVC ordnet überladene Methoden derselben Schnittstelle anders an, untereinander und beim ersten Vorkommen. Stehen
+        # sie schon hintereinander, behalten alle übrigen ihren Platz, sonst ist keiner sicher
+        $double = @($own | Group-Object | Where-Object Count -gt 1 | ForEach-Object Name)
+        foreach ($method in $double) {
+            if ([Array]::LastIndexOf($own, $method) - [Array]::IndexOf($own, $method) -ne @($own -ceq $method).Count - 1) { $double = $own }
+        }
+        $own = @($own | ForEach-Object { if ($double -ccontains $_) { "?$_" } else { $_ } })
         $interfaces[$name] = [pscustomobject]@{
             Guid    = $found.Groups[1].Value
             Methods = @($interfaces[$found.Groups[3].Value].Methods) + $own

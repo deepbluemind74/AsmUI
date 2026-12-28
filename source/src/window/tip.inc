@@ -2,6 +2,7 @@
 ;
 ; Jede View merkt sich das Control mit Tooltip unter der Maus. Ein Timer läuft nur, solange es wartet.
 ; Gezeigt wird der Text in einem Aufklappfenster der View. Es nimmt weder Maus noch Tasten an.
+; Ein offenes Menü ist auch eine View: Für seine Einträge gilt dasselbe, nur nicht für den, dessen Untermenü offen ist.
 
 extrn '__imp_SetTimer' as SetTimer:qword
 extrn '__imp_KillTimer' as KillTimer:qword
@@ -20,8 +21,10 @@ TIP_DONE  = 2                                    ; weg, bis die Maus das Control
 
 ; Gibt einem Control einen Tooltip. Er erscheint, wenn die Maus darauf ruht, auch wenn es gesperrt ist,
 ; und verschwindet bei jedem Klick und Tastendruck. Lange Texte brechen um, Chr(10) beginnt eine Zeile.
-; Keinen gibt es bei Zeilen, Spalten, Scrollbereichen, Gruppenrahmen, Menüleisten, den Einträgen eines Menüs und bei
-; dem, was TabsCreate liefert; die Seite eines Reiters nimmt ihn für diesen an.
+; Keinen gibt es bei Zeilen, Spalten, Scrollbereichen, Gruppenrahmen, Menüleisten, Trennlinien und bei
+; dem, was TabsCreate liefert; die Seite eines Reiters nimmt ihn für diesen an. Einträge von Menüs und Menüleisten
+; können einen haben; geht das Untermenü eines Eintrags auf, verschwindet der Tooltip. In #Custom_MouseMove aufgerufen,
+; kann jede Stelle eines eigenen Controls ihren eigenen haben.
 ; Eingabe: text = Hinweis, leer = keiner
 ; Ausgabe: 1, bei Fehler 0
 api ControlSetTooltip:l uses rbx rsi, control:i, text:s
@@ -29,9 +32,6 @@ api ControlSetTooltip:l uses rbx rsi, control:i, text:s
   mov    rbx,rax
   test   rax,rax
   jz     .failed
-  mov    rcx,[rbx+OBJECT.class]
-  test   [rcx+CTLCLASS.caps],CTL_ITEM
-  jnz    .wrong_type
   xor    esi,esi
   mov    rax,[text]
   test   rax,rax
@@ -52,10 +52,14 @@ api ControlSetTooltip:l uses rbx rsi, control:i, text:s
   fastcall tip_Free,rbx
   mov    [rbx+CONTROL.tooltip],rsi
   fastcall acc_Note,rbx,ACC_NEW_NAME             ; vielleicht heißt das Control danach
+  mov    rcx,[rbx+WIDGET.view]
+  cmp    [tip_glide],rcx                         ; aus #Custom_MouseMove: tip_Update lief schon vorher, mit dem alten
+  jne    .set_done                               ; Text. Ohne das käme der neue erst nach der nächsten Bewegung
+  cmp    [rcx+VIEW.tip],0                        ; ein anderer wartet schon, er beginnt nicht von vorn
+  jne    .set_done
+  fastcall tip_Update,rcx
+.set_done:
   mov    eax,1
-  ret
-.wrong_type:
-  fastcall core_Fail,AUI_ERROR_WRONG_TYPE
 .failed:
   ret
 endp
@@ -81,9 +85,10 @@ func tip_Update uses rbx rsi, view:i
   cmp    [tip_count],0                           ; meistens gibt es keine
   je     .none
   cmp    [rbx+VIEW.popup],0
+  jne    .menu
+  cmp    [pop_view],0                            ; was darunter liegt, bekommt keinen
   jne    .none
-  cmp    [pop_view],0
-  jne    .none
+.search:
   mov    rsi,[rbx+VIEW.last]
 .next:                                           ; das oberste Control, auch ein gesperrtes; ein Label nur mit
   test   rsi,rsi                                 ; eigenem Tooltip, ein Scrollbereich nie
@@ -118,6 +123,9 @@ func tip_Update uses rbx rsi, view:i
   fastcall tip_Text,rsi
   test   rax,rax
   jz     .none
+  fastcall mnu_OpenEntry,rbx                     ; er läge über dem offenen Untermenü
+  cmp    rax,rsi
+  je     .none
   cmp    rsi,[rbx+VIEW.tip]
   je     .same
   fastcall tip_Hide,rbx
@@ -132,6 +140,13 @@ func tip_Update uses rbx rsi, view:i
 .none:
   fastcall tip_Hide,rbx
   ret
+.menu:
+  cmp    [rbx+VIEW.popup],POP_MENU
+  jne    .none
+  fastcall pop_IsOpen,rbx
+  test   eax,eax
+  jnz    .search
+  jmp    .none
 endp
 
 ; Ausgabe: rax = Tooltip eines Controls oder 0, zerstört: rcx, rdx
@@ -291,5 +306,6 @@ section '.data' data readable writeable align 16
 
 tip_class CTLCLASS <<wgt_Destroy>,tip_Draw,ctl_PassiveEvent,ctl_Free,0>,CTL_TEXT,WGT_PASSIVE,TIP_SIDE,TIP_SIDE,\
           sizeof.CONTROL,0,0
+tip_glide dq 0                                   ; VIEW, deren Control gerade #Custom_MouseMove bekommt, sonst 0
 tip_count dd 0                                   ; Controls mit Tooltip in allen Views
 }

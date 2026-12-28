@@ -4,7 +4,7 @@
 
 format MS64 COFF
 
-AUI_VERSION = 10601                               ; 1.6.1 = Major*10000 + Minor*100 + Patch
+AUI_VERSION = 10700                               ; 1.7.0 = Major*10000 + Minor*100 + Patch
 
 include 'abi/proc.inc'
 include 'abi/api.inc'
@@ -20,6 +20,7 @@ include 'gfx/picture.inc'
 include 'gfx/photo.inc'
 include 'text/text.inc'
 include 'text/font.inc'
+include 'text/embed.inc'
 include 'text/outline.inc'
 include 'widget/widget.inc'
 include 'widget/control.inc'

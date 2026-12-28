@@ -26,6 +26,7 @@ AUI_ERROR_NOT_PAINTING        = 21               ; Paint- und Path-Funktionen ge
 AUI_ERROR_WRONG_VERSION       = 22               ; asmui_svg.dll und asmui.dll stammen aus verschiedenen Versionen
 AUI_ERROR_INVALID_PICTURE     = 23               ; kein Bild, das sich lesen lässt, oder abgeschnitten
 AUI_ERROR_NOT_ASKED           = 24               ; CustomRow() geht nur während #Custom_Row
+AUI_ERROR_INVALID_FONT        = 25               ; keine Schrift, die sich lesen lässt, oder abgeschnitten
 
 extrn '__imp_GetCurrentThreadId' as GetCurrentThreadId:qword
 extrn '__imp_HeapCreate' as HeapCreate:qword

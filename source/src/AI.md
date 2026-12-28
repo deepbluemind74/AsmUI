@@ -152,6 +152,7 @@ what counts is how it is used, not the single pixel: AsmUI has its own controls 
 | Flexbox, `gap`, `padding`, `flex-grow` | `RowCreate`, `ColumnCreate`, gap as the second argument, `LayoutFill` with margin, `grow` |
 | `overflow: auto`, cards, tabs | `ScrollAreaCreate`, `GroupCreate`, `TabsCreate` and `TabsAdd` |
 | Context menu, menu bar, `title` | `MenuCreate` and `MenuShow`, `MenuBarCreate`, `ControlSetTooltip` |
+| `@font-face` | `FontFromMemory` with a TTF or OTF, convert WOFF beforehand |
 | Dark mode, CSS variables | `ThemeSet`, `ThemeSetColor` |
 | `<canvas>`, special elements | `CustomCreate` with your own drawing procedure, first read "Custom controls" in the reference |
 | Chart.js and similar | `AUIChart::Create` |

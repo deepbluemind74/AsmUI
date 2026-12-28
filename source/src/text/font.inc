@@ -26,6 +26,8 @@ struct FNTDATA
   flags   dd ?                                   ; AUI_FONT_...
   family  dq ?                                   ; steht direkt hinter dieser Struktur, oder ctl_font_name
   turn    dd ?                                   ; Platz, den die nächste TXTFONT bekommt
+  epoch   dd ?                                   ; txt_epoch, mit dem slots entstand
+  stretch dd ?                                   ; DWRITE_FONT_STRETCH_...
           dd ?
   slots   rb FNT_SLOTS*sizeof.FNTSLOT
 ends
@@ -39,64 +41,15 @@ ends
 
 ; Legt eine Schrift an, für PaintSetFont und ControlSetFont. Ihre Größe steht erst dort, so genügt eine für alle Größen. Sie
 ; darf mit ObjectFree() freigegeben werden, sobald sie gesetzt ist: Was sie benutzt, behält sie.
-; Eingabe: family = Name wie "Consolas", leer = Schrift der Controls; fehlt sie auf dem Rechner, nimmt Windows eine
-; andere. weight = Stärke von 1 bis 999, 400 = normal, 700 = fett, 0 = 400; spacing = zusätzlicher Abstand hinter jedem
+; Eingabe: family = Name wie "Consolas", leer = Schrift der Controls; gesucht wird erst unter den Schriften aus
+; FontFromMemory(), dann unter den installierten. Fehlt sie überall, nimmt Windows eine andere. weight = Stärke von 1 bis 999, 400 = normal, 700 = fett, 0 = 400; spacing = zusätzlicher Abstand hinter jedem
 ; Zeichen, auch negativ, 0 = keiner; flags = AUI::#Font_... oder 0
 ; Ausgabe: Handle, bei Fehler 0
-api FontCreate:i uses rbx rsi rdi, family:s, weight:l, spacing:f, flags:l
+api FontCreate:i, family:s, weight:l, spacing:f, flags:l
   fastcall core_Enter
   test   eax,eax
   jz     .failed
-  xor    edi,edi                                 ; edi = Zeichen im Namen
-  cmp    [family],0                              ; so übergibt PureBasic oft einen leeren Text
-  je     .measured
-  invoke lstrlenW,[family]
-  mov    edi,eax
-.measured:
-  fastcall obj_Create,addr fnt_class,sizeof.FNTOBJECT
-  mov    rbx,rax
-  test   rax,rax
-  jz     .failed
-  fastcall mem_Alloc,addr rdi*2+sizeof.FNTDATA+2
-  mov    [rbx+FNTOBJECT.data],rax
-  test   rax,rax
-  jz     .no_data
-  mov    [rax+FNTDATA.users],1
-  mov    ecx,[weight]
-  mov    edx,400
-  test   ecx,ecx
-  cmovle ecx,edx
-  mov    edx,999
-  cmp    ecx,edx
-  cmovg  ecx,edx
-  mov    [rax+FNTDATA.weight],ecx
-  movss  xmm0,[spacing]
-  xorps  xmm1,xmm1
-  ucomiss xmm0,xmm0
-  jnp    .number
-  movaps xmm0,xmm1                               ; keine Zahl
-.number:
-  minss  xmm0,[fnt_most]
-  maxss  xmm0,[fnt_least]
-  movss  [rax+FNTDATA.spacing],xmm0
-  mov    ecx,[flags]
-  and    ecx,AUI_FONT_ITALIC+AUI_FONT_TABULAR
-  mov    [rax+FNTDATA.flags],ecx
-  lea    rcx,[ctl_font_name]
-  mov    [rax+FNTDATA.family],rcx
-  test   edi,edi
-  jz     .named
-  lea    rcx,[rax+sizeof.FNTDATA]
-  mov    [rax+FNTDATA.family],rcx
-  mov    rsi,[family]
-  xchg   rdi,rcx                                 ; die Null dahinter steht schon da
-  rep    movsw
-.named:
-  mov    rax,[rbx+OBJECT.handle]
-  ret
-.no_data:
-  fastcall obj_Free,[rbx+OBJECT.handle]
-  xor    eax,eax
+  fastcall fnt_New,[family],[weight],float dword [spacing],[flags],DWRITE_FONT_STRETCH_NORMAL
 .failed:
   ret
 endp
@@ -139,6 +92,65 @@ endp
 
 ; --- Daten ---
 
+; Legt die Daten und das Handle einer Schrift an, Parameter wie bei FontCreate, dazu stretch = DWRITE_FONT_STRETCH_...
+; Ausgabe: rax = Handle, bei Fehler 0 mit Fehlercode, zerstört: flüchtige Register
+func fnt_New uses rbx rsi rdi, family:s, weight:l, spacing:f, flags:l, stretch:l
+  xor    edi,edi                                 ; edi = Zeichen im Namen
+  cmp    [family],0                              ; so übergibt PureBasic oft einen leeren Text
+  je     .measured
+  invoke lstrlenW,[family]
+  mov    edi,eax
+.measured:
+  fastcall obj_Create,addr fnt_class,sizeof.FNTOBJECT
+  mov    rbx,rax
+  test   rax,rax
+  jz     .failed
+  fastcall mem_Alloc,addr rdi*2+sizeof.FNTDATA+2
+  mov    [rbx+FNTOBJECT.data],rax
+  test   rax,rax
+  jz     .no_data
+  mov    [rax+FNTDATA.users],1
+  mov    ecx,[weight]
+  mov    edx,400
+  test   ecx,ecx
+  cmovle ecx,edx
+  mov    edx,999
+  cmp    ecx,edx
+  cmovg  ecx,edx
+  mov    [rax+FNTDATA.weight],ecx
+  movss  xmm0,[spacing]
+  xorps  xmm1,xmm1
+  ucomiss xmm0,xmm0
+  jnp    .number
+  movaps xmm0,xmm1                               ; keine Zahl
+.number:
+  minss  xmm0,[fnt_most]
+  maxss  xmm0,[fnt_least]
+  movss  [rax+FNTDATA.spacing],xmm0
+  mov    ecx,[flags]
+  and    ecx,AUI_FONT_ITALIC+AUI_FONT_TABULAR
+  mov    [rax+FNTDATA.flags],ecx
+  mov    ecx,[stretch]
+  mov    [rax+FNTDATA.stretch],ecx
+  lea    rcx,[ctl_font_name]
+  mov    [rax+FNTDATA.family],rcx
+  test   edi,edi
+  jz     .named
+  lea    rcx,[rax+sizeof.FNTDATA]
+  mov    [rax+FNTDATA.family],rcx
+  mov    rsi,[family]
+  xchg   rdi,rcx                                 ; die Null dahinter steht schon da
+  rep    movsw
+.named:
+  mov    rax,[rbx+OBJECT.handle]
+  ret
+.no_data:
+  fastcall obj_Free,[rbx+OBJECT.handle]
+  xor    eax,eax
+.failed:
+  ret
+endp
+
 ; core_Enter und Handle prüfen, 0 ist die Schrift der Controls.
 ; Ausgabe: rax = FNTDATA, bei Fehler 0 mit Fehlercode, zerstört: flüchtige Register
 func fnt_Get, font:i
@@ -180,6 +192,15 @@ func fnt_Sized uses rbx rsi rdi, data:i, size:l, bold:l, dpi:l
     .scale dd ?
   endl
   mov    rbx,[data]
+  mov    eax,[txt_epoch]
+  cmp    [rbx+FNTDATA.epoch],eax
+  je     .fresh
+  mov    [rbx+FNTDATA.epoch],eax                 ; seitdem kam eine Schrift dazu, vielleicht die richtige
+  fastcall fnt_Clear,rbx
+.fresh:
+  mov    edx,[size]
+  mov    r8d,[bold]
+  mov    r9d,[dpi]
   lea    rsi,[rbx+FNTDATA.slots]
   mov    eax,FNT_SLOTS
 .next:
@@ -208,7 +229,7 @@ func fnt_Sized uses rbx rsi rdi, data:i, size:l, bold:l, dpi:l
   cmovne r8d,eax
   mov    r9d,[rbx+FNTDATA.flags]
   and    r9d,AUI_FONT_ITALIC
-  fastcall txt_FontCreate,[rbx+FNTDATA.family],float xmm1,r8d,r9d
+  fastcall txt_FontCreate,[rbx+FNTDATA.family],float xmm1,r8d,r9d,[rbx+FNTDATA.stretch]
   mov    rdi,rax
   test   rax,rax
   jz     .failed
@@ -324,9 +345,10 @@ func fnt_Destroy, font:i
   ret
 endp
 
-; Gibt die Größen der üblichen Schrift frei (Shutdown). Zerstört: flüchtige Register
+; Gibt die Größen der üblichen Schrift und alles aus embed.inc frei (Shutdown). Zerstört: flüchtige Register
 func fnt_Stop
   fastcall fnt_Clear,addr fnt_usual
+  fastcall emb_Stop
   ret
 endp
 
@@ -335,7 +357,8 @@ postpone
 section '.data' data readable writeable align 16
 
 fnt_usual dd 1,400,0,0                           ; FNTDATA der Schrift der Controls, wird nie freigegeben
-          dq ctl_font_name,0
+          dq ctl_font_name
+          dd 0,0,DWRITE_FONT_STRETCH_NORMAL,0
           rb FNT_SLOTS*sizeof.FNTSLOT
 assert $-fnt_usual = sizeof.FNTDATA & FNTDATA.family = 16
 fnt_class    OBJCLASS fnt_Destroy

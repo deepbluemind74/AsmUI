@@ -41,7 +41,7 @@ api OutlineCreate:i uses rbx rsi rdi, family:s, size:f, weight:l, italic:l, spac
   fastcall core_Enter
   test   eax,eax
   jz     .failed
-  fastcall txt_FontCreate,[family],float dword [size],[weight],[italic]
+  fastcall txt_FontCreate,[family],float dword [size],[weight],[italic],DWRITE_FONT_STRETCH_NORMAL
   mov    rdi,rax
   test   rax,rax
   jz     .failed
@@ -72,10 +72,11 @@ api OutlineFree:l, outline:i
   ret
 endp
 
-; Nur für das Modul AUISvg: Gibt es diese Schrift auf dem System? Ausgabe: 1 oder 0, bei Fehler auch 0
+; Nur für das Modul AUISvg: Gibt es diese Schrift auf dem System oder aus FontFromMemory? Ausgabe: 1 oder 0, bei Fehler auch 0
 api OutlineFamily:l uses rbx, family:s
   locals
     .collection dq ?
+    .loaded     dq ?
     .index      dd ?
     .exists     dd ?
   endl
@@ -89,6 +90,13 @@ api OutlineFamily:l uses rbx, family:s
   jz     .failed
   cmp    [family],0
   je     .failed
+  fastcall txt_Loaded,[family],addr .loaded
+  test   eax,eax
+  jz     .failed
+  inc    ebx
+  cmp    [.loaded],0
+  jne    .failed                                 ; gefunden
+  dec    ebx
   comcall [txt_factory],IDWriteFactory2.GetSystemFontCollection,addr .collection,0
   fastcall com_Created,eax,addr .collection
   test   eax,eax

@@ -2905,7 +2905,7 @@ endp
 ; Ziehen wählt aus. Neben dem Text geht es weiter, solange die Maus dort steht. Zerstört: flüchtige Register
 func edt_MouseMove uses rbx, editor:i, x:l, y:l
   mov    rbx,[editor]
-  cmp    [rbx+FIELD.clicks],1
+  cmp    [rbx+FIELD.clicks.count],1
   jne    .done
   mov    eax,[x]
   mov    ecx,[y]
@@ -2985,7 +2985,7 @@ func edt_OnTimer uses rbx rsi rdi, view:i
   lea    rax,[edt_class]
   cmp    [rsi+OBJECT.class],rax
   jne    .stop
-  cmp    [rsi+FIELD.clicks],1
+  cmp    [rsi+FIELD.clicks.count],1
   jne    .stop
   fastcall edt_Outside,rsi
   mov    edi,eax

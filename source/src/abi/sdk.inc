@@ -599,6 +599,7 @@ ends
 
 ; Abstand der Methode in der VTable, bei Überladungen die zuletzt deklarierte
 IUnknown.Release = 8*2
+IDWriteFactory2.QueryInterface = 8*0
 IDWriteFactory2.CreateTextFormat = 8*15
 IDWriteFactory2.CreateEllipsisTrimmingSign = 8*20
 IDWriteFactory2.CreateTextLayout = 8*18
@@ -606,7 +607,26 @@ IDWriteFactory2.CreateGlyphRunAnalysis = 8*30
 IDWriteFactory2.GetSystemFontCollection = 8*3
 IDWriteFactory2.CreateTypography = 8*16
 IDWriteTypography.AddFontFeature = 8*3
+IDWriteFactory5.RegisterFontFileLoader = 8*13
+IDWriteFactory5.UnregisterFontFileLoader = 8*14
+IDWriteFactory5.CreateFontCollectionFromFontSet = 8*37
+IDWriteFactory5.CreateFontSetBuilder = 8*43
+IDWriteFactory5.CreateInMemoryFontFileLoader = 8*44
+IDWriteInMemoryFontFileLoader.CreateInMemoryFontFileReference = 8*4
+IDWriteFontFile.Analyze = 8*5
+IDWriteFontSetBuilder1.AddFontSet = 8*5
+IDWriteFontSetBuilder1.CreateFontSet = 8*6
+IDWriteFontSetBuilder1.AddFontFile = 8*7
+IDWriteFontCollection.GetFontFamilyCount = 8*3
+IDWriteFontCollection.GetFontFamily = 8*4
 IDWriteFontCollection.FindFamilyName = 8*5
+IDWriteFontFamily.GetFamilyNames = 8*6
+IDWriteFontFamily.GetFirstMatchingFont = 8*7
+IDWriteLocalizedStrings.GetStringLength = 8*7
+IDWriteLocalizedStrings.GetString = 8*8
+IDWriteFont.GetWeight = 8*4
+IDWriteFont.GetStretch = 8*5
+IDWriteFont.GetStyle = 8*6
 IDWriteFontFace.GetMetrics = 8*8
 IDWriteFontFace.GetGlyphRunOutline = 8*14
 ID2D1SimplifiedGeometrySink.Close = 8*9
@@ -679,6 +699,9 @@ macro sdk_guids
 IID_IDWriteFactory2 dd 00439FC60h
   dw 0CA44h,04994h
   db 08Dh,0EEh,03Ah,09Ah,0F7h,0B7h,032h,0ECh
+IID_IDWriteFactory5 dd 0958DB99Ah
+  dw 0BE2Ah,04F09h
+  db 0AFh,07Dh,065h,018h,098h,003h,0D1h,0D3h
 IID_IUnknown dd 000000000h
   dw 00000h,00000h
   db 0C0h,000h,000h,000h,000h,000h,000h,046h

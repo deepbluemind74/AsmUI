@@ -735,7 +735,7 @@ func num_Event uses rbx, number:i, event:l, a:i, b:i
   fastcall num_ButtonAt,rbx,dword [a],dword [b]
   test   eax,eax
   jz     .field
-  mov    [rbx+FIELD.clicks],0                    ; Ziehen wählt keinen Text aus
+  mov    [rbx+FIELD.clicks.count],0                    ; Ziehen wählt keinen Text aus
   test   [rbx+FIELD.flags],FLD_READONLY
   jnz    .used
   mov    [rbx+NUMBER.held],eax

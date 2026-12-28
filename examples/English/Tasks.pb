@@ -96,6 +96,7 @@ AUI::DropEnable(tasks, AUI::#Drop_Private)
 
 AUI::ControlSetTooltip(add, "Appends the task to the end of the list")
 AUI::ControlSetTooltip(priority, "How important is the new task?")
+AUI::ControlSetTooltip(clear, "Also removes what is not done yet") ; works in a menu too
 
 ; Without a caption next to it, a control needs a name for screen readers
 AUI::ControlSetAccessibleName(field, "New task")

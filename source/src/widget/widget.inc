@@ -10,7 +10,7 @@ AUI_EVENT_CLICK  = 1                             ; Button oder Menüeintrag bet�
 AUI_EVENT_CHANGE = 2                             ; der Benutzer hat Wert oder Text geändert
 AUI_EVENT_THEME  = 3                             ; Windows hat andere Farben, EventData() ist eine View
 AUI_EVENT_SORT   = 4                             ; der Benutzer hat eine Tabelle sortiert
-AUI_EVENT_ZOOM   = 5                             ; der Benutzer hat ein Diagramm vergrößert oder verschoben
+AUI_EVENT_ZOOM   = 5                             ; der Benutzer hat ein Diagramm vergrößert oder verschoben oder den Zoom einer View geändert
 AUI_EVENT_CLOSE  = 6                             ; der Benutzer will eine Seite schließen, EventData() ist die Seite
 AUI_EVENT_MOVE   = 7                             ; der Benutzer hat einen Reiter verschoben, EventData() ist seine Seite
 AUI_EVENT_DROP   = 8                             ; der Benutzer hat etwas abgelegt, EventData() ist das Ziel
@@ -57,6 +57,14 @@ WGT_ON_SIDEWHEEL = 23                            ; Mausrad waagerecht oder mit U
                                                  ; positiv = nach links
 WGT_ON_RIGHTDOWN = 24                            ; nur eigene Controls: rechte Maustaste, a und b = x und y
 WGT_ON_RIGHTUP = 25
+
+; Für wgt_CountClick
+struct CLICKS
+  count dd ?                                     ; 1 bis 3, 0 = der nächste ist wieder der erste
+  time  dd ?
+  x     dd ?
+  y     dd ?
+ends
 
 ; Anfang jedes Controls
 struct WIDGET
@@ -553,6 +561,49 @@ func wgt_Send, widget:i, event:l, a:i, b:i
   mov    rax,[rax+OBJECT.class]
   mov    r10,[rax+WGTCLASS.event]
   fastcall r10,[widget],[event],[a],[b]
+  ret
+endp
+
+; Zählt schnelle Klicks an derselben Stelle.
+; Eingabe: clicks = CLICKS, x, y in Pixeln der View; Ausgabe: eax = 1 bis 3, danach wieder 1, zerstört: flüchtige Register
+func wgt_CountClick uses rbx rsi rdi, clicks:i, x:l, y:l
+  mov    rbx,[clicks]
+  invoke GetMessageTime
+  mov    esi,eax
+  invoke GetDoubleClickTime
+  mov    edi,1                                   ; edi = Klicks
+  mov    ecx,esi
+  sub    ecx,[rbx+CLICKS.time]
+  cmp    ecx,eax
+  ja     .store
+  invoke GetSystemMetrics,SM_CXDOUBLECLK
+  mov    ecx,[x]
+  sub    ecx,[rbx+CLICKS.x]
+  add    ecx,ecx
+  add    ecx,eax                                 ; -Breite/2 <= Abstand <= Breite/2
+  lea    edx,[rax*2]
+  cmp    ecx,edx
+  ja     .store
+  invoke GetSystemMetrics,SM_CYDOUBLECLK
+  mov    ecx,[y]
+  sub    ecx,[rbx+CLICKS.y]
+  add    ecx,ecx
+  add    ecx,eax
+  lea    edx,[rax*2]
+  cmp    ecx,edx
+  ja     .store
+  mov    eax,[rbx+CLICKS.count]
+  cmp    eax,3
+  jae    .store
+  lea    edi,[rax+1]
+.store:
+  mov    [rbx+CLICKS.count],edi
+  mov    [rbx+CLICKS.time],esi
+  mov    eax,[x]
+  mov    [rbx+CLICKS.x],eax
+  mov    eax,[y]
+  mov    [rbx+CLICKS.y],eax
+  mov    eax,edi
   ret
 endp
 

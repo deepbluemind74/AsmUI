@@ -7,8 +7,8 @@
 #   code         ein Text oder Kommentar in einem Beispiel, steht nur hier, wenn er sich ändert
 #   name         ein Variablen- oder Prozedurname in einem Beispiel
 
-de # AsmUI 1.6.1 – Referenz
-en # AsmUI 1.6.1 – Reference
+de # AsmUI 1.7.0 – Referenz
+en # AsmUI 1.7.0 – Reference
 
 de AsmUI zeichnet moderne Controls in normale PureBasic-Fenster. Es gehört zum Programm, eine DLL ist nicht nötig. Voraussetzung: PureBasic 6.50 x64 mit ASM- oder C-Backend, Windows 10 oder neuer. Für C, C# und andere Sprachen gibt es `asmui.dll` und `asmui_svg.dll`, siehe „Andere Sprachen“.
 en AsmUI draws modern controls in ordinary PureBasic windows. It is linked into your program, no DLL is needed. Requirements: PureBasic 6.50 x64 with the ASM or C backend, Windows 10 or later. For C, C# and other languages there are `asmui.dll` and `asmui_svg.dll`, see "Other languages".
@@ -109,6 +109,9 @@ en | `#ErrorCode_PictureTooBig` | more points, elements, text, nesting or pixels
 de | `#ErrorCode_InvalidPicture` | kein Bild, das sich lesen lässt, oder abgeschnitten |
 en | `#ErrorCode_InvalidPicture` | not a picture that can be read, or cut off |
 
+de | `#ErrorCode_InvalidFont` | keine Schrift, die sich lesen lässt, oder abgeschnitten |
+en | `#ErrorCode_InvalidFont` | not a font that can be read, or cut off |
+
 de | `#ErrorCode_NotAsked` | CustomRow() geht nur während #Custom_Row |
 en | `#ErrorCode_NotAsked` | CustomRow() only works during #Custom_Row |
 
@@ -151,8 +154,8 @@ en | `#Event_Theme` | Windows has different colors, EventData() is a view |
 de | `#Event_Sort` | der Benutzer hat eine Tabelle sortiert |
 en | `#Event_Sort` | the user sorted a table |
 
-de | `#Event_Zoom` | der Benutzer hat ein Diagramm vergrößert oder verschoben |
-en | `#Event_Zoom` | the user zoomed or moved a chart |
+de | `#Event_Zoom` | der Benutzer hat ein Diagramm vergrößert oder verschoben oder den Zoom einer View geändert |
+en | `#Event_Zoom` | the user zoomed or moved a chart or changed the zoom of a view |
 
 de | `#Event_Close` | der Benutzer will eine Seite schließen, EventData() ist die Seite |
 en | `#Event_Close` | the user wants to close a page, EventData() is the page |
@@ -646,8 +649,11 @@ en Menu bar, initially empty. It gets its menus with MenuAddSub(), for example "
 de ## Tooltip
 en ## Tooltip
 
-de Gibt einem Control einen Tooltip. Er erscheint, wenn die Maus darauf ruht, auch wenn es gesperrt ist, und verschwindet bei jedem Klick und Tastendruck. Lange Texte brechen um, Chr(10) beginnt eine Zeile. Keinen gibt es bei Zeilen, Spalten, Scrollbereichen, Gruppenrahmen, Menüleisten, den Einträgen eines Menüs und bei dem, was TabsCreate liefert; die Seite eines Reiters nimmt ihn für diesen an.
-en Gives a control a tooltip. It appears when the mouse rests on the control, even if the control is disabled, and disappears on every click and key press. Long texts wrap, Chr(10) starts a new line. There is none for rows, columns, scroll areas, group frames, menu bars, menu items and what TabsCreate returns; the page of a tab accepts it for that tab.
+de An einem Eintrag eines Menüs kann er erklären, was dieser tut oder warum er gerade gesperrt ist. Bei einem Eintrag mit Untermenü ist er selten zu sehen, weil das Untermenü meist vorher aufgeht. Screenreader bekommen den Tooltip als Hilfetext, auch wenn ihn die Maus nicht zeigt.
+en On a menu item it can explain what the item does or why it is currently disabled. On an item with a submenu it is rarely seen, because the submenu usually opens first. Screen readers receive the tooltip as help text, even if the mouse does not show it.
+
+de Gibt einem Control einen Tooltip. Er erscheint, wenn die Maus darauf ruht, auch wenn es gesperrt ist, und verschwindet bei jedem Klick und Tastendruck. Lange Texte brechen um, Chr(10) beginnt eine Zeile. Keinen gibt es bei Zeilen, Spalten, Scrollbereichen, Gruppenrahmen, Menüleisten, Trennlinien und bei dem, was TabsCreate liefert; die Seite eines Reiters nimmt ihn für diesen an. Einträge von Menüs und Menüleisten können einen haben; geht das Untermenü eines Eintrags auf, verschwindet der Tooltip. In #Custom_MouseMove aufgerufen, kann jede Stelle eines eigenen Controls ihren eigenen haben.
+en Gives a control a tooltip. It appears when the mouse rests on the control, even if the control is disabled, and disappears on every click and key press. Long texts wrap, Chr(10) starts a new line. There is none for rows, columns, scroll areas, group frames, menu bars, separators and what TabsCreate returns; the page of a tab accepts it for that tab. Items of menus and menu bars can have one; when the submenu of an item opens, the tooltip disappears. When called in #Custom_MouseMove, every spot of a custom control can have its own.
 
 de **Eingabe:** text = Hinweis, leer = keiner
 en **Parameters:** text = hint, empty = none
@@ -799,8 +805,8 @@ en **Dashed lines** follow `stroke-dasharray`, `stroke-dashoffset` and `pathLeng
 de **Text** in der Zeichnung wird zu einer Form wie jede andere: Drehen, Verläufe und Konturen funktionieren. Es gelten Schriftart, Größe, Stärke, kursiv, `letter-spacing`, `text-anchor`, `dominant-baseline`, `tspan` mit eigenem Platz und `text-decoration` für Striche unter, über und durch den Text. Zu beachten ist:
 en **Text** in the drawing becomes a shape like any other: rotation, gradients and strokes work. Font family, size, weight, italic, `letter-spacing`, `text-anchor`, `dominant-baseline`, `tspan` with its own position and `text-decoration` for lines under, over and through the text are applied. Please note:
 
-de - Fehlt die Schrift auf dem Rechner, erscheint die nächste aus `font-family`, sonst Segoe UI. Dann ist der Text anders breit, und `Report()` nennt die Schrift.
-en - If the font is missing on the computer, the next one from `font-family` appears, otherwise Segoe UI. The text then has a different width, and `Report()` names the font.
+de - Fehlt die Schrift auf dem Rechner und unter denen aus `FontFromMemory`, erscheint die nächste aus `font-family`, sonst Segoe UI. Dann ist der Text anders breit, und `Report()` nennt die Schrift.
+en - If the font is missing on the computer and among those from `FontFromMemory`, the next one from `font-family` appears, otherwise Segoe UI. The text then has a different width, and `Report()` names the font.
 
 de - Schriften, die im SVG stecken, Text an einem Pfad und automatischer Umbruch werden nicht unterstützt.
 en - Fonts embedded in the SVG, text on a path and automatic wrapping are not supported.
@@ -1036,11 +1042,35 @@ en - **Missing fonts:** If the font does not exist on the computer, Windows uses
 de - **Welche Controls:** Label, Button, Checkbox, Schalter, Optionsfeld, Textfeld, Zahlenfeld und Editor. Listen, Tabellen, Reiter, Gruppenrahmen und Menüs bleiben bei der üblichen Schrift, `ControlSetFont` liefert dort `#ErrorCode_WrongType`.
 en - **Which controls:** label, button, checkbox, switch, radio button, text field, number field and editor. Lists, tables, tabs, group frames and menus keep the usual font; `ControlSetFont` returns `#ErrorCode_WrongType` there.
 
+de **Eigene Schriftdateien** lädt `FontFromMemory`, ohne sie zu installieren. Soll die Schrift in der EXE stecken, liest `FontFromMemory(?Schrift, ?SchriftEnde - ?Schrift, 0, 0, 0)` eine Datei, die mit `IncludeBinary` eingebunden ist.
+en **Font files of your own** are loaded by `FontFromMemory` without installing them. To embed the font in the EXE, `FontFromMemory(?Font, ?FontEnd - ?Font, 0, 0, 0)` reads a file included with `IncludeBinary`.
+
+de - **Name:** Jede geladene Schrift gilt bis `Shutdown()` auch unter ihrem Namen, in `FontCreate` und für Text in SVG. Sie geht vor einer installierten mit demselben Namen. Es ist der Name der Familie, bei „Inter Bold“ also `Inter`.
+en - **Name:** Until `Shutdown()`, every loaded font can also be used by its name, in `FontCreate` and for text in SVG. It takes precedence over an installed one with the same name. The name is that of the family, so for "Inter Bold" it is `Inter`.
+
+de - **Mehrere Stärken:** Normal, fett und kursiv sind meist eigene Dateien. Alle am Anfang laden, bevor ein Control sie benutzt, dann findet `FontCreate` zu jeder Stärke die richtige. Fehlt die fette Datei, macht Windows die normale künstlich fetter.
+en - **Several weights:** Regular, bold and italic are usually separate files. Load all of them at the start, before a control uses them; `FontCreate` then finds the right one for every weight. If the bold file is missing, Windows makes the regular one artificially bolder.
+
+de - **Formate:** TTF, OTF und TTC, aus einer TTC gehört das Handle zur ersten Familie. Webschriften (WOFF, WOFF2) vorher umwandeln. Was keine Schrift ist, ergibt `#ErrorCode_InvalidFont`.
+en - **Formats:** TTF, OTF and TTC; for a TTC the handle belongs to the first family. Convert web fonts (WOFF, WOFF2) beforehand. Anything that is not a font gives `#ErrorCode_InvalidFont`.
+
+de - **Windows:** Nötig ist Windows 10 ab Version 1703, sonst ist der Fehlercode `#ErrorCode_System`.
+en - **Windows:** Windows 10 version 1703 or later is required, otherwise the error code is `#ErrorCode_System`.
+
+de - **Lizenz:** Nicht jede Schrift darf man mit einem Programm weitergeben.
+en - **License:** Not every font may be distributed with a program.
+
+de Lädt eine Schrift aus dem Speicher, zum Beispiel aus IncludeBinary oder ReadFile(), und legt sie an wie FontCreate(). Installiert wird nichts, kein anderes Programm sieht sie. Danach finden auch FontCreate() und Text in SVG sie unter ihrem Namen, vor einer installierten. Der Speicher darf sofort wieder frei werden.
+en Loads a font from memory, for example from IncludeBinary or ReadFile(), and creates it like FontCreate(). Nothing is installed, no other program sees it. Afterwards FontCreate() and text in SVG also find it by its name, before an installed one. The memory may be freed immediately.
+
+de **Eingabe:** memory = Adresse einer Datei im Format TTF, OTF oder TTC, size = ihre Länge in Byte; weight = Stärke von 1 bis 999, 0 = wie in der Datei; spacing und flags wie bei FontCreate(), eine kursive Datei bleibt ohne #Font_Italic kursiv
+en **Parameters:** memory = address of a file in TTF, OTF or TTC format, size = its length in bytes; weight = 1 to 999, 0 = as in the file; spacing and flags as for FontCreate(), an italic file stays italic without #Font_Italic
+
 de Legt eine Schrift an, für PaintSetFont und ControlSetFont. Ihre Größe steht erst dort, so genügt eine für alle Größen. Sie darf mit ObjectFree() freigegeben werden, sobald sie gesetzt ist: Was sie benutzt, behält sie.
 en Creates a font for PaintSetFont and ControlSetFont. Its size is given only there, so one font is enough for all sizes. It may be freed with ObjectFree() as soon as it has been set: whatever uses it keeps it.
 
-de **Eingabe:** family = Name wie "Consolas", leer = Schrift der Controls; fehlt sie auf dem Rechner, nimmt Windows eine andere. weight = Stärke von 1 bis 999, 400 = normal, 700 = fett, 0 = 400; spacing = zusätzlicher Abstand hinter jedem Zeichen, auch negativ, 0 = keiner; flags = AUI::#Font_... oder 0
-en **Parameters:** family = name such as "Consolas", empty = font of the controls; if it is missing on the computer, Windows uses another one. weight = 1 to 999, 400 = normal, 700 = bold, 0 = 400; spacing = extra space after each character, may be negative, 0 = none; flags = AUI::#Font_... or 0
+de **Eingabe:** family = Name wie "Consolas", leer = Schrift der Controls; gesucht wird erst unter den Schriften aus FontFromMemory(), dann unter den installierten. Fehlt sie überall, nimmt Windows eine andere. weight = Stärke von 1 bis 999, 400 = normal, 700 = fett, 0 = 400; spacing = zusätzlicher Abstand hinter jedem Zeichen, auch negativ, 0 = keiner; flags = AUI::#Font_... oder 0
+en **Parameters:** family = name such as "Consolas", empty = font of the controls; the fonts from FontFromMemory() are searched first, then the installed ones. If it is missing everywhere, Windows uses another one. weight = 1 to 999, 400 = normal, 700 = bold, 0 = 400; spacing = extra space after each character, may be negative, 0 = none; flags = AUI::#Font_... or 0
 
 de Gibt einem Label, Button, Optionsfeld, Textfeld, Zahlenfeld oder Editor, einer Checkbox oder einem Schalter eine andere Schrift oder nur eine andere Größe. Lage und Größe des Controls ändern sich dadurch nicht. Im Textfeld und im Editor bleiben Cursor und Auswahl. Die Schrift darf danach mit ObjectFree() freigegeben werden, das Control behält sie.
 en Gives a label, button, checkbox, switch, radio button, text field, number field or editor another font or just another size. Position and size of the control do not change. In a text field and in an editor, caret and selection stay. Afterwards the font may be freed with ObjectFree(); the control keeps it.
@@ -1438,6 +1468,9 @@ en - **Return value:** 1 means "handled". On 0 the control does what belongs to 
 de - **Umschalt und Strg:** `GetKeyState_(#VK_SHIFT) & $8000` sagt, ob die Taste bei der Eingabe unten ist.
 en - **Shift and Ctrl:** `GetKeyState_(#VK_SHIFT) & $8000` tells whether the key is down during input.
 
+de - **Tooltip je Stelle:** `ControlSetTooltip` in `#Custom_MouseMove` aufrufen, wenn die Maus die Stelle wechselt, mit leerem Text, wo es keinen geben soll. Nicht bei jeder Bewegung: Auch derselbe Text schließt den Tooltip, der gerade zu sehen ist. Rollen, die nur anzeigen (`#Role_Progress`, `#Role_Image`, `#Role_Text`), bekommen keine Maus. `examples\Deutsch\EigeneControls.pb` zeigt es an der Farbwahl.
+en - **A tooltip for each spot:** Call `ControlSetTooltip` in `#Custom_MouseMove` when the mouse moves to another spot, with an empty text where there should be none. Do not call it on every movement: even the same text closes the tooltip that is showing. The roles that only display (`#Role_Progress`, `#Role_Image`, `#Role_Text`) receive no mouse input. `examples\English\CustomControls.pb` shows it with the color picker.
+
 de - **Eigene Daten:** Mit `AllocateStructure()` bekommt jedes Control seine eigenen, `Info` ist der Zeiger darauf. Freigeben mit `FreeStructure(*Info)` bei `#Custom_Free`: Diese Nachricht kommt genau einmal, auch wenn der Benutzer nur das Fenster schließt. Das Handle gilt dann nicht mehr.
 en - **Your own data:** With `AllocateStructure()` every control gets its own, `Info` is the pointer to it. Free it with `FreeStructure(*Info)` on `#Custom_Free`: this message comes exactly once, even if the user just closes the window. The handle is no longer valid then.
 
@@ -1684,14 +1717,59 @@ en Closes the part with a straight line to its start.
 de Füllt den Pfad. Offene Teile zählen dabei als geschlossen.
 en Fills the path. Open parts count as closed.
 
-de **Eingabe:** color wie bei PaintBox
-en **Parameters:** color as for PaintBox
+de **Eingabe:** color wie bei PaintBox, nach PathGradient der Anfang des Verlaufs
+en **Parameters:** color as for PaintBox, after PathGradient the start of the gradient
 
-de Zeichnet den Pfad als Linie mit runden Ecken und Enden.
-en Draws the path as a line with round corners and ends.
+de Zeichnet den Pfad als Linie mit runden Ecken und Enden. Striche von PathDash enden gerade.
+en Draws the path as a line with round corners and ends. Dashes from PathDash have straight ends.
 
-de **Eingabe:** color wie bei PaintBox, width = Dicke
-en **Parameters:** color as for PaintBox, width = thickness
+de **Eingabe:** color wie bei PaintBox, nach PathGradient der Anfang des Verlaufs; width = Dicke
+en **Parameters:** color as for PaintBox, after PathGradient the start of the gradient; width = thickness
+
+de **Farbverläufe und Striche** gehören zum Pfad wie seine Linien und stehen vor `PathFill` oder `PathStroke`. Ein Verlauf gilt für den nächsten dieser beiden Aufrufe, ein Muster aus Strichen für das nächste `PathStroke`. Danach ist er verbraucht.
+en **Gradients and dashes** belong to the path like its lines and come before `PathFill` or `PathStroke`. A gradient applies to the next of these two calls, a dash pattern to the next `PathStroke`. After that it is used up.
+
+code eine Fläche, die nach unten verschwindet, mit gestricheltem Rand
+en an area that fades out towards the bottom, with a dashed border
+
+de Weil eine Deckkraft von 0 wie `RGB()` zählt, endet ein Verlauf ins Durchsichtige mit einer Deckkraft von 1. Zu sehen ist sie nicht.
+en Because an opacity of 0 counts like `RGB()`, a gradient to transparent ends with an opacity of 1. It is not visible.
+
+de Gibt dem nächsten PathFill oder PathStroke einen Farbverlauf entlang einer Strecke. Er beginnt mit der Farbe, die dort steht, und endet mit color2. Davor und dahinter geht es mit diesen beiden Farben weiter.
+en Gives the next PathFill or PathStroke a color gradient along a line. It starts with the color given there and ends with color2. Before and beyond, these two colors continue.
+
+de **Eingabe:** x1, y1, x2, y2 = Anfang und Ende der Strecke; color2 wie color bei PaintBox
+en **Parameters:** x1, y1, x2, y2 = start and end of the line; color2 like color for PaintBox
+
+de Wie PathGradient, aber von einer Mitte aus in alle Richtungen, zum Beispiel für ein Glanzlicht.
+en Like PathGradient, but from a center in all directions, for example for a highlight.
+
+de **Eingabe:** x, y = Mitte, dort gilt die Farbe aus PathFill oder PathStroke; radius = Abstand, ab dem color2 gilt
+en **Parameters:** x, y = center, where the color from PathFill or PathStroke applies; radius = distance from which color2 applies
+
+de Eine weitere Farbe mitten im Verlauf, beliebig viele in beliebiger Reihenfolge. Zwei an derselben Stelle ergeben eine scharfe Kante.
+en Another color within the gradient, any number of them in any order. Two at the same position make a sharp edge.
+
+de **Eingabe:** position = Stelle von 0 (Anfang) bis 1 (Ende), color wie bei PaintBox
+en **Parameters:** position = place from 0 (start) to 1 (end), color as for PaintBox
+
+de Zeichnet das nächste PathStroke gestrichelt. Mehrere Aufrufe hintereinander ergeben zusammen ein Muster, zum Beispiel Strich und Punkt. In jedem Teil des Pfads beginnt es von vorn.
+en Draws the next PathStroke dashed. Several calls in a row make up one pattern, for example dash and dot. It starts anew in every part of the path.
+
+de **Eingabe:** dash = Länge der Striche, gap = der Lücken danach; mit dash 0 entstehen runde Punkte, so breit wie die Linie, dann enden alle Striche rund; offset = so weit ist das Muster am Anfang schon, sonst 0. Wer ihn laufend ändert, lässt die Striche wandern. Bei mehreren Aufrufen zählt die Summe
+en **Parameters:** dash = length of the dashes, gap = of the gaps after them; dash 0 makes round dots as wide as the line, then all dashes have round ends; offset = how far the pattern already is at the start, otherwise 0. Changing it continuously makes the dashes move. With several calls the sum counts
+
+code oben hell, unten dunkel, über die ganze Fläche
+en light at the top, dark at the bottom, over the whole area
+
+code eine Kugel mit einem Glanzlicht links oben
+en a ball with a highlight at the top left
+
+code ein Balken von Grün über Gelb nach Rot
+en a bar from green through yellow to red
+
+code Strich und Punkt im Wechsel
+en dash and dot alternating
 
 de ## Diagramme
 en ## Charts
@@ -2029,8 +2107,8 @@ en | Text field | arrows, Home, End, by word with Ctrl, selecting with Shift; Ct
 de | Editor | dazu Pfeil auf und ab, mit Strg absatzweise, Bild auf und ab; Pos1 und Ende gelten für die Reihe, mit Strg für den Text; Strg+Tab fügt einen Tabulator ein, außer in einem Reiter |
 en | Editor | in addition Up and Down, by paragraph with Ctrl, Page Up and Page Down; Home and End apply to the row, with Ctrl to the text; Ctrl+Tab inserts a tab character, except inside tabs |
 
-de **Mausrad.** Slider, Drehregler, Zahlenfeld und eine zugeklappte ComboBox ändern ihren Wert, wenn sie den Fokus haben und die Maus über ihnen steht. Ohne Fokus scrollt der Bereich, in dem sie liegen: So verstellt niemand beim Scrollen aus Versehen etwas.
-en **Mouse wheel.** Slider, knob, number field and a closed combo box change their value when they have the focus and the mouse is over them. Without the focus, the area containing them scrolls, so nobody changes anything by accident while scrolling.
+de **Mausrad.** Slider, Drehregler, Zahlenfeld und eine zugeklappte ComboBox ändern ihren Wert, wenn sie den Fokus haben und die Maus über ihnen steht. Ohne Fokus scrollt der Bereich, in dem sie liegen: So verstellt niemand beim Scrollen aus Versehen etwas. Mit Strg ändert es den Zoom der ganzen View, wenn das Programm es mit `ViewEnableZoom` erlaubt. Sonst bekommt es das Fenster des Programms.
+en **Mouse wheel.** Slider, knob, number field and a closed combo box change their value when they have the focus and the mouse is over them. Without the focus, the area containing them scrolls, so nobody changes anything by accident while scrolling. With Ctrl it changes the zoom of the whole view if the program allows it with `ViewEnableZoom`. Otherwise the window of the program receives it.
 
 de **Alt+Buchstabe.** In Menüs wirkt ein `&` immer. Für Buttons und andere Beschriftungen schaltet das Programm es je View ein:
 en **Alt+letter.** In menus an `&` always works. For buttons and other captions the program turns it on per view:
@@ -3109,3 +3187,72 @@ name zeilen lines
 name zeit time
 name zeiten times
 name zweite second
+
+de Lässt den Benutzer den Zoom der View mit Strg+Mausrad ändern (on <> 0), am Anfang ist es aus. Eine Raste ändert ihn um 10 Prozent, die Grenzen sind die von ViewSetZoom. Danach kommt #Event_Zoom mit der View in EventData(), dort ordnet das Programm neu an, was nicht in einem Layout liegt. Es gilt überall in der View, auch über einem eigenen Control. Ausgeschaltet bekommt das Fenster des Programms #WM_MOUSEWHEEL.
+en Lets the user change the zoom of the view with Ctrl+mouse wheel (on <> 0); initially this is off. One notch changes it by 10 percent, the limits are those of ViewSetZoom. Afterwards #Event_Zoom is sent with the view in EventData(); there the program rearranges whatever is not in a layout. It applies everywhere in the view, also above a custom control. When it is off, the window of the program receives #WM_MOUSEWHEEL.
+
+de ### Eine View als Bild
+en ### A view as a picture
+
+de Schickt das Programm dem Fenster einer View `#WM_PRINTCLIENT`, zeichnet sie sich in ein Bild, zum Speichern oder Drucken:
+en If the program sends `#WM_PRINTCLIENT` to the window of a view, the view draws itself into an image, for saving or printing:
+
+de - **Das Bild** ist genau das, was auf dem Bildschirm steht, in echten Pixeln. Es ist auch dann vollständig, wenn die View verdeckt oder versteckt ist.
+en - **The image** is exactly what is on the screen, in real pixels. It is complete even if the view is covered or hidden.
+
+de - **Nicht dabei** sind Gadgets des Programms und was gerade darüber offen ist, also Menüs, Klapplisten und Tooltips. Was aus einem Scrollbereich herausragt, fehlt wie auf dem Bildschirm.
+en - **Not included** are gadgets of the program and whatever is open above the view, that is menus, drop-down lists and tooltips. Whatever extends beyond a scroll area is missing, as on the screen.
+
+de - **Drucken:** Die View vergrößert sich dabei nicht selbst. Erst in ein Bild zeichnen, dann dieses mit `DrawImage()` in der gewünschten Größe auf `PrinterOutput()`.
+en - **Printing:** The view does not enlarge itself. First draw into an image, then draw that image in the desired size to `PrinterOutput()` with `DrawImage()`.
+
+de Waagerechte Lage eines Controls, gezählt wie bei ControlResize: ab der Ecke der View oder dessen, worin es liegt, also des Scrollbereichs, der Seite oder des Gruppenrahmens. Es zählt, wo es gerade liegt, auch wenn ein Layout es dorthin gelegt hat. Zoom und Scrollen ändern daran nichts.
+en Horizontal position of a control, counted as for ControlResize: from the corner of the view or of whatever it lies in, that is the scroll area, the page or the group frame. What counts is where it currently is, even if a layout put it there. Zoom and scrolling do not change it.
+
+de **Ausgabe:** x, bei Fehler 0
+en **Result:** x, 0 on error
+
+de Senkrechte Lage eines Controls, sonst wie ControlGetX.
+en Vertical position of a control, otherwise like ControlGetX.
+
+de **Ausgabe:** y, bei Fehler 0
+en **Result:** y, 0 on error
+
+de Breite eines Controls, auch wenn ein Layout sie bestimmt.
+en Width of a control, even if a layout determines it.
+
+de Höhe eines Controls, sonst wie ControlGetWidth.
+en Height of a control, otherwise like ControlGetWidth.
+
+de Sagt, ob ein Control zu sehen ist. Ob es gerade aus dem Bild gescrollt oder verdeckt ist, zählt nicht. Bei der Seite eines Reiters heißt 1, dass sie gewählt ist.
+en Tells whether a control is visible. Whether it is currently scrolled out of sight or covered does not count. For the page of a tab, 1 means that it is selected.
+
+de **Ausgabe:** 1 = zu sehen; 2 = nicht selbst versteckt, aber es liegt auf einer Seite oder in einem Bereich, der nicht zu sehen ist; 0 = versteckt mit ControlShow, auch bei Fehler
+en **Result:** 1 = visible; 2 = not hidden itself, but it lies on a page or in an area that is not visible; 0 = hidden with ControlShow, also on error
+
+de | `#Custom_DoubleClick` | Doppelklick mit links, kommt nach dem zweiten #Custom_MouseDown |
+en | `#Custom_DoubleClick` | double click with the left button, sent after the second #Custom_MouseDown |
+
+de - **Doppelklick:** Der zweite schnelle Klick an derselben Stelle meldet erst `#Custom_MouseDown` und gleich danach `#Custom_DoubleClick`, dann `#Custom_MouseUp`. Zeit und Abstand richten sich nach Windows, der dritte Klick beginnt von vorn. Der Rückgabewert ist hier gleich. Soll der Doppelklick auslösen wie die Eingabetaste, genügt `CustomClick`.
+en - **Double click:** The second quick click at the same spot sends `#Custom_MouseDown` first and right after it `#Custom_DoubleClick`, then `#Custom_MouseUp`. Time and distance follow the Windows settings; the third click starts over. The return value does not matter here. If the double click is to act like the Enter key, `CustomClick` is enough.
+
+code Strg+Mausrad vergrößert und verkleinert
+en Ctrl+mouse wheel enlarges and shrinks
+
+code in der Hauptschleife
+en in the main loop
+
+code jetzt anordnen, was nicht in einem Layout liegt
+en now arrange whatever is not in a layout
+
+code ein Stück nach rechts
+en a bit to the right
+
+code dort ist darunter wieder Platz
+en below that there is space again
+
+code so breit wie der Button
+en as wide as the button
+
+code umschalten
+en toggle

@@ -39,7 +39,7 @@ api FontCreate:i, family:s, size:f, weight:l, italic:l
   fastcall core_Enter
   test   eax,eax
   jz     .failed
-  fastcall txt_FontCreate,[family],float dword [size],[weight],[italic]
+  fastcall txt_FontCreate,[family],float dword [size],[weight],[italic],DWRITE_FONT_STRETCH_NORMAL
 .failed:
   ret
 endp

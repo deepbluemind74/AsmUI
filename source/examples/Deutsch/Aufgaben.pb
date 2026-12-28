@@ -96,6 +96,7 @@ AUI::DropEnable(tasks, AUI::#Drop_Private)
 
 AUI::ControlSetTooltip(add, "Hängt die Aufgabe unten an die Liste an")
 AUI::ControlSetTooltip(priority, "Wie wichtig ist die neue Aufgabe?")
+AUI::ControlSetTooltip(clear, "Entfernt auch, was noch nicht erledigt ist") ; geht auch im Menü
 
 ; Ohne Beschriftung daneben braucht ein Control einen Namen für Screenreader
 AUI::ControlSetAccessibleName(field, "Neue Aufgabe")

@@ -102,13 +102,44 @@ func txt_Stop
   ret
 endp
 
-; Legt eine Schrift an. Fehlt die Familie auf dem System, nimmt DirectWrite eine Ersatzschrift.
-; Eingabe: size = Schriftgröße in Pixeln, weight = 1 bis 999 (400 = normal, 700 = fett)
+; Hat das Programm diese Familie aus dem Speicher geladen (embed.inc)?
+; Eingabe: family = Name oder 0, slot = hierhin kommt die IDWriteFontCollection mit ihr oder 0, ohne eigene Referenz
+; Ausgabe: rax = 1, bei Fehler 0 mit Fehlercode, zerstört: flüchtige Register
+func txt_Loaded, family:s, slot:i
+  locals
+    .index  dd ?
+    .exists dd ?
+  endl
+  mov    qword [rdx],0
+  test   rcx,rcx
+  jz     .done
+  cmp    [txt_collection],0
+  je     .done
+  mov    [.exists],0
+  comcall [txt_collection],IDWriteFontCollection.FindFamilyName,[family],addr .index,addr .exists
+  fastcall com_Check,eax
+  test   eax,eax
+  jz     .failed
+  cmp    [.exists],0
+  je     .done
+  mov    rdx,[slot]
+  mov    rax,[txt_collection]
+  mov    [rdx],rax
+.done:
+  mov    eax,1
+.failed:
+  ret
+endp
+
+; Legt eine Schrift an. Was das Programm selbst geladen hat, geht vor. Fehlt die Familie auch auf dem System, nimmt
+; DirectWrite eine Ersatzschrift.
+; Eingabe: size = Schriftgröße in Pixeln, weight = 1 bis 999 (400 = normal, 700 = fett), stretch = DWRITE_FONT_STRETCH_...
 ; Ausgabe: rax = TXTFONT, bei Fehler 0 mit Fehlercode, zerstört: flüchtige Register
-func txt_FontCreate uses rbx, family:s, size:f, weight:l, italic:l
+func txt_FontCreate uses rbx, family:s, size:f, weight:l, italic:l, stretch:l
   locals
     .locale rw LOCALE_NAME_MAX_LENGTH
     .style  dd ?
+    .collection dq ?
   endl
   xor    ebx,ebx
   fastcall txt_Start
@@ -118,6 +149,9 @@ func txt_FontCreate uses rbx, family:s, size:f, weight:l, italic:l
   mov    rbx,rax
   test   rax,rax
   jz     .failed
+  fastcall txt_Loaded,[family],addr .collection
+  test   eax,eax
+  jz     .failed
   mov    [.locale],0                             ; bestimmt zum Beispiel die Form von Han-Zeichen
   invoke GetUserDefaultLocaleName,addr .locale,LOCALE_NAME_MAX_LENGTH
   mov    ecx,DWRITE_FONT_STYLE_NORMAL
@@ -125,8 +159,8 @@ func txt_FontCreate uses rbx, family:s, size:f, weight:l, italic:l
   cmp    [italic],0
   cmovne ecx,eax
   mov    [.style],ecx
-  comcall [txt_factory],IDWriteFactory2.CreateTextFormat,[family],0,[weight],[.style],\
-          DWRITE_FONT_STRETCH_NORMAL,[size],addr .locale,addr rbx+TXTFONT.format
+  comcall [txt_factory],IDWriteFactory2.CreateTextFormat,[family],[.collection],[weight],[.style],\
+          [stretch],[size],addr .locale,addr rbx+TXTFONT.format
   fastcall com_Created,eax,addr rbx+TXTFONT.format
   test   eax,eax
   jz     .failed
@@ -1013,6 +1047,9 @@ section '.data' data readable writeable align 16
 
 txt_factory          dq 0                        ; IDWriteFactory2
 txt_create_factory   dq 0                        ; DWriteCreateFactory
+txt_collection       dq 0                        ; IDWriteFontCollection mit allem aus embed.inc oder 0
+txt_epoch            dd 0                        ; zählt mit jeder geladenen Schrift
+                     dd 0
 txt_renderer         dq txt_renderer_methods
 txt_renderer_methods dq txt_QueryInterface,txt_AddRef,txt_AddRef
                      dq txt_IsPixelSnappingDisabled,txt_GetCurrentTransform,txt_GetPixelsPerDip

@@ -550,6 +550,7 @@ endp
 ; 2 = markierter Eintrag darin, 3 = sein HWND, 4 = wartet darin die Maus?, 5 = markierter Eintrag der
 ; Menüleiste, 6 = Unterstriche, 7 = Hook der Leiste + 2 * Hook der Menüs + 4 * Meldung vom Vordergrund;
 ; beim obersten 8 = Höhe der Pfeile, 9 = so weit gescrollt, 10 = so weit geht es, 11 = scrollt es von selbst?
+; dann wieder je Ebene 12 = HWND seines Tooltips, 13 = wartet einer?
 api TestMenu:i uses rbx, what:l, level:l
   xor    ecx,ecx
   mov    rbx,[pop_view]
@@ -563,10 +564,13 @@ api TestMenu:i uses rbx, what:l, level:l
   mov    eax,ecx
   cmp    [what],0
   je     .done
+  cmp    [what],12
+  jae    .level
   cmp    [what],8
   jae    .roll
   cmp    [what],5
   jae    .bar
+.level:
   sub    ecx,[level]                             ; Ebene 1 = das unterste
   js     .none
   cmp    [level],1
@@ -578,6 +582,9 @@ api TestMenu:i uses rbx, what:l, level:l
   mov    rbx,[rbx+VIEW.below]
   jmp    .search
 .found:
+  cmp    [what],12
+  je     .tip
+  ja     .tip_waits
   mov    rax,[rbx+VIEW.window]
   cmp    [what],3
   je     .done
@@ -593,6 +600,19 @@ api TestMenu:i uses rbx, what:l, level:l
   xor    eax,eax
   cmp    [rbx+VIEW.waiting],0
   setne  al
+  ret
+.tip:
+  cmp    [rbx+VIEW.tip_state],TIP_SHOWN
+  jne    .none
+  fastcall pop_Find,rbx,POP_TIP
+  mov    rax,[rax+VIEW.window]
+  ret
+.tip_waits:
+  cmp    [rbx+VIEW.tip],0
+  je     .none
+  xor    eax,eax
+  cmp    [rbx+VIEW.tip_state],TIP_WAITS
+  sete   al
   ret
 .roll:
   mov    rbx,[pop_view]

@@ -452,5 +452,5 @@ AUI::ObjectFree(inside) : CheckQuad(AUI::ControlGetValue(scroll), 0, "Oberfläch
 
 AUI::ObjectFree(view) : CloseWindow(0)
 CheckQuad(AUI::Shutdown(), 0, "Shutdown ohne Leck")
-CheckAllFunctions("Font,ControlSetFont,ViewSetZoom,ViewGetZoom,ViewGetFocus,Animation,Drop,Drag,ViewSetAccessKeys,ControlSetAccessible,Custom,Paint,Path,Outline,Tabs,Group,NumberField,Knob,ControlSetAccessible,List,Combo,Menu,ControlSetTooltip,ControlReveal,Option,Test,Theme,TextField,Version,Event,ControlSetRange,ControlSetPicture,ControlEnable,Column,Picture,Table,ScrollAreaSetHorizontal,ControlSetScrollX,ControlGetScrollX,Editor")
+CheckAllFunctions("ControlGetX,ControlGetY,ControlGetWidth,ControlGetHeight,ControlGetVisible,ViewEnableZoom,Font,ControlSetFont,ViewSetZoom,ViewGetZoom,ViewGetFocus,Animation,Drop,Drag,ViewSetAccessKeys,ControlSetAccessible,Custom,Paint,Path,Outline,Tabs,Group,NumberField,Knob,ControlSetAccessible,List,Combo,Menu,ControlSetTooltip,ControlReveal,Option,Test,Theme,TextField,Version,Event,ControlSetRange,ControlSetPicture,ControlEnable,Column,Picture,Table,ScrollAreaSetHorizontal,ControlSetScrollX,ControlGetScrollX,Editor")
 TestEnd()

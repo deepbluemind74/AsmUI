@@ -26,6 +26,7 @@ DRW_CLIP    = 4
 
 DRW_NEAR  = 256                                  ; so weit sucht drw_Keep ein Bild in der vorigen Aufzeichnung
 DRW_BYTES = 1 shl 27                             ; so groß wird ein Pfad höchstens
+DRW_BLEND = sizeof.PICPAINT+PIC_TABLE            ; Platz für einen Verlauf mit seinen Farben
 
 struct DRWITEM
   next     dq ?
@@ -43,6 +44,8 @@ struct DRWITEM
            dd ?
   data     dq ?                                  ; Text: TXTLAYOUT, Bild: PICDATA, Pfad: Kommandos. Seine Punkte
   raster   dq ?                                  ; stehen direkt hinter dieser Struktur
+  paint    dq ?                                  ; Pfad: PICPAINT seines Verlaufs oder 0
+  dash     PTHDASH                               ; Pfad: Muster der Linie in Pixeln
 ends
 
 ; Wächst bei Bedarf
@@ -67,6 +70,12 @@ struct DRWTAPE
   last    dq ?
   path    DRWPATH                                ; von PathMove und so weiter
   own     DRWPATH                                ; für PaintCircle und PaintLine
+  stops   DRWBUFFER                              ; PICSTOP für das nächste PathFill oder PathStroke, siehe drw_Stops
+  dashes  DRWBUFFER                              ; je zwei FLOAT in Pixeln für das nächste PathStroke: Strich, Lücke
+  blend   dd ?                                   ; PIC_LINEAR, PIC_RADIAL oder 0 = kein Verlauf
+  offset  dd ?                                   ; FLOAT in Pixeln: so weit ist das Muster am Anfang schon
+  from    rd 2                                   ; FLOAT in Pixeln ab der Ecke des Controls: Anfang oder Mitte
+  to      rd 2                                   ; Ende oder Radius
   font    dq ?                                   ; FNTDATA von PaintSetFont oder 0, die Aufzeichnung zählt als Benutzer
   dpi     dd ?
   scale   dd ?                                   ; FLOAT: Pixel je logische Einheit
@@ -149,7 +158,7 @@ api PaintCircle:l uses rbx rsi, x:f, y:f, radius:f, color:l, line:f
   fastcall drw_Command,rbx,rsi,PTH_CLOSE
   test   eax,eax
   jz     .failed
-  fastcall drw_PathItem,rbx,rsi,[color],[line],PTH_BUTT
+  fastcall drw_PathItem,rbx,rsi,[color],[line],PTH_BUTT,0
   ret
 .empty:
   mov    eax,1
@@ -185,7 +194,7 @@ api PaintLine:l uses rbx rsi rdi, x1:f, y1:f, x2:f, y2:f, color:l, width:f
   fastcall drw_Point,rbx,rsi,PTH_LINE,[x2],[y2]
   test   eax,eax
   jz     .failed
-  fastcall drw_PathItem,rbx,rsi,[color],[width],PTH_BUTT
+  fastcall drw_PathItem,rbx,rsi,[color],[width],PTH_BUTT,0
   ret
 
 .straight:                                       ; ein Rechteck, eine Seite wird gleich so lang wie die Dicke
@@ -501,37 +510,170 @@ api PathClose:l
   ret
 endp
 
-; Füllt den Pfad. Offene Teile zählen dabei als geschlossen.
-; Eingabe: color wie bei PaintBox
+; Gibt dem nächsten PathFill oder PathStroke einen Farbverlauf entlang einer Strecke. Er beginnt mit der Farbe, die dort
+; steht, und endet mit color2. Davor und dahinter geht es mit diesen beiden Farben weiter.
+; Eingabe: x1, y1, x2, y2 = Anfang und Ende der Strecke; color2 wie color bei PaintBox
 ; Ausgabe: 1, bei Fehler 0
-api PathFill:l, color:l
+api PathGradient:l uses rbx, x1:f, y1:f, x2:f, y2:f, color2:l
   fastcall drw_Enter
+  mov    rbx,rax
   test   rax,rax
   jz     .failed
-  lea    rdx,[rax+DRWTAPE.path]
-  mov    [rdx+DRWPATH.done],1
-  fastcall drw_PathItem,rax,rdx,[color],0,0
+  fastcall drw_Blend,rbx,PIC_LINEAR,[x1],[y1],[color2]
+  test   eax,eax
+  jz     .failed
+  movss  xmm0,[x2]
+  mulss  xmm0,[rbx+DRWTAPE.scale]
+  addss  xmm0,[rbx+DRWTAPE.shift_x]
+  movss  [rbx+DRWTAPE.to],xmm0
+  movss  xmm0,[y2]
+  mulss  xmm0,[rbx+DRWTAPE.scale]
+  addss  xmm0,[rbx+DRWTAPE.shift_y]
+  movss  [rbx+DRWTAPE.to+4],xmm0
 .failed:
   ret
 endp
 
-; Zeichnet den Pfad als Linie mit runden Ecken und Enden.
-; Eingabe: color wie bei PaintBox, width = Dicke
+; Wie PathGradient, aber von einer Mitte aus in alle Richtungen, zum Beispiel für ein Glanzlicht.
+; Eingabe: x, y = Mitte, dort gilt die Farbe aus PathFill oder PathStroke; radius = Abstand, ab dem color2 gilt
 ; Ausgabe: 1, bei Fehler 0
-api PathStroke:l, color:l, width:f
+api PathGradientRadial:l uses rbx, x:f, y:f, radius:f, color2:l
   fastcall drw_Enter
+  mov    rbx,rax
   test   rax,rax
   jz     .failed
-  lea    rdx,[rax+DRWTAPE.path]
+  fastcall drw_Blend,rbx,PIC_RADIAL,[x],[y],[color2]
+  test   eax,eax
+  jz     .failed
+  movss  xmm0,[radius]
+  mulss  xmm0,[rbx+DRWTAPE.scale]
+  xorps  xmm1,xmm1
+  maxss  xmm0,xmm1                               ; ohne Ausdehnung gilt überall color2
+  movss  [rbx+DRWTAPE.to],xmm0
+.failed:
+  ret
+endp
+
+; Eine weitere Farbe mitten im Verlauf, beliebig viele in beliebiger Reihenfolge. Zwei an derselben Stelle ergeben eine
+; scharfe Kante.
+; Eingabe: position = Stelle von 0 (Anfang) bis 1 (Ende), color wie bei PaintBox
+; Ausgabe: 1, bei Fehler 0
+api PathGradientColor:l uses rbx rsi, position:f, color:l
+  fastcall drw_Enter
+  mov    rbx,rax
+  test   rax,rax
+  jz     .failed
+  fastcall drw_Stops,rbx
+  test   eax,eax
+  jz     .failed
+  lea    rcx,[rbx+DRWTAPE.stops]
+  fastcall drw_Space,rcx,sizeof.PICSTOP
+  test   rax,rax
+  jz     .no_memory
+  mov    rsi,rax
+  xorps  xmm1,xmm1
+  movss  xmm0,[position]
+  maxss  xmm0,xmm1                               ; auch 0, wenn es keine Zahl ist
+  minss  xmm0,[drw_one]
+  movss  [position],xmm0
+.shift:                                          ; das Ende bleibt hinten, die übrigen sind nach ihrer Stelle sortiert
+  movups xmm1,dqword [rsi-sizeof.PICSTOP]
+  movups dqword [rsi],xmm1
+  sub    rsi,sizeof.PICSTOP
+  comiss xmm0,[rsi-sizeof.PICSTOP+PICSTOP.offset]
+  jb     .shift                                  ; der Anfang steht auf 0
+  movss  [rsi+PICSTOP.offset],xmm0
+  fastcall drw_Color,[color]
+  mov    [rsi+PICSTOP.color],eax
+  mov    [rsi+PICSTOP.type],PIC_SOLID
+  mov    eax,1
+  ret
+.no_memory:
+  mov    [rbx+DRWTAPE.failed],1
+.failed:
+  xor    eax,eax
+  ret
+endp
+
+; Zeichnet das nächste PathStroke gestrichelt. Mehrere Aufrufe hintereinander ergeben zusammen ein Muster, zum Beispiel
+; Strich und Punkt. In jedem Teil des Pfads beginnt es von vorn.
+; Eingabe: dash = Länge der Striche, gap = der Lücken danach; mit dash 0 entstehen runde Punkte, so breit wie die Linie, dann
+; enden alle Striche rund; offset = so weit ist das Muster am Anfang schon, sonst 0. Wer ihn laufend ändert, lässt die
+; Striche wandern. Bei mehreren Aufrufen zählt die Summe
+; Ausgabe: 1, bei Fehler 0
+api PathDash:l uses rbx, dash:f, gap:f, offset:f
+  fastcall drw_Enter
+  mov    rbx,rax
+  test   rax,rax
+  jz     .failed
+  lea    rcx,[rbx+DRWTAPE.dashes]
+  fastcall drw_Space,rcx,8
+  test   rax,rax
+  jz     .no_memory
+  movss  xmm0,[dash]
+  movss  xmm1,[gap]
+  unpcklps xmm0,xmm1
+  movss  xmm1,[rbx+DRWTAPE.scale]
+  pshufd xmm1,xmm1,0
+  mulps  xmm0,xmm1
+  xorps  xmm1,xmm1
+  maxps  xmm0,xmm1                               ; auch 0, wenn es keine Zahl ist
+  minps  xmm0,dqword [drw_bounds]
+  movlps qword [rax],xmm0
+  movss  xmm0,[offset]
+  mulss  xmm0,[rbx+DRWTAPE.scale]
+  addss  xmm0,[rbx+DRWTAPE.offset]
+  movss  [rbx+DRWTAPE.offset],xmm0
+  mov    eax,1
+  ret
+.no_memory:
+  mov    [rbx+DRWTAPE.failed],1
+.failed:
+  xor    eax,eax
+  ret
+endp
+
+; Füllt den Pfad. Offene Teile zählen dabei als geschlossen.
+; Eingabe: color wie bei PaintBox, nach PathGradient der Anfang des Verlaufs
+; Ausgabe: 1, bei Fehler 0
+api PathFill:l uses rbx, color:l
+  fastcall drw_Enter
+  mov    rbx,rax
+  test   rax,rax
+  jz     .failed
+  lea    rdx,[rbx+DRWTAPE.path]
+  mov    [rdx+DRWPATH.done],1
+  fastcall drw_PathItem,rbx,rdx,[color],0,0,1
+  mov    [rbx+DRWTAPE.blend],0
+  mov    [rbx+DRWTAPE.stops.used],0
+.failed:
+  ret
+endp
+
+; Zeichnet den Pfad als Linie mit runden Ecken und Enden. Striche von PathDash enden gerade.
+; Eingabe: color wie bei PaintBox, nach PathGradient der Anfang des Verlaufs; width = Dicke
+; Ausgabe: 1, bei Fehler 0
+api PathStroke:l uses rbx, color:l, width:f
+  fastcall drw_Enter
+  mov    rbx,rax
+  test   rax,rax
+  jz     .failed
+  lea    rdx,[rbx+DRWTAPE.path]
   mov    [rdx+DRWPATH.done],1
   xorps  xmm1,xmm1
   movss  xmm0,[width]
   comiss xmm0,xmm1
   jbe    .empty
-  fastcall drw_PathItem,rax,rdx,[color],[width],PTH_ROUND
-  ret
+  fastcall drw_PathItem,rbx,rdx,[color],[width],PTH_ROUND,1
+  jmp    .drawn
 .empty:
   mov    eax,1
+.drawn:                                          ; Verlauf und Muster sind verbraucht
+  xor    ecx,ecx
+  mov    [rbx+DRWTAPE.blend],ecx
+  mov    [rbx+DRWTAPE.stops.used],ecx
+  mov    [rbx+DRWTAPE.dashes.used],ecx
+  mov    [rbx+DRWTAPE.offset],ecx
 .failed:
   ret
 endp
@@ -570,14 +712,10 @@ func drw_Add uses rbx, tape:i, type:l, color:l, extra:l
   jz     .failed
   mov    ecx,[type]
   mov    [rax+DRWITEM.type],ecx
-  mov    ecx,[color]                             ; 0xAABBGGRR
-  test   ecx,0FF000000h
-  jnz    .alpha
-  or     ecx,0FF000000h                          ; von RGB()
-.alpha:
-  bswap  ecx
-  ror    ecx,8
-  mov    [rax+DRWITEM.color],ecx
+  mov    r8,rax
+  fastcall drw_Color,[color]
+  mov    [r8+DRWITEM.color],eax
+  mov    rax,r8
   mov    rdx,[rbx+DRWTAPE.last]
   mov    [rbx+DRWTAPE.last],rax
   test   rdx,rdx
@@ -589,6 +727,179 @@ func drw_Add uses rbx, tape:i, type:l, color:l, extra:l
   ret
 .failed:
   mov    [rbx+DRWTAPE.failed],1
+  ret
+endp
+
+; Macht aus einer Farbe von RGB() oder RGBA() 0xAARRGGBB. Ausgabe: eax, zerstört: nichts weiter
+func drw_Color, color:l
+  mov    eax,ecx                                 ; 0xAABBGGRR
+  test   eax,0FF000000h
+  jnz    .alpha
+  or     eax,0FF000000h                          ; von RGB()
+.alpha:
+  bswap  eax
+  ror    eax,8
+  ret
+endp
+
+; Sorgt dafür, dass die Liste der Stellen eines Verlaufs einen Anfang und ein Ende hat.
+; Ausgabe: eax = 1, bei Fehler 0 mit Fehlercode, zerstört: flüchtige Register
+func drw_Stops uses rbx, tape:i
+  mov    rbx,[tape]
+  cmp    [rbx+DRWTAPE.stops.used],0
+  jne    .done
+  lea    rcx,[rbx+DRWTAPE.stops]
+  fastcall drw_Space,rcx,2*sizeof.PICSTOP
+  test   rax,rax
+  jz     .failed
+  xor    ecx,ecx
+  mov    [rax+PICSTOP.offset],ecx
+  mov    [rax+PICSTOP.type],PIC_SOLID
+  mov    [rax+PICSTOP.color],ecx
+  mov    [rax+sizeof.PICSTOP+PICSTOP.offset],1.0
+  mov    [rax+sizeof.PICSTOP+PICSTOP.type],PIC_SOLID
+  mov    [rax+sizeof.PICSTOP+PICSTOP.color],ecx
+.done:
+  mov    eax,1
+  ret
+.failed:
+  mov    [rbx+DRWTAPE.failed],1
+  ret
+endp
+
+; Merkt sich Art, Anfang und letzte Farbe eines Verlaufs. Eingabe: x, y = FLOAT, color wie von RGBA()
+; Ausgabe: eax = 1, bei Fehler 0 mit Fehlercode, zerstört: flüchtige Register
+func drw_Blend uses rbx, tape:i, type:l, x:l, y:l, color:l
+  mov    rbx,[tape]
+  fastcall drw_Stops,rbx
+  test   eax,eax
+  jz     .failed
+  mov    eax,[type]
+  mov    [rbx+DRWTAPE.blend],eax
+  movss  xmm0,[x]
+  mulss  xmm0,[rbx+DRWTAPE.scale]
+  addss  xmm0,[rbx+DRWTAPE.shift_x]
+  movss  [rbx+DRWTAPE.from],xmm0
+  movss  xmm0,[y]
+  mulss  xmm0,[rbx+DRWTAPE.scale]
+  addss  xmm0,[rbx+DRWTAPE.shift_y]
+  movss  [rbx+DRWTAPE.from+4],xmm0
+  fastcall drw_Color,[color]
+  mov    edx,[rbx+DRWTAPE.stops.used]
+  add    rdx,[rbx+DRWTAPE.stops.data]
+  mov    [rdx-sizeof.PICSTOP+PICSTOP.color],eax
+  mov    eax,1
+.failed:
+  ret
+endp
+
+; Rechnet den Verlauf der Aufzeichnung für einen Pfad aus. Ohne Ausdehnung teilt er durch 0. Daraus wird überall eine
+; Stelle hinter dem Ende, denn pth_GradientRow macht aus NaN eine 1.
+; Eingabe: item = DRWITEM mit seiner Farbe, paint = Platz für DRW_BLEND Bytes, zerstört: flüchtige Register
+func drw_SetBlend uses rbx rsi rdi, tape:i, item:i, paint:i
+  locals
+    .draw PICDRAW
+  endl
+  mov    rbx,[tape]
+  mov    rsi,[item]
+  mov    rdi,[paint]
+  mov    [rsi+DRWITEM.paint],rdi
+  mov    eax,[rbx+DRWTAPE.blend]
+  mov    [rdi+PICPAINT.type],eax
+  lea    r9,[rdi+sizeof.PICPAINT]
+  mov    [rdi+PICPAINT.colors],r9
+  mov    rdx,[rbx+DRWTAPE.stops.data]
+  mov    ecx,[rsi+DRWITEM.color]
+  mov    [rdx+PICSTOP.color],ecx
+  mov    r8d,[rbx+DRWTAPE.stops.used]
+  shr    r8d,4
+  assert sizeof.PICSTOP = 16
+  mov    [.draw.plain],0
+  fastcall pic_Blend,addr .draw,rdx,r8d,r9
+  movss  xmm4,[rbx+DRWTAPE.from]
+  movss  xmm5,[rbx+DRWTAPE.from+4]
+  cmp    [rbx+DRWTAPE.blend],PIC_RADIAL
+  je     .radial
+  movss  xmm0,[rbx+DRWTAPE.to]                   ; Strecke geteilt durch das Quadrat ihrer Länge
+  movss  xmm1,[rbx+DRWTAPE.to+4]
+  subss  xmm0,xmm4
+  subss  xmm1,xmm5
+  movaps xmm2,xmm0
+  mulss  xmm2,xmm2
+  movaps xmm3,xmm1
+  mulss  xmm3,xmm3
+  addss  xmm2,xmm3
+  divss  xmm0,xmm2
+  divss  xmm1,xmm2
+  movss  [rdi+PICPAINT.matrix],xmm0
+  movss  [rdi+PICPAINT.matrix+8],xmm1
+  mulss  xmm4,xmm0
+  mulss  xmm5,xmm1
+  addss  xmm4,xmm5
+  xorps  xmm0,xmm0
+  subss  xmm0,xmm4
+  movss  [rdi+PICPAINT.matrix+16],xmm0
+  ret
+.radial:
+  movss  xmm0,[drw_one]
+  divss  xmm0,[rbx+DRWTAPE.to]
+  movss  [rdi+PICPAINT.matrix],xmm0
+  movss  [rdi+PICPAINT.matrix+12],xmm0
+  xorps  xmm1,xmm1
+  subss  xmm1,xmm0
+  mulss  xmm4,xmm1
+  mulss  xmm5,xmm1
+  movss  [rdi+PICPAINT.matrix+16],xmm4
+  movss  [rdi+PICPAINT.matrix+20],xmm5
+  ret
+endp
+
+; Bringt das Muster eines Pfads in Form. Ohne Lücken oder zu fein bleibt die Linie durchgezogen.
+; Eingabe: lengths = seine Kopie, zerstört: flüchtige Register
+func drw_SetDash, tape:i, item:i, lengths:i
+  mov    r9d,[rcx+DRWTAPE.dashes.used]
+  shr    r9d,3                                   ; r9d = Paare
+  mov    [rdx+DRWITEM.dash.lengths],r8
+  lea    r11d,[r9*2]
+  xorps  xmm0,xmm0                               ; Summe der Striche und der Lücken
+  xorps  xmm1,xmm1
+  xorps  xmm2,xmm2
+  mov    r10d,PTH_BUTT
+  mov    eax,PTH_ROUND
+.pair:
+  cvtss2sd xmm3,[r8]
+  comisd xmm3,xmm2
+  cmove  r10d,eax                                ; ein Punkt ist nur mit runden Enden zu sehen
+  addsd  xmm0,xmm3
+  cvtss2sd xmm3,[r8+4]
+  addsd  xmm1,xmm3
+  add    r8,8
+  dec    r9d
+  jnz    .pair
+  comisd xmm1,[drw_finest]
+  jb     .done
+  addsd  xmm0,xmm1                               ; xmm0 = Länge des Musters
+  mov    [rdx+DRWITEM.dash.count],r11d
+  mov    [rdx+DRWITEM.cap],r10d
+  movss  xmm1,[rcx+DRWTAPE.offset]               ; der Rest von offset, auch bei negativem ab 0
+  ucomiss xmm1,xmm1
+  jp     .done
+  minss  xmm1,[drw_longest]
+  maxss  xmm1,[drw_bounds+16]
+  cvtss2sd xmm1,xmm1
+  movaps xmm3,xmm1
+  divsd  xmm3,xmm0
+  cvttsd2si rax,xmm3
+  cvtsi2sd xmm3,rax
+  mulsd  xmm3,xmm0
+  subsd  xmm1,xmm3
+  comisd xmm1,xmm2
+  jae    .positive
+  addsd  xmm1,xmm0
+.positive:
+  cvtsd2ss xmm1,xmm1
+  movss  [rdx+DRWITEM.dash.offset],xmm1
+.done:
   ret
 endp
 
@@ -697,7 +1008,7 @@ func drw_Font uses rbx, tape:i, size:l, flags:l
 endp
 
 ; Platz am Ende eines Puffers, danach zählt er als benutzt.
-; Eingabe: bytes = 1 oder 8, Ausgabe: rax = Adresse, bei Fehler 0 mit Fehlercode, zerstört: flüchtige Register
+; Eingabe: bytes <= 512, Ausgabe: rax = Adresse, bei Fehler 0 mit Fehlercode, zerstört: flüchtige Register
 func drw_Space uses rbx rsi rdi, buffer:i, bytes:l
   mov    rbx,[buffer]
   mov    eax,[rbx+DRWBUFFER.used]
@@ -952,13 +1263,28 @@ endp
 
 ; Macht aus einem Pfad einen Eintrag, der Pfad bleibt.
 ; Eingabe: width = FLOAT, Dicke der Linie, 0 = Fläche, cap = PTH_BUTT oder PTH_ROUND
+; styled = 1: mit Verlauf und Muster der Aufzeichnung
 ; Ausgabe: eax = 1, bei Fehler 0 mit Fehlercode, zerstört: flüchtige Register
-func drw_PathItem uses rbx rsi rdi r12, tape:i, path:i, color:l, width:l, cap:l
+func drw_PathItem uses rbx rsi rdi r12 r13 r14, tape:i, path:i, color:l, width:l, cap:l, styled:l
   mov    rbx,[path]
   mov    r12d,[rbx+DRWPATH.points.used]
   test   r12d,r12d
   jz     .done
-  mov    r9d,r12d
+  xor    r13d,r13d                               ; r13d, r14d = Bytes für das Muster und für den Verlauf
+  xor    r14d,r14d
+  cmp    [styled],0
+  je     .sized
+  mov    rax,[tape]
+  cmp    [rax+DRWTAPE.blend],0
+  je     .no_blend
+  mov    r14d,DRW_BLEND
+.no_blend:
+  cmp    [width],0
+  je     .sized
+  mov    r13d,[rax+DRWTAPE.dashes.used]
+.sized:
+  lea    r9d,[r12+r13]
+  add    r9d,r14d
   add    r9d,[rbx+DRWPATH.commands.used]
   fastcall drw_Add,[tape],DRW_PATH,[color],r9d
   test   rax,rax
@@ -968,6 +1294,11 @@ func drw_PathItem uses rbx rsi rdi r12, tape:i, path:i, color:l, width:l, cap:l
   mov    rsi,[rbx+DRWPATH.points.data]
   mov    ecx,r12d
   rep    movsb
+  add    rdi,r14
+  mov    rax,[tape]
+  mov    rsi,[rax+DRWTAPE.dashes.data]
+  mov    ecx,r13d
+  rep    movsb
   mov    [rdx+DRWITEM.data],rdi
   mov    rsi,[rbx+DRWPATH.commands.data]
   mov    ecx,[rbx+DRWPATH.commands.used]
@@ -975,6 +1306,19 @@ func drw_PathItem uses rbx rsi rdi r12, tape:i, path:i, color:l, width:l, cap:l
   rep    movsb
   mov    eax,[cap]
   mov    [rdx+DRWITEM.cap],eax
+  mov    rbx,rdx
+  test   r13d,r13d
+  jz     .no_dash
+  lea    r8,[rbx+r12+sizeof.DRWITEM]
+  add    r8,r14
+  fastcall drw_SetDash,[tape],rbx,r8
+.no_dash:
+  test   r14d,r14d
+  jz     .no_colors
+  lea    r8,[rbx+r12+sizeof.DRWITEM]
+  fastcall drw_SetBlend,[tape],rbx,r8
+.no_colors:
+  mov    rdx,rbx
   mov    rax,[tape]
   movss  xmm0,[width]
   mulss  xmm0,[rax+DRWTAPE.scale]
@@ -1161,6 +1505,8 @@ func drw_PlayPath uses rbx, item:i, canvas:i, x:l, y:l
     .pth    PTH
     .stroke PTHSTROKE
     .paint  PTHPAINT
+    .draw   PICDRAW
+    .dashed dd ?                                 ; 1 = .pth enthält gerade Striche statt des Pfads
   endl
   mov    rbx,[item]
   fastcall pth_Begin,addr .pth,[canvas]
@@ -1174,6 +1520,10 @@ func drw_PlayPath uses rbx, item:i, canvas:i, x:l, y:l
   cvtsi2ss xmm0,[y]
   mulss  xmm0,xmm1
   movss  [.pth.matrix+20],xmm0
+  xor    eax,eax
+  mov    [.dashed],eax
+  cmp    [rbx+DRWITEM.dash.count],eax
+  setne  byte [.pth.fine]
   lea    r9,[rbx+sizeof.DRWITEM]
   fastcall pth_Flatten,addr .pth,[rbx+DRWITEM.data],[rbx+DRWITEM.count],r9
   mov    eax,[rbx+DRWITEM.half]
@@ -1184,15 +1534,36 @@ func drw_PlayPath uses rbx, item:i, canvas:i, x:l, y:l
   mov    eax,[rbx+DRWITEM.cap]
   mov    [.stroke.cap],eax
   mov    [.stroke.join],PTH_ROUND
+  cmp    [rbx+DRWITEM.dash.count],0
+  je     .solid
+  fastcall pth_Dash,addr .pth,addr rbx+DRWITEM.dash
+  mov    [.dashed],eax
+.solid:
   fastcall pth_StrokeEdges,addr .pth,addr .stroke
   jmp    .render
 .fill:
   fastcall pth_FillEdges,addr .pth
 .render:
+  cmp    [rbx+DRWITEM.paint],0
+  jne    .blend
   mov    [.paint.type],PTH_SOLID
   mov    eax,[rbx+DRWITEM.color]
   mov    [.paint.color],eax
   fastcall pth_Render,addr .pth,PTH_NONZERO,addr .paint
+  jmp    .drawn
+.blend:
+  mov    [.draw.scale],1.0
+  cvtsi2ss xmm0,[x]
+  movss  [.draw.x],xmm0
+  cvtsi2ss xmm0,[y]
+  movss  [.draw.y],xmm0
+  mov    [.draw.plain],0
+  fastcall pic_Fill,addr .draw,addr .pth,PTH_NONZERO,[rbx+DRWITEM.paint]
+.drawn:
+  cmp    [.dashed],0
+  je     .whole
+  fastcall pth_Undash,addr .pth
+.whole:
   fastcall pth_End,addr .pth
   ret
 endp
@@ -1208,6 +1579,7 @@ drw_round   dq 4800.0                            ; WIN_DPI/2
 drw_unit    dq 9600.0
 drw_most    dq 268435456.0
 drw_least   dq -268435456.0
+drw_finest  dq 0.01                              ; Pixel: weniger Lücke im Muster ist nicht zu sehen
 drw_far     dd 1000000.0,-1000000.0
 drw_whole   dd 360.0,-360.0
 drw_quarter dd 90.0

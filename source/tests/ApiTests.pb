@@ -45,6 +45,7 @@ control = AUI::ButtonCreate(view, 0, 20, 100, 20, "Text")
 Check(control, "ButtonCreate")
 Define font = AUI::FontCreate("Arial", 0, 0, 0) ; ausführlich in FontTests.pb
 Check(font, "FontCreate") : CheckQuad(AUI::ControlSetFont(control, font, 20), 1, "ControlSetFont") : Check(Bool(AUI::FontTextWidth(font, 20, "Text") > 20), "FontTextWidth") : Check(Bool(AUI::FontTextHeight(font, 20, "Text", 0) > 20), "FontTextHeight")
+CheckQuad(AUI::FontFromMemory(0, 0, 0, 0, 0), 0, "FontFromMemory ohne Daten") : CheckQuad(AUI::LastError(), AUI::#ErrorCode_InvalidFont, "FontFromMemory, Fehlercode") ; ausführlich in EmbedTests.pb
 CheckQuad(AUI::PaintSetFont(font), 0, "PaintSetFont außerhalb von #Custom_Paint") : CheckQuad(AUI::LastError(), AUI::#ErrorCode_NotPainting, "PaintSetFont, Fehlercode") : CheckQuad(AUI::ObjectFree(font), 1, "Schrift freigeben")
 CheckQuad(AUI::ControlSetText(control, "Neuer Text"), 1, "ControlSetText")
 CheckQuad(AUI::ControlResize(control, 0, 20, 90, 20), 1, "ControlResize")
@@ -183,6 +184,9 @@ CheckQuad(AUI::ControlSetAccessibleLandmark(control, AUI::#Landmark_Main), 1, "C
 CheckQuad(AUI::ControlSetAccessibleLive(control, AUI::#Live_Polite), 1, "ControlSetAccessibleLive")
 CheckQuad(AUI::ViewSetAccessKeys(view, 1), 1, "ViewSetAccessKeys") : AUI::ViewSetAccessKeys(view, 0) ; ausführlich in LetterTests.pb
 
+CheckQuad(AUI::ViewEnableZoom(view, 1), 1, "ViewEnableZoom") : AUI::ViewEnableZoom(view, 0) ; ausführlich in ViewTests.pb, auch die nächsten
+AUI::ControlResize(control, 3, 5, 70, 20) : Check(Bool(AUI::ControlGetX(control) = 3 And AUI::ControlGetY(control) = 5 And AUI::ControlGetWidth(control) = 70 And AUI::ControlGetHeight(control) = 20), "ControlGetX bis ControlGetHeight") : CheckQuad(AUI::ControlGetVisible(control), 1, "ControlGetVisible")
+
 ; Layout und Design, ausführlich in LayoutTests.pb
 Define row = AUI::RowCreate(view, 5), column = AUI::ColumnCreate(view, 5)
 Check(Bool(row And column), "RowCreate und ColumnCreate")
@@ -224,7 +228,7 @@ Procedure.l Custom(Control.i, *Info, Event.l, Value.l, X.f, Y.f)
   If Event <> AUI::#Custom_Paint : ProcedureReturn 0 : EndIf
   Painted + 1 : Size = X * 1000 + Y
   PaintedOk = AUI::PaintBox(0, 0, X, Y, RGB(9, 9, 9), 4, 0) + AUI::PaintCircle(9, 9, 5, 0, 1) + AUI::PaintLine(0, 0, X, Y, 0, 2) + AUI::PaintText(0, 0, X, Y, "Größe", 0, AUI::#Text_Bold, 0) + AUI::PaintFocus() + AUI::PaintClip(0, 0, 20, 20)
-  PaintedOk + AUI::PathMove(0, 0) + AUI::PathLine(9, 0) + AUI::PathCurve(9, 5, 5, 9, 0, 9) + AUI::PathArc(20, 20, 5, 0, 90) + AUI::PathClose() + AUI::PathFill(0) + AUI::PathStroke(0, 1) + Bool(AUI::PaintTextWidth("Größe", 0, 0) > 10)
+  PaintedOk + AUI::PathMove(0, 0) + AUI::PathLine(9, 0) + AUI::PathCurve(9, 5, 5, 9, 0, 9) + AUI::PathArc(20, 20, 5, 0, 90) + AUI::PathClose() + AUI::PathGradient(0, 0, X, Y, 0) + AUI::PathGradientColor(0.5, $FF) + AUI::PathFill(0) + AUI::PathGradientRadial(9, 9, 5, 0) + AUI::PathDash(4, 2, 0) + AUI::PathStroke(0, 1) + Bool(AUI::PaintTextWidth("Größe", 0, 0) > 10)
   If AUI::PaintPicture(0, 0, 9, 9, 4711, 0, 255) = 0 And AUI::LastError() = AUI::#ErrorCode_InvalidHandle : PaintedOk + 1 : EndIf
 EndProcedure
 control = AUI::CustomCreate(view, 0, 0, 60, 20, "Name", AUI::#Role_Slider, @Custom(), 7)
@@ -244,7 +248,7 @@ CheckQuad(AUI::LastError(), AUI::#ErrorCode_NotPainting, "PaintBox außerhalb, F
 Define dc = CreateCompatibleDC_(0), bitmap = CreateBitmap_(200, 100, 1, 32, 0), old = SelectObject_(dc, bitmap)
 SendMessage_(AUI::ViewWindow(view), #WM_PRINTCLIENT, dc, 4)
 SelectObject_(dc, old) : DeleteObject_(bitmap) : DeleteDC_(dc)
-Check(Bool(Painted = 1 And PaintedOk = 15 And Size = 60020), "gezeichnet", ": " + Str(Painted) + " " + Str(PaintedOk) + " " + StrF(Size))
+Check(Bool(Painted = 1 And PaintedOk = 19 And Size = 60020), "gezeichnet", ": " + Str(Painted) + " " + Str(PaintedOk) + " " + StrF(Size))
 CheckQuad(AUI::ObjectFree(control), 1, "ObjectFree eines eigenen Controls")
 CheckQuad(Released, 7, "#Custom_Free")
 

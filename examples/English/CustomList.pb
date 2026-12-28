@@ -1,7 +1,7 @@
 ﻿; CustomList.pb - an address book as a custom drawn list, with photos, fonts, a search field without a frame and zoom.
 ;
-; The people are made up, the program draws their pictures. The button, or Enter in the list, inserts a photo from a
-; file. Ctrl+Plus, Ctrl+Minus and Ctrl+0 change the zoom, and so does Ctrl+mouse wheel over the list.
+; The people are made up, the program draws their pictures. The button, a double click or Enter in the list inserts a
+; photo from a file. Ctrl+Plus, Ctrl+Minus and Ctrl+0 change the zoom, and so does Ctrl+mouse wheel.
 EnableExplicit
 XIncludeFile "../../AsmUI/AsmUI.pbi"
 
@@ -129,12 +129,13 @@ Procedure.l PeopleList(Control.i, *Info, Event.l, Value.l, X.f, Y.f)
       If dragging : dragging = #False : AUI::CustomRedraw(Control) : ProcedureReturn 1 : EndIf
 
     Case AUI::#Custom_MouseWheel
-      If GetKeyState_(#VK_CONTROL) & $8000
-        PostEvent(#PB_Event_Menu, 0, 1 + Bool(Value < 0)) ; like Ctrl+Plus and Ctrl+Minus
-      Else
-        ScrollTo(scrolled - Value * #Row / 120)
-      EndIf
+      ScrollTo(scrolled - Value * #Row / 120)
       ProcedureReturn 1
+
+    Case AUI::#Custom_DoubleClick ; sent after the second #Custom_MouseDown
+      If Int((scrolled + Y) / #Row) < count And (total <= AUI::CustomHeight(Control) Or X < AUI::CustomWidth(Control) - #Bar)
+        AUI::CustomClick(Control) ; sends #Event_Click like the Enter key
+      EndIf
 
     Case AUI::#Custom_KeyDown ; the role already handles arrows, Home, End and Enter
       If count And (Value = #VK_PRIOR Or Value = #VK_NEXT)
@@ -210,6 +211,7 @@ AUI::ThemeSet(AUI::#Theme_System)
 OpenWindow(0, 0, 0, 460, 520, "Address book", #PB_Window_SystemMenu | #PB_Window_SizeGadget | #PB_Window_MaximizeGadget | #PB_Window_ScreenCentered)
 WindowBounds(0, 360, 300, #PB_Ignore, #PB_Ignore)
 view = AUI::ViewCreate(WindowID(0), 0, 0, 460, 520)
+AUI::ViewEnableZoom(view, #True) ; with Ctrl+mouse wheel
 ShowTheme()
 
 bold = AUI::FontCreate("", 600, 0, 0)                      ; "" = the font of the controls, semibold
@@ -249,7 +251,9 @@ Repeat
         Case list
           If EventType() = AUI::#Event_Click : ChangePicture() : Else : ShowTitle() : EndIf
         Case change : ChangePicture()
-        Case view : ShowTheme() ; #Event_Theme: Windows has changed the theme
+        Case view
+          If EventType() = AUI::#Event_Zoom : Arrange() : ScrollTo(scrolled) ; Ctrl+mouse wheel
+          Else : ShowTheme() : EndIf                                         ; #Event_Theme: Windows has changed the theme
       EndSelect
     Case #PB_Event_Menu
       zoom = AUI::ViewGetZoom(view)

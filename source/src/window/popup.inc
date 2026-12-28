@@ -51,7 +51,10 @@ func pop_Create uses rbx rsi, owner:i, kind:l
   mov    [rbx+VIEW.sibling],rax
   mov    [rsi+VIEW.popups],rbx
   inc    [core_busy]
-  invoke GetAncestor,[rsi+VIEW.window],GA_ROOT
+  mov    rax,[rsi+VIEW.owner]                    ; der Tooltip eines Menüs gehört wie dieses dem Fenster des Programms,
+  test   rax,rax                                 ; sonst zählte UIA ihn zu den Einträgen
+  cmovz  rax,rsi
+  invoke GetAncestor,[rax+VIEW.window],GA_ROOT
   mov    r10,rax
   invoke CreateWindowExW,WS_EX_NOACTIVATE+WS_EX_TOOLWINDOW,addr pop_class_name,0,WS_POPUP,\
          0,0,0,0,r10,0,[win_instance],0
@@ -266,6 +269,7 @@ endp
 ; Öffnet ein Untermenü über dem obersten Fenster. Eingabe wie pop_Open, zerstört: flüchtige Register
 func pop_Push uses rbx, view:i, anchor:i, width:l, height:l
   mov    rbx,[view]
+  fastcall tip_Hide,[pop_view]
   mov    rax,[pop_view]
   mov    [rbx+VIEW.below],rax
   mov    [pop_view],rbx
@@ -348,6 +352,7 @@ func pop_Pop uses rbx rsi
 .no_hook:
   fastcall pop_Unwatch
 .hide:
+  fastcall tip_Hide,rbx
   fastcall mnu_StopWaiting,rbx
   fastcall mnu_StopRolling,rbx
   cmp    [rbx+VIEW.capture],0
@@ -357,6 +362,19 @@ func pop_Pop uses rbx rsi
 .released:
   invoke ShowWindow,[rbx+VIEW.window],SW_HIDE
   fastcall acc_NotePopup,rbx,rsi,0
+  ret
+endp
+
+; Eine Taste oder ein Klick: In keinem offenen Menü ist mehr ein Tooltip zu sehen. Zerstört: flüchtige Register
+func pop_Quiet uses rbx
+  mov    rbx,[pop_view]
+.next:
+  test   rbx,rbx
+  jz     .done
+  fastcall tip_Dismiss,rbx
+  mov    rbx,[rbx+VIEW.below]
+  jmp    .next
+.done:
   ret
 endp
 
@@ -493,7 +511,7 @@ func pop_Filter uses rbx rsi, message:i
   mov    rdx,rsi
 .inside:
   cmp    rcx,[rdx+VIEW.window]
-  je     .done
+  je     .quiet
   mov    rdx,[rdx+VIEW.below]
   test   rdx,rdx
   jnz    .inside
@@ -521,6 +539,10 @@ func pop_Filter uses rbx rsi, message:i
   fastcall pop_Close
   jmp    .swallow
 
+.quiet:
+  fastcall pop_Quiet
+  ret
+
 .context:                                        ; schickt Windows nach dem Loslassen der Menütaste
   cmp    [pop_apps],0
   jne    .close_only
@@ -532,6 +554,7 @@ func pop_Filter uses rbx rsi, message:i
   ret
 
 .system:                                         ; Alt+Pfeil bekommt die ComboBox, siehe win_OnSysKey
+  fastcall pop_Quiet
   mov    rax,[rbx+MSG.wParam]
   cmp    rax,VK_F10                              ; mit Umschalt öffnete es gleich wieder eins
   jne    .no_f10
@@ -572,6 +595,7 @@ func pop_Filter uses rbx rsi, message:i
   fastcall cmb_PopupKey,[pop_owner],[rbx+MSG.wParam]
   jmp    .sent
 .menu_key:
+  fastcall pop_Quiet
   fastcall mnu_SetCues,1
   fastcall mnu_Key,rsi,[rbx+MSG.wParam]
 .sent:

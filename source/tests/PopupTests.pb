@@ -168,6 +168,32 @@ Procedure Tip()
   ProcedureReturn AUI::TestPopup(view, 3)
 EndProcedure
 
+; Bild des Tooltips als Prüfsumme, 0 = keiner zu sehen
+Procedure TipSum()
+  Protected box.RECT
+  If Tip() = 0 : ProcedureReturn 0 : EndIf
+  GetClientRect_(Tip(), @box) : UpdateWindow_(Tip()) : Capture(Tip(), box\right, box\bottom)
+  ProcedureReturn Sum(box\right, box\bottom)
+EndProcedure
+
+; Eigenes Control mit einem Tooltip je Stelle: unter 40 "links", ab 60 "rechts daneben", dazwischen keiner.
+; Den Text setzt es nur, wenn die Maus die Stelle wechselt
+Global Part, PartSets
+Procedure.l Parts(Control.i, *Info, Event.l, Value.l, X.f, Y.f)
+  Protected now
+  If Event = AUI::#Custom_MouseMove
+    If X < 40 : now = 1 : ElseIf X >= 60 : now = 2 : EndIf
+    If now <> Part
+      Part = now : PartSets + 1
+      Select now
+        Case 0 : AUI::ControlSetTooltip(Control, "")
+        Case 1 : AUI::ControlSetTooltip(Control, "links")
+        Case 2 : AUI::ControlSetTooltip(Control, "rechts daneben")
+      EndSelect
+    EndIf
+  EndIf
+EndProcedure
+
 Define a, b, c, f, i, j, k, n, x, y, ok, error, before, thread, detail$, text$, menu2, second, area, value, mark, count, open, box.RECT, work.RECT, point.POINT, Dim H(20), Dim S(20), popup, style, start.q, events, instance
 AUI::Init() : OpenTestWindow(0, #W, #H) : SetWindowCallback(@Callback(), 0) : SetWindowsHookEx_(#WH_GETMESSAGE, @NoLeave(), 0, GetCurrentThreadId_())
 view = AUI::ViewCreate(WindowID(0), 0, 0, #Wide, #High) : window = AUI::ViewWindow(view)
@@ -290,7 +316,7 @@ CheckQuad(AUI::ViewWindow(menu), 0, "ViewWindow mit einem Menü") : CheckError(A
 CheckQuad(AUI::MenuShow(menu, b), 1, "leeres Menü") : CheckQuad(Popup(), 0, "erscheint nicht") : H(4) = AUI::MenuAdd(menu, "") : AUI::MenuShow(menu, b) : CheckQuad(Popup(), 0, "nur eine Trennlinie auch nicht") : AUI::ObjectFree(H(4))
 H(1) = AUI::MenuAdd(menu, "Öffnen" + Chr(9) + "Strg+O") : H(2) = AUI::MenuAdd(menu, "Speichern") : H(3) = AUI::MenuAdd(menu, "") : H(4) = AUI::MenuAdd(menu, "Drucken") : H(5) = AUI::MenuAdd(menu, "Beenden") : Check(Bool(H(1) And H(2) And H(3) And H(4) And H(5)), "MenuAdd")
 CheckQuad(AUI::MenuShow(menu, H(1)), 0, "an einem Menüeintrag") : CheckError(AUI::#ErrorCode_WrongType, "an einem Menüeintrag") : CheckQuad(AUI::MenuShow(menu, 4711), 0, "an einem falschen Control") : CheckError(AUI::#ErrorCode_InvalidHandle, "an einem falschen Control")
-CheckText(AUI::ControlGetText(H(1)), "Öffnen" + Chr(9) + "Strg+O", "ControlGetText") : CheckQuad(AUI::ControlSetText(H(3), "x"), 0, "eine Trennlinie hat keinen Text") : CheckError(AUI::#ErrorCode_WrongType, "eine Trennlinie hat keinen Text") : CheckQuad(AUI::ControlFocus(H(1)), 0, "ControlFocus") : CheckError(AUI::#ErrorCode_NotFocusable, "ControlFocus") : CheckQuad(AUI::ControlSetTooltip(H(1), "x"), 0, "ControlSetTooltip") : CheckError(AUI::#ErrorCode_WrongType, "ControlSetTooltip")
+CheckText(AUI::ControlGetText(H(1)), "Öffnen" + Chr(9) + "Strg+O", "ControlGetText") : CheckQuad(AUI::ControlSetText(H(3), "x"), 0, "eine Trennlinie hat keinen Text") : CheckError(AUI::#ErrorCode_WrongType, "eine Trennlinie hat keinen Text") : CheckQuad(AUI::ControlFocus(H(1)), 0, "ControlFocus") : CheckError(AUI::#ErrorCode_NotFocusable, "ControlFocus") : CheckQuad(AUI::ControlSetTooltip(H(3), "x"), 0, "eine Trennlinie nimmt keinen Tooltip") : CheckError(AUI::#ErrorCode_WrongType, "eine Trennlinie nimmt keinen Tooltip")
 before = AUI::TestCounter(0) : thread = CreateThread(@ForeignThread(), menu) : WaitThread(thread, 10000) : Check(Bool(ThreadResult = 0 And AUI::TestCounter(0) = before), "fremder Thread wird abgewiesen") : Pump() : Clicks = 0
 
 ; --- Menü: Bedienung ---
@@ -375,6 +401,27 @@ Rest(310, 110) : popup = Tip() : CheckQuad(KillTimer_(window, 1), 0, "kein Timer
 Mouse(view, #WM_MOUSEMOVE, 410, 110) : CheckQuad(IsWindowVisible_(popup), 0, "beim Nachbarn verschwindet das Fenster") : CheckQuad(AUI::TestPopup(view, 5), 1, "dort beginnt das Warten neu") : Send(#WM_TIMER, 1, 0) : CheckQuad(Tip(), popup, "dasselbe Fenster zeigt den nächsten") : Send(#WM_KEYDOWN, #VK_LEFT) : CheckQuad(IsWindowVisible_(popup), 0, "Taste versteckt das Fenster") : CheckQuad(AUI::TestPopup(view, 5), 0, "danach kommt keiner")
 Rest(310, 110) : GetClientRect_(Tip(), @box) : UpdateWindow_(Tip()) : Capture(Tip(), box\right, box\bottom) : n = 0 : For y = 1 To box\bottom - 2 : For x = 1 To box\right - 2 : If PeekL(*Image + (y * box\right + x) * 4) & $FF < $80 : If n = 0 : k = y : EndIf : n = y : EndIf : Next : Next : Check(Bool(k >= 7 And box\bottom - n >= 6 And Abs(k - (box\bottom - 1 - n)) <= 5), "Text in der Mitte der Höhe", ": " + Str(k) + " bis " + Str(n) + " von " + Str(box\bottom)) : AUI::ObjectFree(a) : AUI::ObjectFree(c) : Pump() : Clicks = 0
 
+; Ein eigenes Control mit einem Tooltip je Stelle, gesetzt in #Custom_MouseMove. Die Bilder zum Vergleich kommen von einem Button
+before = AUI::TestCounter(0) : c = AUI::ButtonCreate(view, 300, 100, 100, 30, "") : AUI::ControlSetTooltip(c, "links") : Rest(310, 80) : Rest(310, 110) : S(1) = TipSum() : AUI::ControlSetTooltip(c, "rechts daneben") : Rest(310, 80) : Rest(310, 110) : S(2) = TipSum() : AUI::ObjectFree(c) : Check(Bool(S(1) And S(2) And S(1) <> S(2)), "je Stelle: Bilder zum Vergleich")
+For i = AUI::#Role_General To AUI::#Role_List
+  text$ = "je Stelle, Rolle " + Str(i) + ": " : Rest(310, 80) : Part = 0 : PartSets = 0 : a = AUI::CustomCreate(view, 300, 100, 100, 30, "Stellen", i, @Parts(), 0)
+  If i = AUI::#Role_Progress Or i = AUI::#Role_Image Or i = AUI::#Role_Text ; nur Anzeige, die Maus geht hindurch
+    Rest(310, 110) : Rest(370, 110) : CheckQuad(PartSets, 0, text$ + "keine Maus") : CheckQuad(Tip(), 0, text$ + "kein Tooltip") : AUI::ObjectFree(a) : Continue
+  EndIf
+  Mouse(view, #WM_MOUSEMOVE, 310, 110) : CheckQuad(Tip(), 0, text$ + "erst ruht die Maus") : CheckQuad(AUI::TestPopup(view, 5), 1, text$ + "die erste Bewegung startet das Warten") : Send(#WM_TIMER, 1, 0) : CheckQuad(TipSum(), S(1), text$ + "linker Text")
+  detail$ = PlaceOf(Tip()) : Mouse(view, #WM_MOUSEMOVE, 330, 112) : CheckText(PlaceOf(Tip()), detail$, text$ + "bleibt in derselben Stelle") : CheckQuad(PartSets, 1, text$ + "nur einmal gesetzt")
+  Mouse(view, #WM_MOUSEMOVE, 370, 110) : CheckQuad(Tip(), 0, text$ + "der Wechsel schließt den alten sofort") : CheckQuad(AUI::TestPopup(view, 5), 1, text$ + "dieselbe Bewegung startet das Warten neu") : Send(#WM_TIMER, 1, 0) : CheckQuad(TipSum(), S(2), text$ + "rechter Text") : CheckText(StringField(PlaceOf(Tip()), 1, ","), "370", text$ + "an der neuen Stelle")
+  Mouse(view, #WM_MOUSEMOVE, 350, 110) : CheckQuad(Tip(), 0, text$ + "dazwischen keiner") : CheckQuad(AUI::TestPopup(view, 5), 0, text$ + "dort wartet nichts") : Rest(320, 110) : CheckQuad(TipSum(), S(1), text$ + "zurück")
+  Click(320, 110) : CheckQuad(Tip(), 0, text$ + "Klick schließt") : Rest(322, 110) : CheckQuad(Tip(), 0, text$ + "in dieser Stelle bleibt er weg") : Rest(370, 110) : CheckQuad(TipSum(), S(2), text$ + "die nächste zeigt ihren")
+  Rest(370, 80) : CheckQuad(Tip(), 0, text$ + "Maus verlässt das Control") : Rest(370, 110) : CheckQuad(TipSum(), S(2), text$ + "und kommt an dieselbe Stelle zurück") : AUI::ObjectFree(a) : CheckQuad(Tip(), 0, text$ + "freigegeben") : Pump() : Clicks = 0
+Next
+; Einmal mit dem echten Timer, und wer den Text bei jeder Bewegung setzt, schließt ihn jedes Mal
+Rest(310, 80) : Part = 0 : a = AUI::CustomCreate(view, 300, 100, 100, 30, "Stellen", AUI::#Role_General, @Parts(), 0) : Rest(310, 110) : Mouse(view, #WM_MOUSEMOVE, 370, 110) : start = ElapsedMilliseconds() : While Tip() = 0 And ElapsedMilliseconds() - start < 5000 : Pump(1) : Delay(5) : Wend : start = ElapsedMilliseconds() - start
+Check(Bool(start >= GetDoubleClickTime_() - 30 And start < GetDoubleClickTime_() + 300), "je Stelle: er kommt von selbst", ": " + Str(start) + " ms") : CheckQuad(TipSum(), S(2), "je Stelle: von selbst der richtige") : AUI::ControlSetTooltip(a, "rechts daneben") : CheckQuad(Tip(), 0, "je Stelle: auch derselbe Text schließt")
+; Nur in #Custom_MouseMove beginnt das Warten sofort. Sonst käme nach einem Klick, der den Text ändert, gleich wieder einer
+CheckQuad(AUI::TestPopup(view, 5), 0, "je Stelle: außerhalb der Prozedur wartet er auf die nächste Bewegung") : Rest(371, 110) : CheckQuad(TipSum(), S(2), "je Stelle: danach kommt er")
+AUI::ObjectFree(a) : Pump() : Clicks = 0 : CheckQuad(AUI::TestCounter(0), before, "je Stelle: kein Speicher bleibt übrig")
+
 ; --- Was sich nicht stören darf ---
 
 a = AUI::ButtonCreate(view, 150, 200, 100, 30, "rechts") : c = AUI::ButtonCreate(view, 0, 200, 50, 30, "links") : second = AUI::ViewCreate(WindowID(0), 0, #High, 300, 300) : f = AUI::ButtonCreate(second, 0, 0, 300, 300, "f")
@@ -458,7 +505,7 @@ AUI::Init() : view = AUI::ViewCreate(WindowID(0), 0, 0, 200, 200) : menu = AUI::
 AUI::Init() : before = AUI::TestCounter(0) : OpenTestWindow(1, 300, 300) : view = AUI::ViewCreate(WindowID(1), 0, 0, 200, 200) : window = AUI::ViewWindow(view) : n = AUI::TestCounter(0) - 3 : combo = AUI::ComboCreate(view, 0, 0, 100, 30) : AUI::ListAdd(combo, "A") : AUI::ControlFocus(combo) : Send(#WM_KEYDOWN, #VK_F4) : popup = Popup() : menu = AUI::MenuCreate(view) : AUI::MenuAdd(menu, "x") : Rest(10, 10)
 CloseWindow(1) : Pump() : Check(Bool(Popup() = 0 And IsWindow_(popup) = 0 And AUI::ListCount(combo) = 0 And AUI::MenuShow(menu, 0) = 0), "mit dem Fenster verschwunden") : CheckQuad(AUI::Shutdown(), 0, "danach kein Leck")
 
-CheckAllFunctions("Font,ViewSetZoom,ViewGetZoom,ViewGetFocus,Animation,Drop,Drag,ViewSetAccessKeys,ControlSetAccessible,Custom,Paint,Path,ListSetPicture,ListSetMultiSelect,MenuAddSub,MenuBar,ListSelect,ListIsSelected,ListNextSelected,Outline,Tabs,Group,NumberField,Knob,ListTextPointer,ScrollArea,Option,Board,Image,Picture,ErrorSet,Test,Row,Column,Layout,Version,Event,ViewResize,Label,Checkbox,Switch,Slider,Progress,Control,TextField,Theme,Table,ListSetData,ListGetData,Editor")
+CheckAllFunctions("ControlGetX,ControlGetY,ControlGetWidth,ControlGetHeight,ControlGetVisible,ViewEnableZoom,Font,ViewSetZoom,ViewGetZoom,ViewGetFocus,Animation,Drop,Drag,ViewSetAccessKeys,ControlSetAccessible,Custom,Paint,Path,ListSetPicture,ListSetMultiSelect,MenuAddSub,MenuBar,ListSelect,ListIsSelected,ListNextSelected,Outline,Tabs,Group,NumberField,Knob,ListTextPointer,ScrollArea,Option,Board,Image,Picture,ErrorSet,Test,Row,Column,Layout,Version,Event,ViewResize,Label,Checkbox,Switch,Slider,Progress,Control,TextField,Theme,Table,ListSetData,ListGetData,Editor")
 TestEnd()
 
 DataSection

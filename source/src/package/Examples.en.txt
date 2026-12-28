@@ -283,6 +283,10 @@ de Hängt die Aufgabe unten an die Liste an
 en Appends the task to the end of the list
 de Wie wichtig ist die neue Aufgabe?
 en How important is the new task?
+de Entfernt auch, was noch nicht erledigt ist
+en Also removes what is not done yet
+de geht auch im Menü
+en works in a menu too
 de Ohne Beschriftung daneben braucht ein Control einen Namen für Screenreader
 en Without a caption next to it, a control needs a name for screen readers
 de Wichtigkeit
@@ -458,6 +462,10 @@ de ohne Int() rundet PureBasic, dann zählt die rechte Hälfte schon zum nächst
 en without Int() PureBasic rounds, and the right half would already count as the next field
 de davon weiß AsmUI nichts
 en AsmUI knows nothing about this
+de Rot,Orange,Grün,Blau,Violett
+en Red,Orange,Green,Blue,Purple
+de jedes Feld hat seinen eigenen
+en every field has its own
 de die Ziffern wählen direkt, alles andere macht die Rolle
 en the digits select directly, the role does everything else
 de kommt genau einmal, auch beim Schließen des Fensters
@@ -468,6 +476,12 @@ de blau, grün, rot wie bei RGB()
 en blue, green, red as with RGB()
 de Verlauf: zeichnet die letzten Werte, die das Programm sammelt
 en History: draws the latest values collected by the program
+de gestrichelt die Mitte
+en the middle, dashed
+de die Fläche unter der Kurve, nach unten immer durchsichtiger
+en the area below the curve, more and more transparent towards the bottom
+de und die Kurve selbst
+en and the curve itself
 de Programm
 en Program
 de Eigene Controls
@@ -494,8 +508,8 @@ de Farbe
 en Color 
 de EigeneListe.pb - ein Adressbuch als selbst gezeichnete Liste, mit Fotos, Schriften, Suchfeld ohne Rahmen und Zoom.
 en CustomList.pb - an address book as a custom drawn list, with photos, fonts, a search field without a frame and zoom.
-de Die Personen sind erfunden, ihre Bilder zeichnet das Programm. Der Button oder die Eingabetaste in der Liste setzt ein Foto aus einer Datei ein. Strg+Plus, Strg+Minus und Strg+0 ändern den Zoom, ebenso Strg+Mausrad über der Liste.
-en The people are made up, the program draws their pictures. The button, or Enter in the list, inserts a photo from a file. Ctrl+Plus, Ctrl+Minus and Ctrl+0 change the zoom, and so does Ctrl+mouse wheel over the list.
+de Die Personen sind erfunden, ihre Bilder zeichnet das Programm. Der Button, ein Doppelklick oder die Eingabetaste in der Liste setzt ein Foto aus einer Datei ein. Strg+Plus, Strg+Minus und Strg+0 ändern den Zoom, ebenso Strg+Mausrad.
+en The people are made up, the program draws their pictures. The button, a double click or Enter in the list inserts a photo from a file. Ctrl+Plus, Ctrl+Minus and Ctrl+0 change the zoom, and so does Ctrl+mouse wheel.
 de Höhe einer Zeile
 en height of a row
 de so breit ist die Bildlaufleiste für die Maus, gezeichnet ist sie schmaler
@@ -534,8 +548,14 @@ de neben dem Griff: Er springt mit seiner Mitte zur Maus
 en outside the thumb: its center jumps to the mouse
 de Value = 1, solange die Taste unten ist, auch neben der Liste
 en Value = 1 while the button is down, also outside the list
-de wie Strg+Plus und Strg+Minus
-en like Ctrl+Plus and Ctrl+Minus
+de kommt nach dem zweiten #Custom_MouseDown
+en sent after the second #Custom_MouseDown
+de meldet #Event_Click wie die Eingabetaste
+en sends #Event_Click like the Enter key
+de mit Strg+Mausrad
+en with Ctrl+mouse wheel
+de Strg+Mausrad
+en Ctrl+mouse wheel
 de Pfeile, Pos1, Ende und Eingabetaste macht schon die Rolle
 en the role already handles arrows, Home, End and Enter
 de Daten

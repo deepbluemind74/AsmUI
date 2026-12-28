@@ -151,6 +151,7 @@ zählt die Bedienung, nicht das einzelne Pixel: AsmUI hat eigene Controls und ke
 | Flexbox, `gap`, `padding`, `flex-grow` | `RowCreate`, `ColumnCreate`, Abstand als zweites Argument, `LayoutFill` mit Rand, `grow` |
 | `overflow: auto`, Karten, Tabs | `ScrollAreaCreate`, `GroupCreate`, `TabsCreate` und `TabsAdd` |
 | Kontextmenü, Menüleiste, `title` | `MenuCreate` und `MenuShow`, `MenuBarCreate`, `ControlSetTooltip` |
+| `@font-face` | `FontFromMemory` mit einer TTF oder OTF, WOFF vorher umwandeln |
 | Dark Mode, CSS-Variablen | `ThemeSet`, `ThemeSetColor` |
 | `<canvas>`, besondere Elemente | `CustomCreate` mit eigener Zeichenprozedur, zuerst „Eigene Controls“ in der Referenz lesen |
 | Chart.js und Ähnliches | `AUIChart::Create` |

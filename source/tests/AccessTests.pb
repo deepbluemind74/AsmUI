@@ -186,6 +186,10 @@ Key(#VK_DOWN) : CheckNews("Focus Öffnen", "Pfeiltaste", #True) : CheckText(Get(
 SetWindowsHookEx_(#WH_GETMESSAGE, @NoLeave(), 0, GetCurrentThreadId_())
 n = AUI::TestCounter(3) : For i = 1 To 20 : AUI::MenuShow(menu, button) : Pump() : Key(#VK_ESCAPE) : Next : SkipNews() : i = AUI::TestCounter(3) : Check(Bool(i < n + 8), "20-mal geöffnet sammelt nichts an", ": " + Str(n) + " -> " + Str(i))
 AUI::ControlSetTooltip(button, "Schreibt alles auf die Platte") : SkipNews() : Mouse(view, #WM_MOUSEMOVE, 210, 20) : Send(#WM_TIMER, 1, 0) : CheckNews("TipOpened Schreibt alles auf die Platte", "Tooltip", #True) : CheckText(Tree(Val(Ask("window", Str(AUI::TestPopup(view, 3))))), "ToolTip Schreibt alles auf die Platte", "Tooltip") : Send(#WM_MOUSELEAVE, 0, 0) : CheckNews("TipClosed Schreibt alles auf die Platte", "Tooltip schließt", #True)
+; Am Eintrag eines Menüs ist er der Hilfetext, auch ohne die Maus
+AUI::ControlSetTooltip(item, "Holt eine Datei von der Platte") : AUI::MenuShow(menu, button) : Pump() : Delay(120) : SkipNews() : popup = Val(Ask("window", Str(AUI::TestPopup(0, 0)))) : eItem = Find("Öffnen", 0, popup) : CheckText(Get(eItem, #UIA_NamePropertyId) + "|" + Get(eItem, #UIA_HelpTextPropertyId) + "|" + Get(Find("Raster", 0, popup), #UIA_HelpTextPropertyId), "Öffnen|Holt eine Datei von der Platte|-", "Hilfetext eines Eintrags")
+SendMessage_(AUI::TestPopup(0, 0), #WM_MOUSEMOVE, 0, 40 | 15 << 16) : SendMessage_(AUI::TestPopup(0, 0), #WM_TIMER, 1, 0) : CheckNews("Focus Öffnen,TipOpened Holt eine Datei von der Platte", "Tooltip im Menü", #True) : CheckText(Tree(Val(Ask("window", Str(AUI::TestMenu(12, 1))))), "ToolTip Holt eine Datei von der Platte", "Tooltip im Menü") : CheckText(Tree(popup), "Menu[MenuItem Öffnen,Separator,MenuItem Raster,MenuItem Drucken]", "das Menü ist wie ohne ihn")
+Key(#VK_SHIFT) : CheckNews("TipClosed Holt eine Datei von der Platte", "Tooltip im Menü schließt", #True) : Key(#VK_ESCAPE) : SkipNews() : AUI::ControlSetTooltip(item, "")
 
 ; --- Oberfläche aus SVG ---
 

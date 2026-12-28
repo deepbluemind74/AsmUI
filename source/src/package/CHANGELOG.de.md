@@ -4,6 +4,18 @@
 
 Programme für eine frühere Version 1.x lassen sich mit jeder späteren unverändert übersetzen.
 
+## 1.7.0
+
+- Eigene Schriftdateien, ohne sie zu installieren: `FontFromMemory` lädt TTF, OTF und TTC aus dem Speicher, auch für Text in SVG. Neuer Fehlercode `#ErrorCode_InvalidFont`
+- Farbverläufe und gestrichelte Linien in eigenen Controls: `PathGradient`, `PathGradientRadial`, `PathGradientColor`, `PathDash`
+- Lage, Größe und Sichtbarkeit jedes Controls abfragen: `ControlGetX`, `ControlGetY`, `ControlGetWidth`, `ControlGetHeight`, `ControlGetVisible`
+- Doppelklick in eigenen Controls: `#Custom_DoubleClick`
+- Zoom einer View mit Strg+Mausrad: `ViewEnableZoom`, danach kommt `#Event_Zoom`
+- Eine View als Bild, zum Speichern und Drucken: `#WM_PRINTCLIENT` ist jetzt zugesichert und in der Referenz beschrieben
+- Tooltips für die Einträge von Menüs und Menüleisten: `ControlSetTooltip` nimmt sie jetzt an, auch gesperrte
+- Behoben im Beispiel `EigeneListe.pb`: Strg+Mausrad änderte den Zoom nicht. Ein Doppelklick wählt jetzt ein Foto
+- Behoben: Ein Tooltip, den ein eigenes Control in `#Custom_MouseMove` setzt, erschien erst nach einer weiteren Mausbewegung. So bekommt jede Stelle ihren eigenen, das Beispiel `EigeneControls.pb` zeigt es an der Farbwahl
+
 ## 1.6.1
 
 - Behoben im Beispiel `EigeneListe.pb`: Die Bildlaufleiste ließ sich mit der Maus nicht bedienen

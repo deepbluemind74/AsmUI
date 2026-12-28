@@ -73,7 +73,27 @@ Programm selbst setzt. Eine Ausnahme ist `#Event_Theme`, siehe „Hoher Kontrast
 
 ## View
 
-@FUNCTIONS ViewCreate ViewResize ViewSetZoom ViewGetZoom ViewGetFocus ViewWindow ObjectFree@
+@FUNCTIONS ViewCreate ViewResize ViewSetZoom ViewGetZoom ViewEnableZoom ViewGetFocus ViewWindow ObjectFree@
+
+### Eine View als Bild
+
+Schickt das Programm dem Fenster einer View `#WM_PRINTCLIENT`, zeichnet sie sich in ein Bild, zum Speichern oder Drucken:
+
+```purebasic
+GetClientRect_(AUI::ViewWindow(view), @innen.RECT)
+CreateImage(0, innen\right, innen\bottom, 24)
+dc = StartDrawing(ImageOutput(0))
+SendMessage_(AUI::ViewWindow(view), #WM_PRINTCLIENT, dc, #PRF_CLIENT)
+StopDrawing()
+SaveImage(0, "fenster.bmp")
+```
+
+- **Das Bild** ist genau das, was auf dem Bildschirm steht, in echten Pixeln. Es ist auch dann vollständig, wenn die View verdeckt oder
+  versteckt ist.
+- **Nicht dabei** sind Gadgets des Programms und was gerade darüber offen ist, also Menüs, Klapplisten und Tooltips. Was aus einem
+  Scrollbereich herausragt, fehlt wie auf dem Bildschirm.
+- **Drucken:** Die View vergrößert sich dabei nicht selbst. Erst in ein Bild zeichnen, dann dieses mit `DrawImage()` in der gewünschten
+  Größe auf `PrinterOutput()`.
 
 ## Controls anlegen
 
@@ -112,7 +132,7 @@ Liefert die Beschriftung oder den Inhalt des Textfelds, bei einem Fehler einen l
 
 @EXAMPLE AUI::ControlGetText@
 
-@FUNCTIONS ControlSetValue ControlGetValue ControlSetRange ControlResize ControlShow ControlEnable ControlFocus ControlSetPicture@
+@FUNCTIONS ControlSetValue ControlGetValue ControlSetRange ControlResize ControlGetX ControlGetY ControlGetWidth ControlGetHeight ControlShow ControlGetVisible ControlEnable ControlFocus ControlSetPicture@
 
 ## Schriften
 
@@ -133,7 +153,19 @@ AUI::ObjectFree(code)                                              ; der Editor 
 - **Welche Controls:** Label, Button, Checkbox, Schalter, Optionsfeld, Textfeld, Zahlenfeld und Editor. Listen, Tabellen, Reiter, Gruppenrahmen und
   Menüs bleiben bei der üblichen Schrift, `ControlSetFont` liefert dort `#ErrorCode_WrongType`.
 
-@FUNCTIONS FontCreate ControlSetFont FontTextWidth FontTextHeight@
+**Eigene Schriftdateien** lädt `FontFromMemory`, ohne sie zu installieren. Soll die Schrift in der EXE stecken, liest
+`FontFromMemory(?Schrift, ?SchriftEnde - ?Schrift, 0, 0, 0)` eine Datei, die mit `IncludeBinary` eingebunden ist.
+
+- **Name:** Jede geladene Schrift gilt bis `Shutdown()` auch unter ihrem Namen, in `FontCreate` und für Text in SVG. Sie geht vor einer
+  installierten mit demselben Namen. Es ist der Name der Familie, bei „Inter Bold“ also `Inter`.
+- **Mehrere Stärken:** Normal, fett und kursiv sind meist eigene Dateien. Alle am Anfang laden, bevor ein Control sie benutzt, dann
+  findet `FontCreate` zu jeder Stärke die richtige. Fehlt die fette Datei, macht Windows die normale künstlich fetter.
+- **Formate:** TTF, OTF und TTC, aus einer TTC gehört das Handle zur ersten Familie. Webschriften (WOFF, WOFF2) vorher umwandeln. Was
+  keine Schrift ist, ergibt `#ErrorCode_InvalidFont`.
+- **Windows:** Nötig ist Windows 10 ab Version 1703, sonst ist der Fehlercode `#ErrorCode_System`.
+- **Lizenz:** Nicht jede Schrift darf man mit einem Programm weitergeben.
+
+@FUNCTIONS FontCreate FontFromMemory ControlSetFont FontTextWidth FontTextHeight@
 
 @CONSTANTS Font@
 
@@ -345,6 +377,10 @@ Fenster mehrere Leisten, gilt die zuerst angelegte.
 
 ## Tooltip
 
+An einem Eintrag eines Menüs kann er erklären, was dieser tut oder warum er gerade gesperrt ist. Bei einem Eintrag mit Untermenü ist
+er selten zu sehen, weil das Untermenü meist vorher aufgeht. Screenreader bekommen den Tooltip als Hilfetext, auch wenn ihn die
+Maus nicht zeigt.
+
 @FUNCTIONS ControlSetTooltip@
 
 ## Textfeld
@@ -490,7 +526,7 @@ Lücken entstünden.
 gelten Schriftart, Größe, Stärke, kursiv, `letter-spacing`, `text-anchor`, `dominant-baseline`, `tspan` mit
 eigenem Platz und `text-decoration` für Striche unter, über und durch den Text. Zu beachten ist:
 
-- Fehlt die Schrift auf dem Rechner, erscheint die nächste aus `font-family`, sonst Segoe UI. Dann ist der Text
+- Fehlt die Schrift auf dem Rechner und unter denen aus `FontFromMemory`, erscheint die nächste aus `font-family`, sonst Segoe UI. Dann ist der Text
   anders breit, und `Report()` nennt die Schrift.
 - Schriften, die im SVG stecken, Text an einem Pfad und automatischer Umbruch werden nicht unterstützt.
 - Striche am Text liegen, wo die Schrift es vorgibt. Gepunktete, gewellte und doppelte erscheinen als einfacher
@@ -941,7 +977,14 @@ und dem Zoom der View wachsen.
 - **Rückgabewert:** 1 heißt „erledigt“. Bei 0 macht das Control, was zu seiner Rolle gehört. Benutzt auch die
   Rolle Mausrad oder Taste nicht, scrollt der Bereich, in dem das Control liegt. Mit `#Role_Slider` ändert das Mausrad
   den Wert, solange das Control den Fokus hat.
+- **Doppelklick:** Der zweite schnelle Klick an derselben Stelle meldet erst `#Custom_MouseDown` und gleich danach
+  `#Custom_DoubleClick`, dann `#Custom_MouseUp`. Zeit und Abstand richten sich nach Windows, der dritte Klick beginnt von vorn. Der
+  Rückgabewert ist hier gleich. Soll der Doppelklick auslösen wie die Eingabetaste, genügt `CustomClick`.
 - **Umschalt und Strg:** `GetKeyState_(#VK_SHIFT) & $8000` sagt, ob die Taste bei der Eingabe unten ist.
+- **Tooltip je Stelle:** `ControlSetTooltip` in `#Custom_MouseMove` aufrufen, wenn die Maus die Stelle wechselt, mit leerem
+  Text, wo es keinen geben soll. Nicht bei jeder Bewegung: Auch derselbe Text schließt den Tooltip, der gerade zu sehen ist.
+  Rollen, die nur anzeigen (`#Role_Progress`, `#Role_Image`, `#Role_Text`), bekommen keine Maus.
+  `examples\Deutsch\EigeneControls.pb` zeigt es an der Farbwahl.
 - **Eigene Daten:** Mit `AllocateStructure()` bekommt jedes Control seine eigenen, `Info` ist der Zeiger darauf.
   Freigeben mit `FreeStructure(*Info)` bei `#Custom_Free`: Diese Nachricht kommt genau einmal, auch wenn der
   Benutzer nur das Fenster schließt. Das Handle gilt dann nicht mehr.
@@ -1044,6 +1087,22 @@ AUI::PathStroke(RGB(255, 255, 255), 2)
 @CONSTANTS Text@
 
 @FUNCTIONS PathMove PathLine PathCurve PathArc PathClose PathFill PathStroke@
+
+**Farbverläufe und Striche** gehören zum Pfad wie seine Linien und stehen vor `PathFill` oder `PathStroke`. Ein Verlauf gilt für den
+nächsten dieser beiden Aufrufe, ein Muster aus Strichen für das nächste `PathStroke`. Danach ist er verbraucht.
+
+```purebasic
+; eine Fläche, die nach unten verschwindet, mit gestricheltem Rand
+AUI::PathMove(10, 60) : AUI::PathLine(40, 20) : AUI::PathLine(90, 60) : AUI::PathClose()
+AUI::PathGradient(0, 20, 0, 60, RGBA(0, 103, 192, 1))
+AUI::PathFill(RGB(0, 103, 192))
+AUI::PathDash(6, 3, 0)
+AUI::PathStroke(RGB(0, 62, 115), 2)
+```
+
+Weil eine Deckkraft von 0 wie `RGB()` zählt, endet ein Verlauf ins Durchsichtige mit einer Deckkraft von 1. Zu sehen ist sie nicht.
+
+@FUNCTIONS PathGradient PathGradientRadial PathGradientColor PathDash@
 
 ## Diagramme
 
@@ -1448,6 +1507,7 @@ AUI::ControlSetText(status, "Gespeichert") ; wird vorgelesen
 
 **Mausrad.** Slider, Drehregler, Zahlenfeld und eine zugeklappte ComboBox ändern ihren Wert, wenn sie den Fokus haben und die
 Maus über ihnen steht. Ohne Fokus scrollt der Bereich, in dem sie liegen: So verstellt niemand beim Scrollen aus Versehen etwas.
+Mit Strg ändert es den Zoom der ganzen View, wenn das Programm es mit `ViewEnableZoom` erlaubt. Sonst bekommt es das Fenster des Programms.
 
 **Alt+Buchstabe.** In Menüs wirkt ein `&` immer. Für Buttons und andere Beschriftungen schaltet das Programm es je View
 ein:

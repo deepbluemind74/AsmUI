@@ -49,6 +49,7 @@ WIN_RECTS   = 16                                 ; so viele Rechtecke werden ein
 WIN_ZOOM    = 100                                ; VIEW.zoom ohne Vergrößerung
 WIN_ZOOM_MIN = 25
 WIN_ZOOM_MAX = 400
+WIN_ZOOM_STEP = 10                               ; je Raste mit Strg+Mausrad
 WIN_DPI     = 96*WIN_ZOOM                        ; VIEW.dpi, bei der eine logische Einheit ein Pixel ist
 WIN_MAX     = 1 shl 26                           ; größte Koordinate in Pixeln, ab 2^27 zeichnet Windows nicht mehr
 WIN_MSG_TAB = WM_USER+1                          ; Tab innerhalb der View, wParam = 1 rückwärts, dazu 2 mit Strg
@@ -115,6 +116,8 @@ struct VIEW
   drops    dd ?                                  ; AUI_DROP_...: nimmt sie selbst an
   screen   dd ?                                  ; DPI des Bildschirms, nach ihr richten sich Lage und Größe der View
   zoom     dd ?                                  ; Prozent, ein Aufklappfenster hat dieselben Werte
+  zooming  dd ?                                  ; 1 = Strg+Mausrad ändert zoom, siehe ViewEnableZoom
+  zoom_rest dd ?                                 ; Rest des Mausrads dabei, siehe win_WheelStep
            dd ?
 ends
 
@@ -203,19 +206,26 @@ api ViewSetZoom:l uses rbx, view:i, percent:l
   mov    rbx,rax
   test   rax,rax
   jz     .failed
-  mov    eax,[percent]
-  mov    ecx,WIN_ZOOM_MIN
-  cmp    eax,ecx
-  cmovl  eax,ecx
-  mov    ecx,WIN_ZOOM_MAX
-  cmp    eax,ecx
-  cmovg  eax,ecx
-  cmp    eax,[rbx+VIEW.zoom]
-  je     .done
-  fastcall win_SetDpi,rbx,[rbx+VIEW.screen],eax
-  fastcall lay_FillAll,rbx
-  fastcall win_Rehover,rbx                       ; unter der Maus liegt jetzt etwas anderes
-.done:
+  fastcall win_SetZoom,rbx,[percent]
+  mov    eax,1
+.failed:
+  ret
+endp
+
+; Lässt den Benutzer den Zoom der View mit Strg+Mausrad ändern (on <> 0), am Anfang ist es aus. Eine Raste ändert ihn um
+; 10 Prozent, die Grenzen sind die von ViewSetZoom. Danach kommt #Event_Zoom mit der View in EventData(), dort ordnet das
+; Programm neu an, was nicht in einem Layout liegt. Es gilt überall in der View, auch über einem eigenen Control.
+; Ausgeschaltet bekommt das Fenster des Programms #WM_MOUSEWHEEL.
+; Ausgabe: 1, bei Fehler 0
+api ViewEnableZoom:l, view:i, on:l
+  fastcall win_Get,[view]
+  test   rax,rax
+  jz     .failed
+  xor    ecx,ecx
+  cmp    [on],0
+  setne  cl
+  mov    [rax+VIEW.zooming],ecx
+  mov    [rax+VIEW.zoom_rest],0
   mov    eax,1
 .failed:
   ret
@@ -533,6 +543,28 @@ func win_SyncDpi, popup:i, view:i
   ret
 endp
 
+; Der Kern von ViewSetZoom. Ausgabe: eax = 1, wenn sich etwas geändert hat, sonst 0, zerstört: flüchtige Register
+func win_SetZoom uses rbx, view:i, percent:l
+  mov    rbx,[view]
+  mov    eax,[percent]
+  mov    ecx,WIN_ZOOM_MIN
+  cmp    eax,ecx
+  cmovl  eax,ecx
+  mov    ecx,WIN_ZOOM_MAX
+  cmp    eax,ecx
+  cmovg  eax,ecx
+  cmp    eax,[rbx+VIEW.zoom]
+  je     .same
+  fastcall win_SetDpi,rbx,[rbx+VIEW.screen],eax
+  fastcall lay_FillAll,rbx
+  fastcall win_Rehover,rbx                       ; unter der Maus liegt jetzt etwas anderes
+  mov    eax,1
+  ret
+.same:
+  xor    eax,eax
+  ret
+endp
+
 ; Stellt View und Controls auf eine andere Skalierung um.
 ; Eingabe: screen = DPI des Bildschirms, zoom = Prozent, zerstört: flüchtige Register
 func win_SetDpi uses rbx rsi, view:i, screen:l, zoom:l
@@ -685,7 +717,7 @@ func win_Prepare uses rbx, view:i
   ret
 endp
 
-; Zeichnet alles in einen fremden Gerätekontext, zum Beispiel für PrintWindow
+; Zeichnet alles in einen fremden Gerätekontext, zum Beispiel für PrintWindow. Referenz.md sichert es zu
 func win_OnPrint uses rbx, view:i, message:l, wparam:i, lparam:i
   locals
     .rect RECT
@@ -1042,6 +1074,7 @@ func win_OnMouseMove uses rbx, view:i, message:l, wparam:i, lparam:i
   mov    rcx,[rbx+VIEW.hover]
   test   rcx,rcx
   jz     .done
+  mov    [tip_glide],rbx                         ; ein neuer Tooltip beginnt sofort zu warten
 .send:
   mov    r10,rcx
   fastcall cst_Is,rcx
@@ -1051,6 +1084,7 @@ func win_OnMouseMove uses rbx, view:i, message:l, wparam:i, lparam:i
   movsx  r9,word [lparam+2]
   fastcall wgt_Send,r10,WGT_ON_GLIDE,r8,r9
 .done:
+  mov    [tip_glide],0                           ; die View gibt es hier vielleicht nicht mehr
   xor    eax,eax
   ret
 endp
@@ -1378,8 +1412,8 @@ func win_CancelCapture uses rbx, view:i
 endp
 
 ; Mausrad: Das Control unter der Maus oder einer der Scrollbereiche, in denen es liegt, benutzt es,
-; sonst bekommt es das übergeordnete Fenster. Mit Strg vergrößern Programme üblicherweise, das bleibt
-; ihnen überlassen. Mit Umschalt oder als WM_MOUSEHWHEEL scrollt es waagerecht; geht das nirgends, zählt es mit
+; sonst bekommt es das übergeordnete Fenster. Mit Strg ändert es den Zoom, wenn das Programm das mit ViewEnableZoom
+; erlaubt, sonst bleibt es ihm überlassen. Mit Umschalt oder als WM_MOUSEHWHEEL scrollt es waagerecht; geht das nirgends, zählt es mit
 ; Umschalt wie ohne.
 func win_OnWheel uses rbx rsi, view:i, message:l, wparam:i, lparam:i
   locals
@@ -1390,7 +1424,7 @@ func win_OnWheel uses rbx rsi, view:i, message:l, wparam:i, lparam:i
   mov    rbx,[view]
   fastcall tip_Dismiss,rbx
   test   dword [wparam],MK_CONTROL
-  jnz    .unused
+  jnz    .zoom
   movsx  eax,word [lparam]
   mov    [.point.x],eax
   movsx  eax,word [lparam+2]
@@ -1439,6 +1473,34 @@ func win_OnWheel uses rbx rsi, view:i, message:l, wparam:i, lparam:i
   je     .used
   movsx  edx,word [wparam+2]
   fastcall mnu_OnWheel,rbx,edx,[.point.x],[.point.y]
+  jmp    .used
+.zoom:
+  cmp    [message],WM_MOUSEHWHEEL
+  je     .unused
+  cmp    [rbx+VIEW.zooming],0
+  je     .unused
+  cmp    [rbx+VIEW.capture],0
+  jne    .used
+  movsx  edx,word [wparam+2]
+  fastcall win_WheelStep,addr rbx+VIEW.zoom_rest,edx,1
+  mov    ecx,eax                                 ; Rasten nach unten
+  test   ecx,ecx
+  jz     .used
+  mov    eax,[rbx+VIEW.zoom]
+  js     .larger
+  add    eax,WIN_ZOOM_STEP-1                     ; von 125 % aus nach unten 120, nach oben 130
+.larger:
+  cdq
+  mov    r8d,WIN_ZOOM_STEP
+  idiv   r8d
+  sub    eax,ecx
+  imul   eax,eax,WIN_ZOOM_STEP
+  fastcall win_SetZoom,rbx,eax
+  test   eax,eax
+  jz     .used
+  cmp    [wgt_callback],0
+  je     .used
+  fastcall [wgt_callback],[rbx+VIEW.parent],AUI_EVENT_ZOOM,[rbx+OBJECT.handle]
 .used:
   xor    eax,eax
   ret

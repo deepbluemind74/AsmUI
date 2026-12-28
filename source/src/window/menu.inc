@@ -493,6 +493,7 @@ func mnu_Scroll uses rbx, menu:i, roll:l
   test   eax,eax
   jz     .still
   fastcall pop_CloseAbove,rbx
+  fastcall tip_Hide,rbx                          ; unter der Maus liegt gleich ein anderer Eintrag
   mov    edx,[rbx+VIEW.roll]
   mov    eax,[roll]
   mov    [rbx+VIEW.roll],eax
@@ -1116,6 +1117,9 @@ func mnu_OnWheel uses rbx, menu:i, delta:l, x:l, y:l
   mov    [rbx+VIEW.mouse_y],r8d
   fastcall win_UpdateHover,rbx,edx,r8d
   fastcall mnu_Moved,rbx
+  cmp    [rbx+VIEW.tracking],0                   ; sonst erfährt niemand, wann die Maus das Menü verlässt
+  je     .done
+  fastcall tip_Update,rbx
 .done:
   ret
 endp

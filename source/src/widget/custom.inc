@@ -37,6 +37,7 @@ AUI_CUSTOM_RIGHT_UP     = 12                     ; losgelassen, Value wie bei #C
 AUI_CUSTOM_MENU         = 13                     ; Kontextmenü gewünscht: Value = 0 mit der Maus, 1 mit der Tastatur
 AUI_CUSTOM_ROW          = 14                     ; nur #Role_List: Was steht in Zeile Value? Die Antwort gibt CustomRow()
 AUI_CUSTOM_ROW_SHOW     = 15                     ; nur #Role_List: Zeile Value soll in den sichtbaren Teil rollen
+AUI_CUSTOM_DOUBLE_CLICK = 16                     ; Doppelklick mit links, kommt nach dem zweiten #Custom_MouseDown
 
 ; Zustand von CustomState
 AUI_STATE_HOVER    = 1                           ; die Maus steht darüber
@@ -81,6 +82,7 @@ struct CUSTOM
   row_text dq ?                                  ; Text der letzten Antwort auf AUI_CUSTOM_ROW oder 0, siehe cst_Ask
   rows     dd ?                                  ; Zahl der Zeilen, nur bei CTL_ROWS
            dd ?
+  clicks   CLICKS
 ends
 
 ; Eine Antwort von CustomRow, sie liegt auf dem Stack von cst_Ask
@@ -750,7 +752,40 @@ func cst_Local, control:i, x:l, y:l
 endp
 
 ; WGTCLASS.event. Liefert auch dann 1, wenn es das Control nicht mehr gibt: Dann ist nichts mehr zu tun
-func cst_Event uses rbx rsi rdi, control:i, event:l, a:i, b:i
+func cst_Event uses rbx rsi, control:i, event:l, a:i, b:i
+  mov    rbx,[control]
+  cmp    [event],WGT_ON_RIGHTDOWN
+  je     .other
+  cmp    [event],WGT_ON_DOWN
+  jne    .pass
+  fastcall wgt_CountClick,addr rbx+CUSTOM.clicks,dword [a],dword [b]
+  cmp    eax,2
+  jne    .pass
+  mov    [rbx+CUSTOM.clicks.count],0             ; ein dritter Klick beginnt von vorn
+  mov    rsi,[rbx+OBJECT.handle]
+  fastcall cst_Input,rbx,[event],[a],[b]
+  fastcall wgt_Get,rsi                           ; seine Prozedur darf es dabei freigeben
+  test   rax,rax
+  jz     .used
+  mov    rbx,rax
+  test   [rbx+WIDGET.flags],WGT_PRESSED          ; ein Dialog oder eine Sperre hat den Klick abgebrochen
+  jz     .used
+  fastcall cst_Local,rbx,dword [a],dword [b]
+  movd   r10d,xmm0
+  movd   r11d,xmm1
+  fastcall cst_Call,rbx,AUI_CUSTOM_DOUBLE_CLICK,1,r10d,r11d,0
+.used:
+  mov    eax,1
+  ret
+.other:                                          ; zwei verschiedene Tasten sind kein Doppelklick
+  mov    [rbx+CUSTOM.clicks.count],0
+.pass:
+  fastcall cst_Input,rbx,[event],[a],[b]
+  ret
+endp
+
+; Der Rest von cst_Event
+func cst_Input uses rbx rsi rdi, control:i, event:l, a:i, b:i
   mov    rbx,[control]
   mov    eax,[event]
   mov    edi,1                                   ; edi = Value, esi = Nachricht an die Prozedur
@@ -1065,6 +1100,8 @@ func cst_Render uses rbx rdi, control:i
   mov    [rbx+CUSTOM.drawing],0
   fastcall drw_PathFree,addr .tape.path
   fastcall drw_PathFree,addr .tape.own
+  fastcall mem_Free,[.tape.stops.data]
+  fastcall mem_Free,[.tape.dashes.data]
   fastcall fnt_Release,[.tape.font]
   mov    rcx,[.tape.first]
   test   edi,edi

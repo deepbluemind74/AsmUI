@@ -107,6 +107,7 @@ $variants = @(
     @{ Test = 'ScrollTests'; Suffix = '';     Title = '';                            Options = '/DPIWINDOWAWARE' }
     @{ Test = 'ZoomTests'; Suffix = '';       Title = '';                            Options = '/DPIWINDOWAWARE' }
     @{ Test = 'FontTests'; Suffix = '';       Title = '';                            Options = '/DPIWINDOWAWARE' }
+    @{ Test = 'EmbedTests'; Suffix = '';      Title = '';                            Options = '/DPIWINDOWAWARE' }
     @{ Test = 'FrameTests'; Suffix = '';      Title = '';                            Options = '/DPIWINDOWAWARE' }
     @{ Test = 'MixTests'; Suffix = '';        Title = '';                            Options = '/DPIWINDOWAWARE' }
     @{ Test = 'PhotoTests'; Suffix = '';      Title = '';                            Options = '/DPIWINDOWAWARE' }
@@ -122,8 +123,11 @@ $variants = @(
     @{ Test = 'PopupTests'; Suffix = '';      Title = '';                            Options = '/DPIWINDOWAWARE' }
     @{ Test = 'MenuTests'; Suffix = '';       Title = '';                            Options = '/DPIWINDOWAWARE' }
     @{ Test = 'MenuScrollTests'; Suffix = ''; Title = '';                            Options = '/DPIWINDOWAWARE' }
+    @{ Test = 'MenuTipTests'; Suffix = '';    Title = '';                            Options = '/DPIWINDOWAWARE' }
     @{ Test = 'LetterTests'; Suffix = '';     Title = '';                            Options = '/DPIWINDOWAWARE' }
     @{ Test = 'CustomTests'; Suffix = '';     Title = '';                            Options = '/DPIWINDOWAWARE' }
+    @{ Test = 'ViewTests'; Suffix = '';       Title = '';                            Options = '/DPIWINDOWAWARE' }
+    @{ Test = 'PathStyleTests'; Suffix = '';  Title = '';                            Options = '/DPIWINDOWAWARE' }
     @{ Test = 'CustomMouseTests'; Suffix = ''; Title = '';                           Options = '/DPIWINDOWAWARE' }
     @{ Test = 'RowTests'; Suffix = '';        Title = '';                            Options = '/DPIWINDOWAWARE' }
     @{ Test = 'ChartTests'; Suffix = '';     Title = '';                             Options = '/DPIWINDOWAWARE' }

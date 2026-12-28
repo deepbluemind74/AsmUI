@@ -1,4 +1,4 @@
-# AsmUI 1.6.1 – Reference
+# AsmUI 1.7.0 – Reference
 
 AsmUI draws modern controls in ordinary PureBasic windows. It is linked into your program, no DLL is needed. Requirements: PureBasic 6.50 x64 with the ASM or C backend, Windows 10 or later. For C, C# and other languages there are `asmui.dll` and `asmui_svg.dll`, see "Other languages".
 
@@ -71,6 +71,7 @@ If a function fails, it returns 0 and `AUI::LastError()` gives the reason. A wro
 | `#ErrorCode_WrongVersion` | asmui_svg.dll and asmui.dll come from different versions |
 | `#ErrorCode_InvalidPicture` | not a picture that can be read, or cut off |
 | `#ErrorCode_NotAsked` | CustomRow() only works during #Custom_Row |
+| `#ErrorCode_InvalidFont` | not a font that can be read, or cut off |
 
 ## Events
 
@@ -82,7 +83,7 @@ If a function fails, it returns 0 and `AUI::LastError()` gives the reason. A wro
 | `#Event_Change` | the user changed a value or text |
 | `#Event_Theme` | Windows has different colors, EventData() is a view |
 | `#Event_Sort` | the user sorted a table |
-| `#Event_Zoom` | the user zoomed or moved a chart |
+| `#Event_Zoom` | the user zoomed or moved a chart or changed the zoom of a view |
 | `#Event_Close` | the user wants to close a page, EventData() is the page |
 | `#Event_Move` | the user moved a tab, EventData() is its page |
 | `#Event_Drop` | the user dropped something, EventData() is the target |
@@ -202,6 +203,23 @@ AUI::ViewSetZoom(view, 125)                      ; everything in the view a quar
 AUI::ViewSetZoom(view, AUI::ViewGetZoom(view) - 25) ; one step smaller, for example for Ctrl and minus
 ```
 
+### ViewEnableZoom
+
+`Result.l = AUI::ViewEnableZoom(view.i, on.l)`
+
+Lets the user change the zoom of the view with Ctrl+mouse wheel (on <> 0); initially this is off. One notch changes it by 10 percent, the limits are those of ViewSetZoom. Afterwards #Event_Zoom is sent with the view in EventData(); there the program rearranges whatever is not in a layout. It applies everywhere in the view, also above a custom control. When it is off, the window of the program receives #WM_MOUSEWHEEL.
+
+**Returns:** 1, or 0 on error
+
+```purebasic
+AUI::ViewEnableZoom(view, #True)                 ; Ctrl+mouse wheel enlarges and shrinks
+
+; in the main loop
+If EventType() = AUI::#Event_Zoom And EventData() = view
+  Debug AUI::ViewGetZoom(view)                   ; now arrange whatever is not in a layout
+EndIf
+```
+
 ### ViewGetFocus
 
 `Result.i = AUI::ViewGetFocus(view.i)`
@@ -243,6 +261,23 @@ Frees a view with all its controls, or a single control. When the program closes
 hint = AUI::LabelCreate(view, 20, 20, 200, 24, "Only visible briefly", AUI::#Label_Left)
 AUI::ObjectFree(hint)
 ```
+
+### A view as a picture
+
+If the program sends `#WM_PRINTCLIENT` to the window of a view, the view draws itself into an image, for saving or printing:
+
+```purebasic
+GetClientRect_(AUI::ViewWindow(view), @inner.RECT)
+CreateImage(0, inner\right, inner\bottom, 24)
+dc = StartDrawing(ImageOutput(0))
+SendMessage_(AUI::ViewWindow(view), #WM_PRINTCLIENT, dc, #PRF_CLIENT)
+StopDrawing()
+SaveImage(0, "fenster.bmp")
+```
+
+- **The image** is exactly what is on the screen, in real pixels. It is complete even if the view is covered or hidden.
+- **Not included** are gadgets of the program and whatever is open above the view, that is menus, drop-down lists and tooltips. Whatever extends beyond a scroll area is missing, as on the screen.
+- **Printing:** The view does not enlarge itself. First draw into an image, then draw that image in the desired size to `PrinterOutput()` with `DrawImage()`.
 
 ## Creating controls
 
@@ -536,6 +571,54 @@ Changes position and size within the view. Whatever is in a layout gets its plac
 AUI::ControlResize(save, 20, 80, 200, 40)
 ```
 
+### ControlGetX
+
+`Result.l = AUI::ControlGetX(control.i)`
+
+Horizontal position of a control, counted as for ControlResize: from the corner of the view or of whatever it lies in, that is the scroll area, the page or the group frame. What counts is where it currently is, even if a layout put it there. Zoom and scrolling do not change it.
+
+**Result:** x, 0 on error
+
+```purebasic
+AUI::ControlResize(save, AUI::ControlGetX(save) + 10, AUI::ControlGetY(save), 120, 34) ; a bit to the right
+```
+
+### ControlGetY
+
+`Result.l = AUI::ControlGetY(control.i)`
+
+Vertical position of a control, otherwise like ControlGetX.
+
+**Result:** y, 0 on error
+
+```purebasic
+unten = AUI::ControlGetY(save) + AUI::ControlGetHeight(save) ; below that there is space again
+```
+
+### ControlGetWidth
+
+`Result.l = AUI::ControlGetWidth(control.i)`
+
+Width of a control, even if a layout determines it.
+
+**Returns:** width, or 0 on error
+
+```purebasic
+AUI::ControlResize(name, 20, 20, AUI::ControlGetWidth(save), 30)       ; as wide as the button
+```
+
+### ControlGetHeight
+
+`Result.l = AUI::ControlGetHeight(control.i)`
+
+Height of a control, otherwise like ControlGetWidth.
+
+**Returns:** height, or 0 on error
+
+```purebasic
+Debug AUI::ControlGetHeight(save)
+```
+
 ### ControlShow
 
 `Result.l = AUI::ControlShow(control.i, visible.l)`
@@ -547,6 +630,18 @@ Shows (visible <> 0) or hides a control. In a layout the others move up. It does
 ```purebasic
 AUI::ControlShow(error, #False)                  ; hide
 AUI::ControlShow(error, #True)                   ; show again
+```
+
+### ControlGetVisible
+
+`Result.l = AUI::ControlGetVisible(control.i)`
+
+Tells whether a control is visible. Whether it is currently scrolled out of sight or covered does not count. For the page of a tab, 1 means that it is selected.
+
+**Result:** 1 = visible; 2 = not hidden itself, but it lies on a page or in an area that is not visible; 0 = hidden with ControlShow, also on error
+
+```purebasic
+AUI::ControlShow(error, Bool(AUI::ControlGetVisible(error) = 0))       ; toggle
 ```
 
 ### ControlEnable
@@ -604,19 +699,49 @@ AUI::ObjectFree(code)                                              ; the editor 
 - **Missing fonts:** If the font does not exist on the computer, Windows uses another one, without an error. Characters missing from a font, such as emoji, come from another font, as everywhere in Windows.
 - **Which controls:** label, button, checkbox, switch, radio button, text field, number field and editor. Lists, tables, tabs, group frames and menus keep the usual font; `ControlSetFont` returns `#ErrorCode_WrongType` there.
 
+**Font files of your own** are loaded by `FontFromMemory` without installing them. To embed the font in the EXE, `FontFromMemory(?Font, ?FontEnd - ?Font, 0, 0, 0)` reads a file included with `IncludeBinary`.
+
+- **Name:** Until `Shutdown()`, every loaded font can also be used by its name, in `FontCreate` and for text in SVG. It takes precedence over an installed one with the same name. The name is that of the family, so for "Inter Bold" it is `Inter`.
+- **Several weights:** Regular, bold and italic are usually separate files. Load all of them at the start, before a control uses them; `FontCreate` then finds the right one for every weight. If the bold file is missing, Windows makes the regular one artificially bolder.
+- **Formats:** TTF, OTF and TTC; for a TTC the handle belongs to the first family. Convert web fonts (WOFF, WOFF2) beforehand. Anything that is not a font gives `#ErrorCode_InvalidFont`.
+- **Windows:** Windows 10 version 1703 or later is required, otherwise the error code is `#ErrorCode_System`.
+- **License:** Not every font may be distributed with a program.
+
 ### FontCreate
 
 `Result.i = AUI::FontCreate(family.s, weight.l, spacing.f, flags.l)`
 
 Creates a font for PaintSetFont and ControlSetFont. Its size is given only there, so one font is enough for all sizes. It may be freed with ObjectFree() as soon as it has been set: whatever uses it keeps it.
 
-**Parameters:** family = name such as "Consolas", empty = font of the controls; if it is missing on the computer, Windows uses another one. weight = 1 to 999, 400 = normal, 700 = bold, 0 = 400; spacing = extra space after each character, may be negative, 0 = none; flags = AUI::#Font_... or 0
+**Parameters:** family = name such as "Consolas", empty = font of the controls; the fonts from FontFromMemory() are searched first, then the installed ones. If it is missing everywhere, Windows uses another one. weight = 1 to 999, 400 = normal, 700 = bold, 0 = 400; spacing = extra space after each character, may be negative, 0 = none; flags = AUI::#Font_... or 0
 
 **Returns:** handle, or 0 on error
 
 ```purebasic
 clock = AUI::FontCreate("Segoe UI", 600, 0.5, AUI::#Font_Tabular) ; semibold, slightly spaced, the digits do not jump
 AUI::ControlSetFont(AUI::LabelCreate(view, 20, 20, 120, 40, "12:59:31", 0), clock, 24)
+```
+
+### FontFromMemory
+
+`Result.i = AUI::FontFromMemory(memory.i, size.l, weight.l, spacing.f, flags.l)`
+
+Loads a font from memory, for example from IncludeBinary or ReadFile(), and creates it like FontCreate(). Nothing is installed, no other program sees it. Afterwards FontCreate() and text in SVG also find it by its name, before an installed one. The memory may be freed immediately.
+
+**Parameters:** memory = address of a file in TTF, OTF or TTC format, size = its length in bytes; weight = 1 to 999, 0 = as in the file; spacing and flags as for FontCreate(), an italic file stays italic without #Font_Italic
+
+**Returns:** handle, or 0 on error
+
+```purebasic
+file = ReadFile(#PB_Any, "hausschrift.ttf")
+If file
+  *record = AllocateMemory(Lof(file))
+  ReadData(file, *record, MemorySize(*record))
+  CloseFile(file)
+  font = AUI::FontFromMemory(*record, MemorySize(*record), 0, 0, 0)
+  FreeMemory(*record)                            ; AsmUI has a copy
+  AUI::ControlSetFont(label, font, 20)
+EndIf
 ```
 
 ### ControlSetFont
@@ -1463,11 +1588,13 @@ quit = AUI::MenuAdd(file, "E&xit")
 
 ## Tooltip
 
+On a menu item it can explain what the item does or why it is currently disabled. On an item with a submenu it is rarely seen, because the submenu usually opens first. Screen readers receive the tooltip as help text, even if the mouse does not show it.
+
 ### ControlSetTooltip
 
 `Result.l = AUI::ControlSetTooltip(control.i, text.s)`
 
-Gives a control a tooltip. It appears when the mouse rests on the control, even if the control is disabled, and disappears on every click and key press. Long texts wrap, Chr(10) starts a new line. There is none for rows, columns, scroll areas, group frames, menu bars, menu items and what TabsCreate returns; the page of a tab accepts it for that tab.
+Gives a control a tooltip. It appears when the mouse rests on the control, even if the control is disabled, and disappears on every click and key press. Long texts wrap, Chr(10) starts a new line. There is none for rows, columns, scroll areas, group frames, menu bars, separators and what TabsCreate returns; the page of a tab accepts it for that tab. Items of menus and menu bars can have one; when the submenu of an item opens, the tooltip disappears. When called in #Custom_MouseMove, every spot of a custom control can have its own.
 
 **Parameters:** text = hint, empty = none
 
@@ -1779,7 +1906,7 @@ Supported are all basic shapes and paths, groups, `use` and `symbol`, `transform
 
 **Text** in the drawing becomes a shape like any other: rotation, gradients and strokes work. Font family, size, weight, italic, `letter-spacing`, `text-anchor`, `dominant-baseline`, `tspan` with its own position and `text-decoration` for lines under, over and through the text are applied. Please note:
 
-- If the font is missing on the computer, the next one from `font-family` appears, otherwise Segoe UI. The text then has a different width, and `Report()` names the font.
+- If the font is missing on the computer and among those from `FontFromMemory`, the next one from `font-family` appears, otherwise Segoe UI. The text then has a different width, and `Report()` names the font.
 - Fonts embedded in the SVG, text on a path and automatic wrapping are not supported.
 - Lines on text are placed where the font specifies. Dotted, wavy and double ones appear as a single line; a custom thickness or offset does not apply. `Report()` lists both.
 - Very small type looks slightly softer than that of a label.
@@ -2591,10 +2718,13 @@ The procedure receives the handle, your own value `Info`, the message, and in ad
 | `#Custom_Menu` | context menu wanted: Value = 0 with the mouse, 1 with the keyboard |
 | `#Custom_Row` | #Role_List only: what is in row Value? CustomRow() gives the answer |
 | `#Custom_RowShow` | #Role_List only: row Value should be scrolled into the visible part |
+| `#Custom_DoubleClick` | double click with the left button, sent after the second #Custom_MouseDown |
 
 - **Right mouse button:** To open a context menu, `#Custom_Menu` is sufficient; this message also comes with the menu key and Shift+F10. If you want to drag something with the right button, return 1 for `#Custom_RightDown`: the mouse then belongs to the control until `#Custom_RightUp` or `#Custom_MouseCancel` is sent. `Value` of `#Custom_MouseMove` stays 0 meanwhile. If the procedure uses none of this, the program's window receives `#WM_CONTEXTMENU` as everywhere else.
 - **Return value:** 1 means "handled". On 0 the control does what belongs to its role. If the role does not use the mouse wheel or key either, the area containing the control scrolls. With `#Role_Slider` the mouse wheel changes the value while the control has the focus.
+- **Double click:** The second quick click at the same spot sends `#Custom_MouseDown` first and right after it `#Custom_DoubleClick`, then `#Custom_MouseUp`. Time and distance follow the Windows settings; the third click starts over. The return value does not matter here. If the double click is to act like the Enter key, `CustomClick` is enough.
 - **Shift and Ctrl:** `GetKeyState_(#VK_SHIFT) & $8000` tells whether the key is down during input.
+- **A tooltip for each spot:** Call `ControlSetTooltip` in `#Custom_MouseMove` when the mouse moves to another spot, with an empty text where there should be none. Do not call it on every movement: even the same text closes the tooltip that is showing. The roles that only display (`#Role_Progress`, `#Role_Image`, `#Role_Text`) receive no mouse input. `examples\English\CustomControls.pb` shows it with the color picker.
 - **Your own data:** With `AllocateStructure()` every control gets its own, `Info` is the pointer to it. Free it with `FreeStructure(*Info)` on `#Custom_Free`: this message comes exactly once, even if the user just closes the window. The handle is no longer valid then.
 - **Freeing:** The procedure may free any control, including its own, and even close the window. Only `Shutdown()` does not work there, the error code is then `#ErrorCode_Busy`.
 - **Dialogs:** `MessageRequester()` and the file requesters also work in the procedure, a loop with `WaitWindowEvent()` does not: PureBasic does not allow that in any callback. The program therefore opens a dialog window of its own in its main loop, when the event of the control arrives there.
@@ -3092,7 +3222,7 @@ AUI::PathStroke(RGB(0, 0, 0), 1)
 
 Fills the path. Open parts count as closed.
 
-**Parameters:** color as for PaintBox
+**Parameters:** color as for PaintBox, after PathGradient the start of the gradient
 
 **Returns:** 1, or 0 on error
 
@@ -3106,9 +3236,9 @@ AUI::PathFill(RGBA(0, 103, 192, 128))            ; half transparent
 
 `Result.l = AUI::PathStroke(color.l, width.f)`
 
-Draws the path as a line with round corners and ends.
+Draws the path as a line with round corners and ends. Dashes from PathDash have straight ends.
 
-**Parameters:** color as for PaintBox, width = thickness
+**Parameters:** color as for PaintBox, after PathGradient the start of the gradient; width = thickness
 
 **Returns:** 1, or 0 on error
 
@@ -3116,6 +3246,89 @@ Draws the path as a line with round corners and ends.
 ; an arc as on a speedometer, depending on the value
 AUI::PathArc(40, 40, 32, -120, 240 * AUI::ControlGetValue(Control) / 100)
 AUI::PathStroke(AUI::ThemeGetColor(AUI::#Palette_Accent), 5)
+```
+
+**Gradients and dashes** belong to the path like its lines and come before `PathFill` or `PathStroke`. A gradient applies to the next of these two calls, a dash pattern to the next `PathStroke`. After that it is used up.
+
+```purebasic
+; an area that fades out towards the bottom, with a dashed border
+AUI::PathMove(10, 60) : AUI::PathLine(40, 20) : AUI::PathLine(90, 60) : AUI::PathClose()
+AUI::PathGradient(0, 20, 0, 60, RGBA(0, 103, 192, 1))
+AUI::PathFill(RGB(0, 103, 192))
+AUI::PathDash(6, 3, 0)
+AUI::PathStroke(RGB(0, 62, 115), 2)
+```
+
+Because an opacity of 0 counts like `RGB()`, a gradient to transparent ends with an opacity of 1. It is not visible.
+
+### PathGradient
+
+`Result.l = AUI::PathGradient(x1.f, y1.f, x2.f, y2.f, color2.l)`
+
+Gives the next PathFill or PathStroke a color gradient along a line. It starts with the color given there and ends with color2. Before and beyond, these two colors continue.
+
+**Parameters:** x1, y1, x2, y2 = start and end of the line; color2 like color for PaintBox
+
+**Returns:** 1, or 0 on error
+
+```purebasic
+; light at the top, dark at the bottom, over the whole area
+AUI::PathMove(0, 0) : AUI::PathLine(X, 0) : AUI::PathLine(X, Y) : AUI::PathLine(0, Y)
+AUI::PathGradient(0, 0, 0, Y, RGB(0, 62, 115))
+AUI::PathFill(RGB(76, 194, 255))
+```
+
+### PathGradientRadial
+
+`Result.l = AUI::PathGradientRadial(x.f, y.f, radius.f, color2.l)`
+
+Like PathGradient, but from a center in all directions, for example for a highlight.
+
+**Parameters:** x, y = center, where the color from PathFill or PathStroke applies; radius = distance from which color2 applies
+
+**Returns:** 1, or 0 on error
+
+```purebasic
+; a ball with a highlight at the top left
+AUI::PathArc(40, 40, 30, 0, 360)
+AUI::PathGradientRadial(30, 28, 44, RGB(0, 62, 115))
+AUI::PathFill(RGB(200, 235, 255))
+```
+
+### PathGradientColor
+
+`Result.l = AUI::PathGradientColor(position.f, color.l)`
+
+Another color within the gradient, any number of them in any order. Two at the same position make a sharp edge.
+
+**Parameters:** position = place from 0 (start) to 1 (end), color as for PaintBox
+
+**Returns:** 1, or 0 on error
+
+```purebasic
+; a bar from green through yellow to red
+AUI::PathMove(0, Y / 2) : AUI::PathLine(X, Y / 2)
+AUI::PathGradient(0, 0, X, 0, RGB(196, 43, 28))
+AUI::PathGradientColor(0.6, RGB(255, 200, 0))
+AUI::PathStroke(RGB(16, 124, 16), 10)
+```
+
+### PathDash
+
+`Result.l = AUI::PathDash(dash.f, gap.f, offset.f)`
+
+Draws the next PathStroke dashed. Several calls in a row make up one pattern, for example dash and dot. It starts anew in every part of the path.
+
+**Parameters:** dash = length of the dashes, gap = of the gaps after them; dash 0 makes round dots as wide as the line, then all dashes have round ends; offset = how far the pattern already is at the start, otherwise 0. Changing it continuously makes the dashes move. With several calls the sum counts
+
+**Returns:** 1, or 0 on error
+
+```purebasic
+; dash and dot alternating
+AUI::PathMove(0, Y / 2) : AUI::PathLine(X, Y / 2)
+AUI::PathDash(12, 4, 0)
+AUI::PathDash(2, 4, 0)
+AUI::PathStroke(AUI::ThemeGetColor(AUI::#Palette_Text), 2)
 ```
 
 ## Charts
@@ -3602,7 +3815,7 @@ AUI::ControlSetText(status, "Saved")             ; a screen reader reads this
 | Text field | arrows, Home, End, by word with Ctrl, selecting with Shift; Ctrl+A, C, X, V, Z, Y; menu key |
 | Editor | in addition Up and Down, by paragraph with Ctrl, Page Up and Page Down; Home and End apply to the row, with Ctrl to the text; Ctrl+Tab inserts a tab character, except inside tabs |
 
-**Mouse wheel.** Slider, knob, number field and a closed combo box change their value when they have the focus and the mouse is over them. Without the focus, the area containing them scrolls, so nobody changes anything by accident while scrolling.
+**Mouse wheel.** Slider, knob, number field and a closed combo box change their value when they have the focus and the mouse is over them. Without the focus, the area containing them scrolls, so nobody changes anything by accident while scrolling. With Ctrl it changes the zoom of the whole view if the program allows it with `ViewEnableZoom`. Otherwise the window of the program receives it.
 
 **Alt+letter.** In menus an `&` always works. For buttons and other captions the program turns it on per view:
 

@@ -4,6 +4,18 @@
 
 Programs written for an earlier version 1.x compile unchanged with every later one.
 
+## 1.7.0
+
+- Font files of your own without installing them: `FontFromMemory` loads TTF, OTF and TTC from memory, also for text in SVG. New error code `#ErrorCode_InvalidFont`
+- Color gradients and dashed lines in custom controls: `PathGradient`, `PathGradientRadial`, `PathGradientColor`, `PathDash`
+- Query position, size and visibility of any control: `ControlGetX`, `ControlGetY`, `ControlGetWidth`, `ControlGetHeight`, `ControlGetVisible`
+- Double click in custom controls: `#Custom_DoubleClick`
+- Zoom of a view with Ctrl+mouse wheel: `ViewEnableZoom`, followed by `#Event_Zoom`
+- A view as a picture, for saving and printing: `#WM_PRINTCLIENT` is now guaranteed and described in the reference
+- Tooltips for the items of menus and menu bars: `ControlSetTooltip` now accepts them, disabled ones too
+- Fixed in the example `CustomList.pb`: Ctrl+mouse wheel did not change the zoom. A double click now chooses a photo
+- Fixed: a tooltip set by a custom control in `#Custom_MouseMove` appeared only after another mouse movement. This way every spot can have its own, the example `CustomControls.pb` shows it with the color picker
+
 ## 1.6.1
 
 - Fixed in the example `CustomList.pb`: the scroll bar did not respond to the mouse

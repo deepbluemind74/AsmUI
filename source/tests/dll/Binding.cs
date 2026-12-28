@@ -83,7 +83,8 @@ static class Binding
                 int ok = AUI.PaintBox(0, 0, x, y, 0x0000FF, 0, 0) + AUI.PaintCircle(9, 9, 5, 0, 1) + AUI.PaintLine(0, 0, x, y, 0, 2) +
                     AUI.PaintText(0, 0, x, y, "Größe", 0, AUI.Text_Center, 12) + AUI.PaintFocus() + AUI.PaintClip(0, 0, x, y) +
                     AUI.PathMove(0, 0) + AUI.PathLine(9, 0) + AUI.PathCurve(9, 5, 5, 9, 0, 9) + AUI.PathArc(20, 20, 5, 0, 90) +
-                    AUI.PathClose() + AUI.PathFill(0) + AUI.PathStroke(0, 1);
+                    AUI.PathClose() + AUI.PathGradient(0, 0, x, y, 0xFFFFFF) + AUI.PathGradientColor(0.5f, 0xFF) + AUI.PathFill(0) +
+                    AUI.PathGradientRadial(9, 9, 5, 0xFFFFFF) + AUI.PathDash(4, 2, 0) + AUI.PathStroke(0, 1);
                 paint = mark + ok + ":" + x + ":" + y + ":" + (AUI.PaintSetFont(IntPtr.Zero) == 1 && AUI.PaintTextWidth("Größe", 0, 12) > 20);
                 return 1;
             }, new IntPtr(7));
@@ -217,12 +218,22 @@ static class Binding
         Check(AUI.FontTextHeight(font, 20, "Größe Größe", 60) > 2 * AUI.FontTextHeight(font, 10, "Größe", 0), "FontTextHeight", "Fehlercode " + AUI.LastError());
         Equal(AUI.ControlSetFont(button, font, 20) + AUI.ObjectFree(font) + AUI.ControlSetFont(button, IntPtr.Zero, 0), 3, "ControlSetFont");
 
+        byte[] bytes = System.IO.File.ReadAllBytes(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), "georgia.ttf"));
+        GCHandle pinned = GCHandle.Alloc(bytes, GCHandleType.Pinned);
+        font = AUI.FontFromMemory(pinned.AddrOfPinnedObject(), bytes.Length, 0, 0, 0);
+        pinned.Free();
+        IntPtr georgia = AUI.FontCreate("Georgia", 0, 0, 0);
+        Check(font != IntPtr.Zero && AUI.FontTextWidth(font, 12, "Größe") == AUI.FontTextWidth(georgia, 12, "Größe"), "FontFromMemory", "Fehlercode " + AUI.LastError());
+        Equal(AUI.ObjectFree(font) + AUI.ObjectFree(georgia), 2, "Schriften freigeben");
+
         IntPtr gui = AUISvg.GuiParse(view, head + "<rect id='button-größe' width='40' height='20'><title>Größe 🙂</title></rect></svg>");
         Check(gui != IntPtr.Zero, "AUISvg.GuiParse", "Fehlercode " + AUI.LastError());
         Equal(AUISvg.GuiWidth(gui) + "x" + AUISvg.GuiHeight(gui), "40x20", "GuiWidth und GuiHeight");
         IntPtr inside = AUISvg.GuiControl(gui, "button-größe");
         Equal(AUI.ControlGetText(inside), "Größe 🙂", "GuiControl, Text des Controls");
         Equal(AUI.ControlResize(gui, 350, 150, 40, 20), 1, "Oberfläche verschieben");
+        Equal(AUI.ControlGetX(gui) + "," + AUI.ControlGetY(gui) + "," + AUI.ControlGetWidth(gui) + "," + AUI.ControlGetHeight(gui) + "," + AUI.ControlGetVisible(gui), "350,150,40,20,1", "Lage und Sichtbarkeit");
+        Equal(AUI.ViewEnableZoom(view, 1) + AUI.ViewEnableZoom(view, 0), 2, "ViewEnableZoom");
         events.Clear();
         Click(view, 370, 160);
         Pump();
@@ -290,7 +301,7 @@ static class Binding
         Equal(AUI.ControlGetValue(custom), 40, "eigenes Control, Maus mit x und y");
         Equal(string.Join(" ", events.ToArray()), "a2:" + custom + ":" + 0x123456789AL + ":" + form.Handle, "Ereignis Change");
         using (Bitmap bitmap = Shot(view)) Equal(bitmap.GetPixel(258, 2).ToArgb(), Color.Red.ToArgb(), "eigenes Control, Farbe");
-        Equal(paint, "a13:60:20:True", "eigenes Control, alle Zeichenfunktionen");
+        Equal(paint, "a17:60:20:True", "eigenes Control, alle Zeichenfunktionen");
         Svg(view, button, list);
         Rows(view);
 

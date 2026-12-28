@@ -67,6 +67,15 @@ Procedure AUI_ViewGetZoom()
   AUI::ViewSetZoom(view, AUI::ViewGetZoom(view) - 25) ; eine Stufe kleiner, zum Beispiel für Strg und Minus
 EndProcedure
 
+Procedure AUI_ViewEnableZoom()
+  AUI::ViewEnableZoom(view, #True)                 ; Strg+Mausrad vergrößert und verkleinert
+
+  ; in der Hauptschleife
+  If EventType() = AUI::#Event_Zoom And EventData() = view
+    Debug AUI::ViewGetZoom(view)                   ; jetzt anordnen, was nicht in einem Layout liegt
+  EndIf
+EndProcedure
+
 Procedure AUI_ViewGetFocus(anzeige)
   ; in einer Prozedur, die ein Timer alle 50 ms aufruft, fokus ist global
   If AUI::ViewGetFocus(view) <> fokus
@@ -200,6 +209,26 @@ Procedure AUI_ControlShow(fehler)
   AUI::ControlShow(fehler, #True)                  ; wieder zeigen
 EndProcedure
 
+Procedure AUI_ControlGetX(speichern)
+  AUI::ControlResize(speichern, AUI::ControlGetX(speichern) + 10, AUI::ControlGetY(speichern), 120, 34) ; ein Stück nach rechts
+EndProcedure
+
+Procedure AUI_ControlGetY(speichern)
+  unten = AUI::ControlGetY(speichern) + AUI::ControlGetHeight(speichern) ; dort ist darunter wieder Platz
+EndProcedure
+
+Procedure AUI_ControlGetWidth(speichern, name)
+  AUI::ControlResize(name, 20, 20, AUI::ControlGetWidth(speichern), 30)  ; so breit wie der Button
+EndProcedure
+
+Procedure AUI_ControlGetHeight(speichern)
+  Debug AUI::ControlGetHeight(speichern)
+EndProcedure
+
+Procedure AUI_ControlGetVisible(fehler)
+  AUI::ControlShow(fehler, Bool(AUI::ControlGetVisible(fehler) = 0))     ; umschalten
+EndProcedure
+
 Procedure AUI_ControlEnable(speichern, name)
   AUI::ControlEnable(speichern, Bool(AUI::ControlGetText(name) <> ""))   ; nur mit Namen
 EndProcedure
@@ -219,6 +248,18 @@ EndProcedure
 Procedure AUI_FontCreate()
   uhr = AUI::FontCreate("Segoe UI", 600, 0.5, AUI::#Font_Tabular)   ; halbfett, etwas gesperrt, die Ziffern springen nicht
   AUI::ControlSetFont(AUI::LabelCreate(view, 20, 20, 120, 40, "12:59:31", 0), uhr, 24)
+EndProcedure
+
+Procedure AUI_FontFromMemory(label)
+  datei = ReadFile(#PB_Any, "hausschrift.ttf")
+  If datei
+    *daten = AllocateMemory(Lof(datei))
+    ReadData(datei, *daten, MemorySize(*daten))
+    CloseFile(datei)
+    schrift = AUI::FontFromMemory(*daten, MemorySize(*daten), 0, 0, 0)
+    FreeMemory(*daten)                             ; AsmUI hat eine Kopie
+    AUI::ControlSetFont(label, schrift, 20)
+  EndIf
 EndProcedure
 
 Procedure AUI_ControlSetFont(editor)
@@ -1013,6 +1054,36 @@ Procedure AUI_PathStroke(Control)
   AUI::PathStroke(AUI::ThemeGetColor(AUI::#Palette_Accent), 5)
 EndProcedure
 
+Procedure AUI_PathGradient(X.f, Y.f)
+  ; oben hell, unten dunkel, über die ganze Fläche
+  AUI::PathMove(0, 0) : AUI::PathLine(X, 0) : AUI::PathLine(X, Y) : AUI::PathLine(0, Y)
+  AUI::PathGradient(0, 0, 0, Y, RGB(0, 62, 115))
+  AUI::PathFill(RGB(76, 194, 255))
+EndProcedure
+
+Procedure AUI_PathGradientRadial()
+  ; eine Kugel mit einem Glanzlicht links oben
+  AUI::PathArc(40, 40, 30, 0, 360)
+  AUI::PathGradientRadial(30, 28, 44, RGB(0, 62, 115))
+  AUI::PathFill(RGB(200, 235, 255))
+EndProcedure
+
+Procedure AUI_PathGradientColor(X.f, Y.f)
+  ; ein Balken von Grün über Gelb nach Rot
+  AUI::PathMove(0, Y / 2) : AUI::PathLine(X, Y / 2)
+  AUI::PathGradient(0, 0, X, 0, RGB(196, 43, 28))
+  AUI::PathGradientColor(0.6, RGB(255, 200, 0))
+  AUI::PathStroke(RGB(16, 124, 16), 10)
+EndProcedure
+
+Procedure AUI_PathDash(X.f, Y.f)
+  ; Strich und Punkt im Wechsel
+  AUI::PathMove(0, Y / 2) : AUI::PathLine(X, Y / 2)
+  AUI::PathDash(12, 4, 0)
+  AUI::PathDash(2, 4, 0)
+  AUI::PathStroke(AUI::ThemeGetColor(AUI::#Palette_Text), 2)
+EndProcedure
+
 ; --- Diagramme ---
 
 Procedure AUIChart_Create()
@@ -1202,6 +1273,10 @@ Procedure.l Paint(Control.i, *Info, Event.l, Value.l, X.f, Y.f)
   AUI_PathClose() : Ran("AUI_PathClose")
   AUI_PathFill() : Ran("AUI_PathFill")
   AUI_PathStroke(Control) : Ran("AUI_PathStroke")
+  AUI_PathGradient(X, Y) : Ran("AUI_PathGradient")
+  AUI_PathGradientRadial() : Ran("AUI_PathGradientRadial")
+  AUI_PathGradientColor(X, Y) : Ran("AUI_PathGradientColor")
+  AUI_PathDash(X, Y) : Ran("AUI_PathDash")
   AUI_PaintFocus() : Ran("AUI_PaintFocus")
 EndProcedure
 
@@ -1215,7 +1290,7 @@ Define folder$ = GetTemporaryDirectory() + "AsmUI-Referenz-" + Str(GetCurrentPro
 Define svg$ = "<svg width='32' height='16'><path d='M2 2h28v12h-28z' fill='currentColor'/></svg>"
 CreateDirectory(folder$) : SetCurrentDirectory(folder$)
 UseJPEGImageEncoder() : SaveImage(CreateImage(#PB_Any, 60, 40, 24, RGB(0, 103, 192)), "urlaub.jpg", #PB_ImagePlugin_JPEG)
-SaveText("logo.svg", svg$) : SaveText("logo-hell.svg", svg$) : SaveText("speichern.svg", svg$) : SaveText("ordner.svg", svg$)
+SaveText("logo.svg", svg$) : SaveText("logo-hell.svg", svg$) : SaveText("speichern.svg", svg$) : SaveText("ordner.svg", svg$) : CopyFile(GetEnvironmentVariable("WINDIR") + "\Fonts\georgia.ttf", "hausschrift.ttf")
 SaveText("formular.svg", PeekS(?Form, ?FormEnd - ?Form, #PB_UTF8 | #PB_ByteLength))
 CreatePreferences("fenster.prefs")
 
@@ -1231,6 +1306,7 @@ AUI_ViewResize() : Ran("AUI_ViewResize")
 AUI_ViewSetZoom() : Ran("AUI_ViewSetZoom")
 AUI_ViewGetZoom() : Ran("AUI_ViewGetZoom") : AUI::ViewSetZoom(view, 100)
 AUI_ViewWindow() : Ran("AUI_ViewWindow")
+AUI_ViewEnableZoom() : Ran("AUI_ViewEnableZoom") : AUI::ViewEnableZoom(view, #False)
 AUI_ObjectFree() : Ran("AUI_ObjectFree")
 
 AUI_LabelCreate() : Ran("AUI_LabelCreate")
@@ -1271,12 +1347,18 @@ AUI_ControlGetValue(list) : Ran("AUI_ControlGetValue")
 AUI_ControlSetRange(bar, 3) : Ran("AUI_ControlSetRange")
 AUI_ControlResize(button) : Ran("AUI_ControlResize")
 AUI_ControlShow(label) : Ran("AUI_ControlShow")
+AUI_ControlGetX(button) : Ran("AUI_ControlGetX")
+AUI_ControlGetY(button) : Ran("AUI_ControlGetY")
+AUI_ControlGetWidth(button, label) : Ran("AUI_ControlGetWidth")
+AUI_ControlGetHeight(button) : Ran("AUI_ControlGetHeight")
+AUI_ControlGetVisible(label) : Ran("AUI_ControlGetVisible") : AUI::ControlShow(label, #True)
 AUI_ControlEnable(button, field) : Ran("AUI_ControlEnable")
 AUI_ControlFocus(field) : Ran("AUI_ControlFocus")
 AUI_ControlSetPicture(button) : Ran("AUI_ControlSetPicture")
 
 Georgia = AUI::FontCreate("Georgia", 700, 0, AUI::#Font_Italic)
 AUI_FontCreate() : Ran("AUI_FontCreate")
+AUI_FontFromMemory(label) : Ran("AUI_FontFromMemory") : CheckQuad(AUI::LastError(), 0, "FontFromMemory lädt die Datei") : AUI::ControlSetFont(label, 0, 0)
 AUI_ControlSetFont(editor) : Ran("AUI_ControlSetFont")
 AUI_FontTextWidth(Georgia) : Ran("AUI_FontTextWidth")
 AUI_FontTextHeight("Ein längerer Hinweis, der bei dieser Breite umbricht und deshalb mehrere Zeilen braucht.") : Ran("AUI_FontTextHeight")

@@ -71,7 +71,7 @@ EndProcedure
 ; --- Farbwahl: eigene Daten, eigene Tasten ---
 
 Procedure.l Colors(Control.i, *Info.COLORS, Event.l, Value.l, X.f, Y.f)
-  Protected i, field
+  Protected i, field, name$
   Select Event
     Case AUI::#Custom_Paint
       For i = 0 To *Info\count - 1
@@ -87,7 +87,11 @@ Procedure.l Colors(Control.i, *Info.COLORS, Event.l, Value.l, X.f, Y.f)
     Case AUI::#Custom_MouseMove, AUI::#Custom_MouseDown
       field = Int(X / 40) : If X < 0 Or field >= *Info\count : field = -1 : EndIf ; ohne Int() rundet PureBasic, dann zählt die rechte Hälfte schon zum nächsten Feld
       If Event = AUI::#Custom_MouseDown And field >= 0 : AUI::CustomChange(Control, field) : EndIf
-      If field <> *Info\under : *Info\under = field : AUI::CustomRedraw(Control) : EndIf ; davon weiß AsmUI nichts
+      If field <> *Info\under
+        *Info\under = field : AUI::CustomRedraw(Control) ; davon weiß AsmUI nichts
+        If field >= 0 : name$ = StringField("Rot,Orange,Grün,Blau,Violett", field + 1, ",") : EndIf
+        AUI::ControlSetTooltip(Control, name$) ; jedes Feld hat seinen eigenen
+      EndIf
       ProcedureReturn 1
 
     Case AUI::#Custom_KeyDown ; die Ziffern wählen direkt, alles andere macht die Rolle
@@ -123,9 +127,19 @@ EndProcedure
 Global Dim History(60)
 
 Procedure.l Trend(Control.i, *Info, Event.l, Value.l, X.f, Y.f)
-  Protected i
+  Protected i, accent = AUI::ThemeGetColor(AUI::#Palette_Accent) & $FFFFFF
   If Event = AUI::#Custom_Paint
     AUI::PaintBox(0, 0, X, Y, AUI::ThemeGetColor(AUI::#Palette_Border), 6, 1)
+    ; gestrichelt die Mitte
+    AUI::PathMove(8, Y / 2) : AUI::PathLine(X - 8, Y / 2)
+    AUI::PathDash(4, 4, 0) : AUI::PathStroke(AUI::ThemeGetColor(AUI::#Palette_Border), 1)
+    ; die Fläche unter der Kurve, nach unten immer durchsichtiger
+    AUI::PathMove(8, Y - 8)
+    For i = 0 To 60 : AUI::PathLine(8 + i * (X - 16) / 60, Y - 8 - History(i) * (Y - 16) / 100) : Next
+    AUI::PathLine(X - 8, Y - 8)
+    AUI::PathGradient(0, 8, 0, Y - 8, accent | 1 << 24)
+    AUI::PathFill(accent | 120 << 24)
+    ; und die Kurve selbst
     For i = 0 To 60 : AUI::PathLine(8 + i * (X - 16) / 60, Y - 8 - History(i) * (Y - 16) / 100) : Next
     AUI::PathStroke(AUI::ThemeGetColor(AUI::#Palette_Accent), 2)
   EndIf

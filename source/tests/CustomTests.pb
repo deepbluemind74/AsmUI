@@ -211,7 +211,7 @@ Procedure CheckOutside(result, name$) : CheckQuad(result, 0, name$ + " außerhal
 CheckOutside(AUI::PaintBox(0, 0, 9, 9, 0, 0, 0), "PaintBox") : CheckOutside(AUI::PaintCircle(0, 0, 9, 0, 0), "PaintCircle") : CheckOutside(AUI::PaintLine(0, 0, 9, 9, 0, 1), "PaintLine")
 CheckOutside(AUI::PaintText(0, 0, 9, 9, "x", 0, 0, 0), "PaintText") : CheckOutside(AUI::PaintTextWidth("x", 0, 0), "PaintTextWidth") : CheckOutside(AUI::PaintPicture(0, 0, 9, 9, 0, 0, 0), "PaintPicture")
 CheckOutside(AUI::PaintFocus(), "PaintFocus") : CheckOutside(AUI::PaintClip(0, 0, 9, 9), "PaintClip") : CheckOutside(AUI::PathMove(0, 0), "PathMove") : CheckOutside(AUI::PathLine(0, 0), "PathLine")
-CheckOutside(AUI::PathCurve(0, 0, 1, 1, 2, 2), "PathCurve") : CheckOutside(AUI::PathArc(0, 0, 1, 1, 2), "PathArc") : CheckOutside(AUI::PathClose(), "PathClose") : CheckOutside(AUI::PathFill(0), "PathFill") : CheckOutside(AUI::PathStroke(0, 1), "PathStroke")
+CheckOutside(AUI::PathCurve(0, 0, 1, 1, 2, 2), "PathCurve") : CheckOutside(AUI::PathArc(0, 0, 1, 1, 2), "PathArc") : CheckOutside(AUI::PathClose(), "PathClose") : CheckOutside(AUI::PathFill(0), "PathFill") : CheckOutside(AUI::PathStroke(0, 1), "PathStroke") : CheckOutside(AUI::PathGradient(0, 0, 1, 1, 0), "PathGradient") : CheckOutside(AUI::PathGradientRadial(0, 0, 1, 0), "PathGradientRadial") : CheckOutside(AUI::PathGradientColor(0, 0), "PathGradientColor") : CheckOutside(AUI::PathDash(1, 1, 0), "PathDash")
 Other = Make(view, 100, 100, 20, 20)
 WaitThread(CreateThread(@ForeignThread(), 0)) : CheckQuad(ThreadResult, 0, "aus einem fremden Thread")
 
@@ -473,6 +473,10 @@ Procedure ProbeCall(number)
     Case 14 : ProcedureReturn AUI::PathFill(0)
     Case 15 : ProcedureReturn AUI::PathStroke(0, 1)
     Case 16 : ProcedureReturn AUI::PaintFocus()
+    Case 17 : ProcedureReturn AUI::PathGradient(0, 0, 9, 9, 0)
+    Case 18 : ProcedureReturn AUI::PathGradientRadial(0, 0, 9, 0)
+    Case 19 : ProcedureReturn AUI::PathGradientColor(0.5, 0)
+    Case 20 : ProcedureReturn AUI::PathDash(5, 5, 0)
   EndSelect
 EndProcedure
 Procedure.l Probe(Control.i, *Info, Event.l, Value.l, X.f, Y.f)
@@ -501,7 +505,7 @@ Procedure.l Probe(Control.i, *Info, Event.l, Value.l, X.f, Y.f)
   EndSelect
 EndProcedure
 Fresh() : b = AUI::ButtonCreate(view, 200, 100, 60, 40, "") : a = AUI::CustomCreate(view, 10, 10, 60, 40, "", 0, @Probe(), 0) : AUI::ControlFocus(b) : Key(#VK_TAB) : Pump() : CheckQuad(AUI::TestFocus(view), a, "Fokus mit der Tastatur") : ProbeKind = 9 : before = AUI::TestCounter(0) : ok = #True : n = 0 : ProbeKind = 0
-For ProbeMode = 0 To 1 : For ProbeNumber = 0 To 16 : For i = 1 To 8
+For ProbeMode = 0 To 1 : For ProbeNumber = 0 To 20 : For i = 1 To 8
   ProbeFill = Val(StringField("0,61,62,63,64,509,510,511", i, ",")) : If ProbeNumber < 9 And i > 1 : Break : EndIf
   ProbeStep = 0
   Repeat
