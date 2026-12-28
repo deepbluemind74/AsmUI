@@ -107,8 +107,8 @@ Auch eine KI macht Fehler. Übersetze das Programm und probiere es aus, bevor du
 | [AsmUI/KI.md](AsmUI/KI.md) | Kurzanleitung für KI-Assistenten, die mit AsmUI ein Programm bauen oder eine Oberfläche mit WebView2 umstellen |
 | `AsmUI\dll` | die DLLs mit den Dateien für C, C++ und C# |
 | [source](https://github.com/deepbluemind74/AsmUI/tree/main/source) | der vollständige Quelltext, nur auf GitHub |
-| [LICENSE.txt](LICENSE.txt) | Lizenz von AsmUI (MIT) |
-| [THIRD-PARTY.txt](THIRD-PARTY.txt) | Lizenz des XML-Parsers expat |
+| [LICENSE.txt](LICENSE.txt) | Lizenz von AsmUI (MIT), auch im Ordner `AsmUI` |
+| [THIRD-PARTY.txt](THIRD-PARTY.txt) | Lizenz des XML-Parsers expat, auch im Ordner `AsmUI` |
 
 Die Anleitungen und die Beispielprogramme gibt es auf Deutsch und Englisch. Nur die Kommentare in den Dateien der Bibliothek, zum Beispiel in `AsmUI.pbi` und `asmui.h`, und im Quelltext sind deutsch.
 

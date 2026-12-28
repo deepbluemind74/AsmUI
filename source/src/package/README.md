@@ -107,8 +107,8 @@ An AI can still make mistakes. Compile and try out the program before you pass i
 | [AsmUI/AI.md](AsmUI/AI.md) | short guide for AI assistants that build a program with AsmUI or convert a WebView2 interface to it |
 | `AsmUI\dll` | the DLLs with the files for C, C++ and C# |
 | [source](https://github.com/deepbluemind74/AsmUI/tree/main/source) | the complete source code, on GitHub only |
-| [LICENSE.txt](LICENSE.txt) | license of AsmUI (MIT) |
-| [THIRD-PARTY.txt](THIRD-PARTY.txt) | license of the XML parser expat |
+| [LICENSE.txt](LICENSE.txt) | license of AsmUI (MIT), also in the folder `AsmUI` |
+| [THIRD-PARTY.txt](THIRD-PARTY.txt) | license of the XML parser expat, also in the folder `AsmUI` |
 
 The manuals and the example programs exist in English and German. Only the comments in the library files, for example in `AsmUI.pbi` and `asmui.h`, and in the source code are in German.
 

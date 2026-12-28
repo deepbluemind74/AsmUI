@@ -185,5 +185,5 @@ sich dabei nicht überlappen.
 - Das Fenster lässt sich vergrößern und verkleinern, ohne dass etwas verschwindet; helles und dunkles Design sehen richtig aus.
 - Alles ist mit Tab und Tastatur erreichbar.
 - `AUI::Shutdown()` liefert 0. Fehlt etwas auf dem Bildschirm, zuerst `AUI::LastError()` direkt nach dem Anlegen prüfen.
-- Weitergeben: `LICENSE.txt` von AsmUI beilegen, bei SVG auch `THIRD-PARTY.txt`. Beide stehen im Paket und auf
+- Weitergeben: `LICENSE.txt` von AsmUI beilegen, bei SVG auch `THIRD-PARTY.txt`. Beide liegen im selben Ordner wie diese Datei und auf
   https://github.com/deepbluemind74/AsmUI.

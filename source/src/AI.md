@@ -185,5 +185,5 @@ not overlap.
 - The window can be made larger and smaller without anything disappearing; the light and dark theme look right.
 - Everything can be reached with Tab and the keyboard.
 - `AUI::Shutdown()` returns 0. If something is missing on the screen, first check `AUI::LastError()` right after creating it.
-- Distribution: include `LICENSE.txt` of AsmUI, with SVG also `THIRD-PARTY.txt`. Both are in the package and at
+- Distribution: include `LICENSE.txt` of AsmUI, with SVG also `THIRD-PARTY.txt`. Both are in the same folder as this file and at
   https://github.com/deepbluemind74/AsmUI.
