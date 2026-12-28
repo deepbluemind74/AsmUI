@@ -9,7 +9,7 @@ Alles liegt im selben Ordner wie diese Datei, nur `Referenz.md` im fertigen Pake
 
 | Frage | Quelle |
 |---|---|
-| Welche Funktionen gibt es, welche Parameter? | `AsmUI.pbi`, rund 370 kurze Zeilen, darf man ganz lesen |
+| Welche Funktionen gibt es, welche Parameter? | `AsmUI.pbi`, rund 380 kurze Zeilen, darf man ganz lesen |
 | Was macht eine Funktion genau? | `Referenz.md`, über 4.000 Zeilen, **nie ganz lesen**: nach `### ButtonCreate` suchen und rund 25 Zeilen lesen, bei SVG und Diagrammen nach `### AUISvg::Load` |
 | Wie funktioniert ein Thema? | `Referenz.md`, nach `^## ` suchen und nur diesen Abschnitt lesen |
 | SVG, Diagramme | in den beiden anderen `.pbi` nur nach `Declare` suchen |
@@ -154,6 +154,11 @@ zählt die Bedienung, nicht das einzelne Pixel: AsmUI hat eigene Controls und ke
 | `@font-face` | `FontFromMemory` mit einer TTF oder OTF, WOFF vorher umwandeln |
 | Dark Mode, CSS-Variablen | `ThemeSet`, `ThemeSetColor` |
 | `<canvas>`, besondere Elemente | `CustomCreate` mit eigener Zeichenprozedur, zuerst „Eigene Controls“ in der Referenz lesen |
+| `createLinearGradient`, `createRadialGradient`, `setLineDash` | im eigenen Control `PathGradient`, `PathGradientRadial`, `PathDash` vor `PathFill` oder `PathStroke` |
+| `dblclick` | im eigenen Control `#Custom_DoubleClick`, in Liste und Tabelle `#Event_Click` |
+| Strg+Mausrad, Zoom des Browsers | `ViewEnableZoom`, `ViewSetZoom` |
+| `offsetLeft`, `offsetWidth`, Abfrage von `display` | `ControlGetX`, `ControlGetWidth`, `ControlGetVisible` |
+| `window.print`, Bildschirmfoto | „Eine View als Bild“ in der Referenz lesen |
 | Chart.js und Ähnliches | `AUIChart::Create` |
 | `alert`, `confirm`, Dateiauswahl | `MessageRequester`, `OpenFileRequester`, `SaveFileRequester` |
 | Modaler Dialog | eigenes Fenster mit eigener View, das andere so lange mit `DisableWindow` sperren |

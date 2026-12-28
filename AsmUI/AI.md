@@ -10,7 +10,7 @@ Everything is in the same folder as this file, only `Reference.md` is one folder
 
 | Question | Source |
 |---|---|
-| Which functions are there, which parameters? | `AsmUI.pbi`, around 370 short lines, may be read completely |
+| Which functions are there, which parameters? | `AsmUI.pbi`, around 380 short lines, may be read completely |
 | What exactly does a function do? | `Reference.md`, over 4,000 lines, **never read it completely**: search for `### ButtonCreate` and read around 25 lines, for SVG and charts search for `### AUISvg::Load` |
 | How does a topic work? | `Reference.md`, search for `^## ` and read only that section |
 | SVG, charts | in the other two `.pbi` files search only for `Declare` |
@@ -155,6 +155,11 @@ what counts is how it is used, not the single pixel: AsmUI has its own controls 
 | `@font-face` | `FontFromMemory` with a TTF or OTF, convert WOFF beforehand |
 | Dark mode, CSS variables | `ThemeSet`, `ThemeSetColor` |
 | `<canvas>`, special elements | `CustomCreate` with your own drawing procedure, first read "Custom controls" in the reference |
+| `createLinearGradient`, `createRadialGradient`, `setLineDash` | in a custom control `PathGradient`, `PathGradientRadial`, `PathDash` before `PathFill` or `PathStroke` |
+| `dblclick` | in a custom control `#Custom_DoubleClick`, in list and table `#Event_Click` |
+| Ctrl+mouse wheel, browser zoom | `ViewEnableZoom`, `ViewSetZoom` |
+| `offsetLeft`, `offsetWidth`, querying `display` | `ControlGetX`, `ControlGetWidth`, `ControlGetVisible` |
+| `window.print`, screenshot | read "A view as a picture" in the reference |
 | Chart.js and similar | `AUIChart::Create` |
 | `alert`, `confirm`, file selection | `MessageRequester`, `OpenFileRequester`, `SaveFileRequester` |
 | Modal dialog | a separate window with its own view, disable the other one with `DisableWindow` in the meantime |
