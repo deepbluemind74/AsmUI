@@ -21,7 +21,7 @@ try {
     foreach ($old in $folder, $zip, "$release\test") { if (Test-Path -LiteralPath $old) { Remove-Item -LiteralPath $old -Recurse -Force } }
     New-Item -ItemType Directory -Force $folder | Out-Null
 
-    Copy-Item "$ProjectRoot\src\package\*" $folder -Recurse -Exclude 'Reference.en.txt', 'Examples.en.txt'
+    Copy-Item "$ProjectRoot\src\package\*" $folder -Recurse -Exclude 'Reference.en.txt', 'Examples.en.txt', 'LICENSE.txt', 'THIRD-PARTY.txt'
     Copy-Item "$ProjectRoot\build\AsmUI" "$folder\AsmUI" -Recurse
 
     Copy-Item "$ProjectRoot\examples\*" "$folder\examples" -Recurse -Force

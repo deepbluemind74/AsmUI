@@ -107,8 +107,8 @@ Auch eine KI macht Fehler. Übersetze das Programm und probiere es aus, bevor du
 | [AsmUI/KI.md](AsmUI/KI.md) | Kurzanleitung für KI-Assistenten, die mit AsmUI ein Programm bauen oder eine Oberfläche mit WebView2 umstellen |
 | `AsmUI\dll` | die DLLs mit den Dateien für C, C++ und C# |
 | [source](https://github.com/deepbluemind74/AsmUI/tree/main/source) | der vollständige Quelltext, nur auf GitHub |
-| [LICENSE.txt](LICENSE.txt) | Lizenz von AsmUI (MIT), auch im Ordner `AsmUI` |
-| [THIRD-PARTY.txt](THIRD-PARTY.txt) | Lizenz des XML-Parsers expat, auch im Ordner `AsmUI` |
+| [AsmUI/LICENSE.txt](AsmUI/LICENSE.txt) | Lizenz von AsmUI (MIT) |
+| [AsmUI/THIRD-PARTY.txt](AsmUI/THIRD-PARTY.txt) | Lizenz des XML-Parsers expat |
 
 Die Anleitungen und die Beispielprogramme gibt es auf Deutsch und Englisch. Nur die Kommentare in den Dateien der Bibliothek, zum Beispiel in `AsmUI.pbi` und `asmui.h`, und im Quelltext sind deutsch.
 
@@ -126,9 +126,9 @@ Nach wenigen Sekunden liegt die Bibliothek in `source\build\AsmUI`. Die [Bauanle
 
 - **Verträglichkeit:** Funktionen und Konstanten ändern sich in keiner Version 1.x, es kommt nur etwas dazu.
 - **Gleiche Version:** `AsmUI.pbi` und `asmui.obj` oder beide DLLs immer aus demselben Paket nehmen.
-- **Wer ein Programm mit SVG veröffentlicht,** legt [THIRD-PARTY.txt](THIRD-PARTY.txt) bei. Ohne SVG ist das nicht nötig.
+- **Wer ein Programm mit SVG veröffentlicht,** legt [THIRD-PARTY.txt](AsmUI/THIRD-PARTY.txt) bei. Ohne SVG ist das nicht nötig.
 - **Grenzen** und was noch nicht geprüft ist, stehen am Ende der [Referenz](AsmUI/Referenz.md).
 
 ## Lizenz
 
-MIT: Du darfst AsmUI frei benutzen, auch in Programmen, die du verkaufst. Lege deinem Programm [LICENSE.txt](LICENSE.txt) bei.
+MIT: Du darfst AsmUI frei benutzen, auch in Programmen, die du verkaufst. Lege deinem Programm [LICENSE.txt](AsmUI/LICENSE.txt) bei.
