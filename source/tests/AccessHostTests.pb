@@ -30,12 +30,15 @@ EndProcedure
 ; Legt an, ändert und entfernt, bis der Client fertig ist, mindestens dreimal: Auf einem ausgelasteten Rechner reicht
 ; seine Zeit nicht für mehr. Ergebnis: wie viele Runden
 Procedure Churn(restart)
-  Protected rounds, i, other, list, menu, area, field, button, Dim items(9)
+  Protected rounds, calm, i, other, list, menu, area, field, button, Dim items(9)
   Last = ElapsedMilliseconds() : Longest = 0
   While rounds < 3 Or (AvailableProgramOutput(Client) = 0 And ProgramRunning(Client))
     For i = 0 To 9 : items(i) = AUI::ButtonCreate(view, 10, i * 30, 80, 25, "Knopf " + i) : Next
     field = AUI::TextFieldCreate(view, 100, 10, 100, 30, "Text") : list = AUI::ListCreate(view, 210, 10, 100, 100)
     For i = 1 To 20 : AUI::ListAdd(list, "Zeile " + i) : Next : AUI::ControlSetValue(list, 5) : AUI::ControlFocus(field) : Pump(1) : Beat()
+    ; Im MTA dauert eine Runde nur 15 ms, kürzer als eine ganze Abfrage. Ohne Ruhe dazwischen ist bei jeder Antwort schon
+    ; alles gelöscht, wonach der Client fragt. Der UI-Thread muss dabei weiter Nachrichten holen, sonst antwortet niemand
+    If #MTA And rounds % 8 = 0 : calm = ElapsedMilliseconds() : While ElapsedMilliseconds() - calm < 60 : Pump(2) : Wend : Beat() : EndIf
     area = AUI::ScrollAreaCreate(view, 320, 10, 100, 100) : AUI::CheckboxCreate(area, 0, 0, 80, 200, "Innen") : AUI::ControlSetText(field, "Neuer Text " + rounds)
     menu = AUI::MenuCreate(view) : AUI::MenuAdd(menu, "Eins") : AUI::MenuAdd(menu, "Zwei") : AUI::MenuShow(menu, items(0)) : Pump(1) : Key(#VK_DOWN) : Beat()
     other = AUI::ViewCreate(Host, 450, 0, 100, 100) : button = AUI::ButtonCreate(other, 0, 0, 80, 30, "Woanders") : Pump(1) : AUI::ControlFocus(button) : Pump(1) : Beat()
@@ -63,7 +66,7 @@ CoGetApartmentType(@kind, @qualifier) : Check(Bool(Bool(kind = 1) = #MTA), "Art 
 AUI::Init() : OpenTestWindow(0, #W, #H) : Host = WindowID(0) : view = AUI::ViewCreate(Host, 0, 0, #Wide, #High) : window = AUI::ViewWindow(view) : Pump()
 StartClient() : CheckText(Ask("listen", Str(Root)), "0", "Ereignisse bestellt")
 For restart = 0 To 1
-  WriteProgramStringN(Client, "storm" + #T + Str(Host) + #T + StringField("1000,2500", #MTA + 1, ","), #PB_UTF8) ; im MTA stürzte Windows dabei in zwei von drei Läufen ab
+  WriteProgramStringN(Client, "storm" + #T + Str(Host) + #T + StringField("1000,4000", #MTA + 1, ","), #PB_UTF8) ; im MTA stürzte Windows dabei in zwei von drei Läufen ab
   rounds = Churn(restart) : i = Val(Answer()) : Check(Bool(rounds > 2 And i > 0), "anlegen und entfernen, während der Client fragt", ", Runden " + Str(rounds) + ", Antworten " + Str(i))
   Check(Bool(Longest < 2000), "keiner wartet auf den anderen", ", längste Pause " + Str(Longest) + " ms")
   ; Im MTA bleibt je View und Menü eines, solange der Client läuft, siehe acc_Drop: zwei je Runde, dazu jede vierte
