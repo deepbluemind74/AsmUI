@@ -231,7 +231,22 @@ der Rest geht weiter.
 **Verschieben.** Nach `TabsSetMovable` zieht der Benutzer die Reiter mit der Maus oder verschiebt sie mit Strg+Umschalt+Pfeil. Dann
 ändern sich die Nummern der Seiten, ihre Handles bleiben. `#Event_Move` kommt einmal am Ende.
 
-@FUNCTIONS TabsCreate TabsAdd TabsCount TabsGetPage TabsGetIndex TabsMove TabsSetClosable TabsSetMovable@
+**Kontextmenü (seit 1.8).** Nach `TabsEnableMenu` melden Rechtsklick, Menütaste und Umschalt+F10 auf einem Reiter `#Event_Menu`:
+
+```purebasic
+AUI::TabsEnableMenu(reiter, #True)
+
+; in der Ereignisschleife
+If event = AUI::#Event And EventType() = AUI::#Event_Menu
+  seite = EventData()          ; merken, bis der Benutzer im Menü wählt
+  AUI::MenuShow(menu, seite)   ; unter dem Reiter, mit 0 an der Maus
+EndIf
+```
+
+Ein Rechtsklick wählt den Reiter nicht, das kann das Programm mit `ControlSetValue` und `TabsGetIndex` selbst tun. Neben den Reitern, auf einem gesperrten
+und in der Seite bekommt das Fenster wie sonst `#WM_CONTEXTMENU`.
+
+@FUNCTIONS TabsCreate TabsAdd TabsCount TabsGetPage TabsGetIndex TabsMove TabsSetClosable TabsSetMovable TabsEnableMenu@
 
 ## Liste
 
@@ -352,6 +367,7 @@ AUI::ControlSetValue(raster, 1)               ; mit Häkchen
 
 AUI::MenuShow(menu, button)                   ; klappt unter einem Button auf
 AUI::MenuShow(menu, 0)                        ; an der Maus, zum Beispiel bei #WM_CONTEXTMENU
+AUI::MenuShow(menu, seite)                    ; unter dem Reiter dieser Seite
 ```
 
 Wählt der Benutzer einen Eintrag, meldet dieser `#Event_Click`. Das Häkchen ändert sich dabei nicht von
@@ -1487,6 +1503,7 @@ AUI::ControlSetText(status, "Gespeichert") ; wird vorgelesen
 | Reiter | Pfeil links und rechts, Pos1, Ende; Strg+Tab, Strg+Umschalt+Tab und Strg+Bild auf und ab wechseln von jedem Control darin aus |
 | Reiter, mit `TabsSetClosable` | Entf auf dem Reiter; Strg+F4 von jedem Control darin aus |
 | Reiter, mit `TabsSetMovable` | Strg+Umschalt+Pfeil links und rechts auf dem Reiter; Strg+Umschalt+Bild auf und ab von jedem Control darin aus |
+| Reiter, mit `TabsEnableMenu` | Menütaste oder Umschalt+F10 auf dem Reiter |
 | Button | Leertaste, Eingabetaste |
 | Button, Checkbox, Optionsfeld, Schalter, Label | Alt+Buchstabe, wenn `ViewSetAccessKeys` es einschaltet |
 | Checkbox, Schalter | Leertaste |

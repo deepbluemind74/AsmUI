@@ -25,6 +25,8 @@ struct TABS
   shown dq ?                                     ; TABHEAD der sichtbaren Seite oder 0
   closable dd ?                                  ; 1 = neue Seiten lassen sich schließen
   movable  dd ?                                  ; 1 = der Benutzer kann die Reiter verschieben
+  menu     dd ?                                  ; 1 = Kontextmenü auf einem Reiter meldet AUI_EVENT_MENU
+           dd ?
 ends
 
 struct TABHEAD
@@ -251,6 +253,24 @@ api TabsSetMovable:l, tabs:i, on:l
 endp
 
 ; --- Seiten ---
+
+; Meldet, wenn der Benutzer ein Kontextmenü für einen Reiter will (on <> 0): mit der rechten Maustaste, der Menütaste
+; oder Umschalt+F10. Dann kommt #Event_Menu, und EventData() ist die Seite. MenuShow mit dieser Seite öffnet ein Menü
+; unter ihrem Reiter. Der Rechtsklick wählt den Reiter nicht. Am Anfang ist es aus, dann bekommt das Fenster des
+; Programms #WM_CONTEXTMENU.
+; Ausgabe: 1, bei Fehler 0
+api TabsEnableMenu:l, tabs:i, on:l
+  fastcall ctl_Get,[tabs],CTL_TABS
+  test   rax,rax
+  jz     .failed
+  xor    ecx,ecx
+  cmp    [on],0
+  setne  cl
+  mov    [rax+TABS.menu],ecx
+  mov    eax,1
+.failed:
+  ret
+endp
 
 ; Sucht einen Reiter. Eingabe: index = Nummer ab 0, -1 = der letzte
 ; Ausgabe: rax = TABHEAD oder 0, zerstört: rcx, rdx, r8, r9
@@ -625,6 +645,32 @@ func tab_AskClose, head:i
   ret
 endp
 
+; Der Benutzer will ein Kontextmenü für einen Reiter. Solange eine Maustaste etwas festhält, also auch beim Ziehen,
+; geschieht nichts. Eingabe: head = TABHEAD oder 0
+; Ausgabe: eax = 0: nicht gewünscht, dann bekommt das Programm WM_CONTEXTMENU, sonst 1; zerstört: flüchtige Register
+func tab_AskMenu, head:i
+  test   rcx,rcx
+  jz     .unused
+  mov    rax,[rcx+WIDGET.area]
+  test   rax,rax
+  jz     .unused
+  cmp    [rax+TABS.menu],0
+  je     .unused
+  mov    rax,[rcx+WIDGET.view]
+  cmp    [rax+VIEW.capture],0
+  jne    .used
+  mov    rcx,[rcx+TABHEAD.page]
+  test   rcx,rcx
+  jz     .used
+  fastcall wgt_Post,rcx,AUI_EVENT_MENU
+.used:
+  mov    eax,1
+  ret
+.unused:
+  xor    eax,eax
+  ret
+endp
+
 ; Strg+F4: schließt die Seite, in der der Fokus steht. Geht das bei ihr nicht, die Seite darum herum.
 ; Eingabe: ask = 0: nur nachsehen, Ausgabe: eax = 1, wenn es eine solche Seite gibt, sonst 0
 ; Zerstört: flüchtige Register
@@ -926,6 +972,10 @@ func tab_HeadEvent uses rbx rsi, head:i, event:l, a:i, b:i
   je     .cancel
   cmp    eax,WGT_ON_STATE
   je     .state
+  cmp    eax,WGT_ON_MENU
+  je     .menu
+  cmp    eax,WGT_ON_MENUKEY
+  je     .menu
   cmp    eax,WGT_ON_KEYDOWN
   jne    .option
   mov    rax,[a]
@@ -1003,6 +1053,9 @@ func tab_HeadEvent uses rbx rsi, head:i, event:l, a:i, b:i
   setnz  r8b
   fastcall wgt_Allow,rcx,WGT_ENABLED,r8d
   jmp    .option
+.menu:
+  fastcall tab_AskMenu,rbx
+  ret
 .drag:
   fastcall tab_Drag,rbx,dword [a]
   jmp    .used
@@ -1081,6 +1134,8 @@ endp
 ; Das Kreuz eines Reiters verhält sich wie ein Button. Steht die Maus darauf, steht sie auch über dem Reiter
 func tab_CloseEvent uses rbx, close:i, event:l, a:i, b:i
   mov    rbx,[close]
+  cmp    [event],WGT_ON_MENU
+  je     .menu
   cmp    [event],WGT_ON_STATE
   jne    .press
   test   [a],WGT_HOVER
@@ -1094,6 +1149,9 @@ func tab_CloseEvent uses rbx, close:i, event:l, a:i, b:i
   fastcall wgt_SetState,rcx,WGT_HOVER,r8d
 .press:
   fastcall ctl_PressEvent,rbx,[event],[a],[b]
+  ret
+.menu:
+  fastcall tab_AskMenu,[rbx+TABCLOSE.head]
   ret
 endp
 

@@ -1,4 +1,4 @@
-﻿/* asmui.h - AsmUI 1.7.2 für C und C++, Windows x64
+﻿/* asmui.h - AsmUI 1.8.0 für C und C++, Windows x64
 
    Erzeugt von tools\Build.ps1. Jede Funktion heißt wie in Referenz.md, statt AUI::ButtonCreate() also
    AUI_ButtonCreate(), jede Konstante ebenso: AUI_Event_Click statt AUI::#Event_Click. Was für andere Sprachen anders
@@ -12,7 +12,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define AUI_VERSION 10702 /* muss zu AUI_Version() passen */
+#define AUI_VERSION 10800 /* muss zu AUI_Version() passen */
 
 #define AUI_ErrorCode_None 0 /* alles in Ordnung */
 #define AUI_ErrorCode_NotInitialized 1 /* Init() fehlt */
@@ -49,6 +49,7 @@
 #define AUI_Event_Move 7 /* der Benutzer hat einen Reiter verschoben, handle ist seine Seite */
 #define AUI_Event_Drop 8 /* der Benutzer hat etwas abgelegt, handle ist das Ziel */
 #define AUI_Event_Drag 9 /* der Benutzer will etwas ziehen, handle ist die Quelle */
+#define AUI_Event_Menu 10 /* der Benutzer will ein Kontextmenü für einen Reiter, handle ist seine Seite */
 #define AUI_Landmark_None 0 /* kein Bereich */
 #define AUI_Landmark_Main 1 /* Hauptteil, davon nur einer je Fenster */
 #define AUI_Landmark_Navigation 2 /* Navigation */
@@ -287,6 +288,7 @@ __declspec(dllimport) int32_t AUI_TableSortedBy(intptr_t table);
 __declspec(dllimport) intptr_t AUI_TabsAdd(intptr_t tabs, const wchar_t *text);
 __declspec(dllimport) int32_t AUI_TabsCount(intptr_t tabs);
 __declspec(dllimport) intptr_t AUI_TabsCreate(intptr_t view, int32_t x, int32_t y, int32_t width, int32_t height);
+__declspec(dllimport) int32_t AUI_TabsEnableMenu(intptr_t tabs, int32_t on);
 __declspec(dllimport) int32_t AUI_TabsGetIndex(intptr_t page);
 __declspec(dllimport) intptr_t AUI_TabsGetPage(intptr_t tabs, int32_t index);
 __declspec(dllimport) int32_t AUI_TabsMove(intptr_t page, int32_t index);

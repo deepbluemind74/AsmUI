@@ -1,4 +1,4 @@
-# AsmUI 1.7.2 – Referenz
+# AsmUI 1.8.0 – Referenz
 
 AsmUI zeichnet moderne Controls in normale PureBasic-Fenster. Es gehört zum Programm, eine DLL ist
 nicht nötig. Voraussetzung: PureBasic 6.50 x64 mit ASM- oder C-Backend, Windows 10 oder neuer. Für C, C# und andere
@@ -103,6 +103,7 @@ Programm selbst setzt. Eine Ausnahme ist `#Event_Theme`, siehe „Hoher Kontrast
 | `#Event_Move` | der Benutzer hat einen Reiter verschoben, EventData() ist seine Seite |
 | `#Event_Drop` | der Benutzer hat etwas abgelegt, EventData() ist das Ziel |
 | `#Event_Drag` | der Benutzer will etwas ziehen, EventData() ist die Quelle |
+| `#Event_Menu` | der Benutzer will ein Kontextmenü für einen Reiter, EventData() ist seine Seite |
 
 ## Framework
 
@@ -1023,6 +1024,21 @@ der Rest geht weiter.
 **Verschieben.** Nach `TabsSetMovable` zieht der Benutzer die Reiter mit der Maus oder verschiebt sie mit Strg+Umschalt+Pfeil. Dann
 ändern sich die Nummern der Seiten, ihre Handles bleiben. `#Event_Move` kommt einmal am Ende.
 
+**Kontextmenü (seit 1.8).** Nach `TabsEnableMenu` melden Rechtsklick, Menütaste und Umschalt+F10 auf einem Reiter `#Event_Menu`:
+
+```purebasic
+AUI::TabsEnableMenu(reiter, #True)
+
+; in der Ereignisschleife
+If event = AUI::#Event And EventType() = AUI::#Event_Menu
+  seite = EventData()          ; merken, bis der Benutzer im Menü wählt
+  AUI::MenuShow(menu, seite)   ; unter dem Reiter, mit 0 an der Maus
+EndIf
+```
+
+Ein Rechtsklick wählt den Reiter nicht, das kann das Programm mit `ControlSetValue` und `TabsGetIndex` selbst tun. Neben den Reitern, auf einem gesperrten
+und in der Seite bekommt das Fenster wie sonst `#WM_CONTEXTMENU`.
+
 ### TabsCreate
 
 `Ergebnis.i = AUI::TabsCreate(view.i, x.l, y.l, width.l, height.l)`
@@ -1151,6 +1167,26 @@ AUI::TabsSetMovable(reiter, #True)
 ; in der Ereignisschleife
 If event = AUI::#Event And EventType() = AUI::#Event_Move
   Debug "Neue Stelle: " + Str(AUI::TabsGetIndex(EventData()) + 1)
+EndIf
+```
+
+### TabsEnableMenu
+
+`Ergebnis.l = AUI::TabsEnableMenu(tabs.i, on.l)`
+
+Meldet, wenn der Benutzer ein Kontextmenü für einen Reiter will (on <> 0): mit der rechten Maustaste, der Menütaste
+oder Umschalt+F10. Dann kommt #Event_Menu, und EventData() ist die Seite. MenuShow mit dieser Seite öffnet ein Menü
+unter ihrem Reiter. Der Rechtsklick wählt den Reiter nicht. Am Anfang ist es aus, dann bekommt das Fenster des
+Programms #WM_CONTEXTMENU.
+
+**Ausgabe:** 1, bei Fehler 0
+
+```purebasic
+AUI::TabsEnableMenu(reiter, #True)
+
+; in der Ereignisschleife
+If event = AUI::#Event And EventType() = AUI::#Event_Menu
+  AUI::MenuShow(menue, EventData())              ; klappt unter dem Reiter auf
 EndIf
 ```
 
@@ -1657,6 +1693,7 @@ AUI::ControlSetValue(raster, 1)               ; mit Häkchen
 
 AUI::MenuShow(menu, button)                   ; klappt unter einem Button auf
 AUI::MenuShow(menu, 0)                        ; an der Maus, zum Beispiel bei #WM_CONTEXTMENU
+AUI::MenuShow(menu, seite)                    ; unter dem Reiter dieser Seite
 ```
 
 Wählt der Benutzer einen Eintrag, meldet dieser `#Event_Click`. Das Häkchen ändert sich dabei nicht von
@@ -1745,7 +1782,7 @@ png    = AUI::MenuAdd(export, "als &PNG")
 Öffnet ein Menü und kehrt sofort zurück. Es schließt sich, wenn der Benutzer etwas wählt, Escape drückt
 oder daneben klickt. Ohne sichtbare Einträge erscheint es nicht.
 
-**Eingabe:** control = Control, unter dem es aufklappt, 0 = an der Maus
+**Eingabe:** control = Control, unter dem es aufklappt, bei der Seite eines Reiters unter dem Reiter, 0 = an der Maus
 
 **Ausgabe:** 1, bei Fehler 0
 
@@ -4294,6 +4331,7 @@ AUI::ControlSetText(status, "Gespeichert")       ; ein Screenreader liest das vo
 | Reiter | Pfeil links und rechts, Pos1, Ende; Strg+Tab, Strg+Umschalt+Tab und Strg+Bild auf und ab wechseln von jedem Control darin aus |
 | Reiter, mit `TabsSetClosable` | Entf auf dem Reiter; Strg+F4 von jedem Control darin aus |
 | Reiter, mit `TabsSetMovable` | Strg+Umschalt+Pfeil links und rechts auf dem Reiter; Strg+Umschalt+Bild auf und ab von jedem Control darin aus |
+| Reiter, mit `TabsEnableMenu` | Menütaste oder Umschalt+F10 auf dem Reiter |
 | Button | Leertaste, Eingabetaste |
 | Button, Checkbox, Optionsfeld, Schalter, Label | Alt+Buchstabe, wenn `ViewSetAccessKeys` es einschaltet |
 | Checkbox, Schalter | Leertaste |

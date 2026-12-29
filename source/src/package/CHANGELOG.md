@@ -4,6 +4,11 @@
 
 Programs written for an earlier version 1.x compile unchanged with every later one.
 
+## 1.8.0
+
+- Context menu for tabs: after `TabsEnableMenu`, a right click, the menu key and Shift+F10 on a tab send `#Event_Menu`
+- `MenuShow` with the page of a tab now opens below the tab, before it opened below the whole page
+
 ## 1.7.2
 
 - Fixed: in `examples\English`, `form.svg` and `settings.svg` were empty, so the English SVG examples did not work

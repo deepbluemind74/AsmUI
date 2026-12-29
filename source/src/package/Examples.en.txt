@@ -197,6 +197,14 @@ de Zeile
 en Row 
 de Ein Gadget von PureBasic
 en A PureBasic gadget
+de Rechtsklick, Menütaste und Umschalt+F10 auf einem Reiter
+en right click, menu key and Shift+F10 on a tab
+de Ganz nach links
+en Move to the far left
+de er will ein Kontextmenü für einen Reiter
+en they want a context menu for a tab
+de  steht jetzt ganz links
+en  is now at the far left
 de der Benutzer hat einen Reiter verschoben
 en the user has moved a tab
 de  steht jetzt an Stelle 

@@ -1,8 +1,8 @@
-# AsmUI 1.7.2 – Quelltext
+# AsmUI 1.8.0 – Quelltext
 
 *[English](README.md)*
 
-Aus diesem Ordner entsteht alles, woraus AsmUI besteht: `asmui.obj` mit den PureBasic-Dateien, `asmui.dll`, `asmui_svg.dll`, die Dateien für C und C# und die Referenz. Wer AsmUI nur benutzen will, nimmt das fertige Paket `AsmUI-1.7.2.zip` aus den [Releases](https://github.com/deepbluemind74/AsmUI/releases), dort muss nichts gebaut werden.
+Aus diesem Ordner entsteht alles, woraus AsmUI besteht: `asmui.obj` mit den PureBasic-Dateien, `asmui.dll`, `asmui_svg.dll`, die Dateien für C und C# und die Referenz. Wer AsmUI nur benutzen will, nimmt das fertige Paket `AsmUI-1.8.0.zip` aus den [Releases](https://github.com/deepbluemind74/AsmUI/releases), dort muss nichts gebaut werden.
 
 ## Was man braucht
 
@@ -30,7 +30,7 @@ Nach wenigen Sekunden steht dort `Build PASS`. Die Bibliothek liegt dann in `bui
 | Skript | Wofür |
 |---|---|
 | `tools\Build.ps1` | baut Bibliothek, DLLs, die deutsche Referenz und die englischen Beispiele |
-| `tools\Test.ps1` | baut und startet alle Tests mit beiden Compilern von PureBasic, rund zwei Minuten. Solange Maus und Tastatur ruhen lassen, manche Tests öffnen Fenster |
+| `tools\Test.ps1` | baut und startet alle Tests mit beiden Compilern von PureBasic, rund drei Minuten. Solange Maus und Tastatur ruhen lassen, manche Tests öffnen Fenster |
 | `tools\Package.ps1` | baut in `build\release` das Paket zum Weitergeben, mit der englischen Referenz |
 | `tools\Constants.ps1` | erzeugt `src\abi\sdk.inc` und `tests\Uia.pbi` neu aus dem Windows SDK |
 

@@ -114,6 +114,7 @@ $variants = @(
     @{ Test = 'FocusTests'; Suffix = '';      Title = '';                            Options = '/DPIWINDOWAWARE' }
     @{ Test = 'TabTests'; Suffix = '';        Title = '';                            Options = '/DPIWINDOWAWARE' }
     @{ Test = 'TabMoveTests'; Suffix = '';    Title = '';                            Options = '/DPIWINDOWAWARE' }
+    @{ Test = 'TabMenuTests'; Suffix = '';    Title = '';                            Options = '/DPIWINDOWAWARE' }
     @{ Test = 'DragTests'; Suffix = '';       Title = '';                            Options = '/DPIWINDOWAWARE' }
     @{ Test = 'TableTests'; Suffix = '';      Title = '';                            Options = '/DPIWINDOWAWARE' }
     @{ Test = 'NumberTests'; Suffix = '';     Title = '';                            Options = '/DPIWINDOWAWARE' }
@@ -244,8 +245,8 @@ foreach ($program in $programs) {
     }
     elseif (-not $program.File) { Add-Result PASS $program.Name }
 }
-# Höchstens acht zugleich: Windows lässt immer nur einen an seine Fenster, alle auf einmal brauchen deshalb
-# einzeln bis zu achtmal so lange. Die langen zuerst, sonst wartet am Ende alles auf sie
+# Höchstens vier zugleich: Windows lässt immer nur einen an seine Fenster. Mit acht überschritten einzelne Tests auf
+# einem ausgelasteten Rechner ihre Zeit, siehe Version 1.7.1 und 1.7.2 in PLAN.md. Die langen zuerst, sonst wartet am Ende alles auf sie
 $long = 'EditorModeTests', 'EditorTests', 'CustomTests', 'ListTests', 'TableTests', 'AccessTests', 'MenuTests', 'AccessMenuTests', 'AccessHostTests', 'PopupTests', 'FieldModeTests', 'FieldTests', 'ControlTests', 'WindowTests'
 $ready = @($programs | Where-Object { $_.File -and (Test-Path -LiteralPath $_.Exe) } | Sort-Object {
     $place = $long.IndexOf(($_.File -replace '_.*'))
@@ -254,7 +255,7 @@ $ready = @($programs | Where-Object { $_.File -and (Test-Path -LiteralPath $_.Ex
 foreach ($program in $ready) {
     while ($true) {
         $running = @($ready | Where-Object { $_.Tool -and -not $_.Tool.Process.HasExited })
-        if ($running.Count -lt 8) { break }
+        if ($running.Count -lt 4) { break }
         $running | Where-Object { ((Get-Date) - $_.Tool.Process.StartTime).TotalSeconds -gt 30 } |
             ForEach-Object { $_.Tool.Process.Kill() }
         Start-Sleep -Milliseconds 20

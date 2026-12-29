@@ -362,6 +362,15 @@ Procedure AUI_TabsSetMovable(reiter)
   EndIf
 EndProcedure
 
+Procedure AUI_TabsEnableMenu(reiter, menue)
+  AUI::TabsEnableMenu(reiter, #True)
+
+  ; in der Ereignisschleife
+  If event = AUI::#Event And EventType() = AUI::#Event_Menu
+    AUI::MenuShow(menue, EventData())              ; klappt unter dem Reiter auf
+  EndIf
+EndProcedure
+
 ; --- Liste ---
 
 Procedure AUI_ListCreate()
@@ -1418,6 +1427,7 @@ Define menu = AUI::MenuCreate(view), menubar = AUI::MenuBarCreate(view, 0, 0, 60
 AUI_MenuAdd(menu) : Ran("AUI_MenuAdd")
 AUI_MenuAddSub(menubar) : Ran("AUI_MenuAddSub")
 AUI_MenuShow(menu, button) : Ran("AUI_MenuShow")
+AUI_TabsEnableMenu(tabs, menu) : Ran("AUI_TabsEnableMenu")
 Pump() : CheckQuad(AUI::ObjectFree(menu), 1, "Menü wieder weg") : AUI::ObjectFree(menubar)
 AUI_MenuBarCreate() : Ran("AUI_MenuBarCreate")
 AUI_ControlSetTooltip(button) : Ran("AUI_ControlSetTooltip")

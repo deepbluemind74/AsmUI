@@ -1,4 +1,4 @@
-﻿// AsmUI.cs - AsmUI 1.7.2 für C# und andere .NET-Sprachen, Windows x64
+﻿// AsmUI.cs - AsmUI 1.8.0 für C# und andere .NET-Sprachen, Windows x64
 //
 // Erzeugt von tools\Build.ps1. Jede Funktion heißt wie in Referenz.md, statt AUI::ButtonCreate() also
 // AUI.ButtonCreate(), jede Konstante ebenso: AUI.Event_Click statt AUI::#Event_Click. Was für andere Sprachen anders
@@ -10,7 +10,7 @@ using System.Runtime.InteropServices;
 
 public static class AUI
 {
-    public const int Version_Binding = 10702; // muss zu Version() passen
+    public const int Version_Binding = 10800; // muss zu Version() passen
 
     public const int ErrorCode_None = 0; // alles in Ordnung
     public const int ErrorCode_NotInitialized = 1; // Init() fehlt
@@ -47,6 +47,7 @@ public static class AUI
     public const int Event_Move = 7; // der Benutzer hat einen Reiter verschoben, handle ist seine Seite
     public const int Event_Drop = 8; // der Benutzer hat etwas abgelegt, handle ist das Ziel
     public const int Event_Drag = 9; // der Benutzer will etwas ziehen, handle ist die Quelle
+    public const int Event_Menu = 10; // der Benutzer will ein Kontextmenü für einen Reiter, handle ist seine Seite
     public const int Landmark_None = 0; // kein Bereich
     public const int Landmark_Main = 1; // Hauptteil, davon nur einer je Fenster
     public const int Landmark_Navigation = 2; // Navigation
@@ -282,6 +283,7 @@ public static class AUI
     public static IntPtr TabsAdd(IntPtr tabs, string text) { return Native.TabsAdd(tabs, text); }
     public static int TabsCount(IntPtr tabs) { return Native.TabsCount(tabs); }
     public static IntPtr TabsCreate(IntPtr view, int x, int y, int width, int height) { return Native.TabsCreate(view, x, y, width, height); }
+    public static int TabsEnableMenu(IntPtr tabs, int on) { return Native.TabsEnableMenu(tabs, on); }
     public static int TabsGetIndex(IntPtr page) { return Native.TabsGetIndex(page); }
     public static IntPtr TabsGetPage(IntPtr tabs, int index) { return Native.TabsGetPage(tabs, index); }
     public static int TabsMove(IntPtr page, int index) { return Native.TabsMove(page, index); }
@@ -614,6 +616,8 @@ public static class AUI
         public static extern int TabsCount(IntPtr tabs);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_TabsCreate")]
         public static extern IntPtr TabsCreate(IntPtr view, int x, int y, int width, int height);
+        [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_TabsEnableMenu")]
+        public static extern int TabsEnableMenu(IntPtr tabs, int on);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_TabsGetIndex")]
         public static extern int TabsGetIndex(IntPtr page);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_TabsGetPage")]

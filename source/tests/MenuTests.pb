@@ -357,7 +357,7 @@ bar = AUI::MenuBarCreate(view, 0, 0, #Wide, 32) : datei = AUI::MenuAddSub(bar, "
 For i = 1 To 60 : a = AUI::MenuAddSub(datei, "&Unter") : AUI::MenuAdd(a, "&y" + Chr(9) + "F2") : AltKey('D') : Press('U') : For k = 1 To Level() : UpdateWindow_(Pane(k)) : Next : AUI::ObjectFree(a) : Alt() : If i = 1 : l = AUI::TestCounter(0) : EndIf : Next : CheckQuad(AUI::TestCounter(0), l, "60 Untermenüs angelegt, gezeichnet und freigegeben") : UnhookWindowsHookEx_(hook)
 AltKey('D') : AUI::ObjectFree(view) : CheckQuad(Level() + AUI::TestMenu(7, 0), 0, "mit der View ist alles weg") : AUI::ObjectFree(red) : CheckQuad(AUI::Shutdown(), 0, "Shutdown: kein Leck")
 
-CheckAllFunctions("Font,Animation,Drop,Drag,TabsCount,TabsGet,TabsMove,TabsSet,Custom,Paint,Path,Outline,Group,NumberField,Knob,Option,Board,Image,Picture,ErrorSet,Test,Column,Layout,Version,Event,View,Label,Checkbox,Switch,Slider,Progress,Control,TextField,Theme,Combo,List,TabsCount,Table,ScrollAreaSetHorizontal,Editor")
+CheckAllFunctions("Font,Animation,Drop,Drag,TabsCount,TabsGet,TabsMove,TabsSet,TabsEnable,Custom,Paint,Path,Outline,Group,NumberField,Knob,Option,Board,Image,Picture,ErrorSet,Test,Column,Layout,Version,Event,View,Label,Checkbox,Switch,Slider,Progress,Control,TextField,Theme,Combo,List,TabsCount,Table,ScrollAreaSetHorizontal,Editor")
 TestEnd()
 
 DataSection

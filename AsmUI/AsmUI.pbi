@@ -10,7 +10,7 @@ CompilerIf #PB_Compiler_OS <> #PB_OS_Windows Or #PB_Compiler_Processor <> #PB_Pr
 CompilerEndIf
 
 DeclareModule AUI
-  #Version = 10702 ; muss zu AUI::Version() passen, sonst stammen .pbi und .obj aus verschiedenen Builds
+  #Version = 10800 ; muss zu AUI::Version() passen, sonst stammen .pbi und .obj aus verschiedenen Builds
 
   ; Ergebnis von AUI::LastError()
   #ErrorCode_None = 0 ; alles in Ordnung
@@ -52,6 +52,7 @@ DeclareModule AUI
   #Event_Move = #PB_EventType_FirstCustomValue + 7 ; der Benutzer hat einen Reiter verschoben, EventData() ist seine Seite
   #Event_Drop = #PB_EventType_FirstCustomValue + 8 ; der Benutzer hat etwas abgelegt, EventData() ist das Ziel
   #Event_Drag = #PB_EventType_FirstCustomValue + 9 ; der Benutzer will etwas ziehen, EventData() ist die Quelle
+  #Event_Menu = #PB_EventType_FirstCustomValue + 10 ; der Benutzer will ein Kontextmenü für einen Reiter, EventData() ist seine Seite
 
   ; Flags für LabelCreate() und TableAddColumn(), Werte für ThemeSet(), ThemeSetColor() und ThemeGetColor()
   #Landmark_None = 0 ; kein Bereich
@@ -272,6 +273,7 @@ DeclareModule AUI
     TabsMove.l(page.i, index.l) As "AUI_TabsMove"
     TabsSetClosable.l(object.i, on.l) As "AUI_TabsSetClosable"
     TabsSetMovable.l(tabs.i, on.l) As "AUI_TabsSetMovable"
+    TabsEnableMenu.l(tabs.i, on.l) As "AUI_TabsEnableMenu"
     ThemeSet.l(theme.l) As "AUI_ThemeSet"
     ThemeGet.l() As "AUI_ThemeGet"
     ThemeBackground.l() As "AUI_ThemeBackground"

@@ -10,6 +10,7 @@ Define view, bar, menu, light, dark, system, quit, tabs, page, status, group, po
 Define button, more, icon, check, switch, small, middle, large, slider, knob, progress
 Define name, password, path, number, price, editor
 Define list, table, combo, image, area, picture, i, text$
+Define tabMenu, front, chosen
 
 If AUI::Init() = 0 : MessageRequester("AsmUI", "Init: error " + Str(AUI::LastError())) : End 1 : EndIf
 OpenWindow(0, 0, 0, #W, #H, "AsmUI – all controls", #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
@@ -28,6 +29,9 @@ system = AUI::MenuAdd(menu, "&Same as Windows")
 
 tabs = AUI::TabsCreate(view, 12, 44, #W - 24, 316)
 AUI::TabsSetMovable(tabs, #True)
+AUI::TabsEnableMenu(tabs, #True)                         ; right click, menu key and Shift+F10 on a tab
+tabMenu = AUI::MenuCreate(view)
+front = AUI::MenuAdd(tabMenu, "Move to the far left")
 status = AUI::LabelCreate(view, 20, 368, #W - 40, 24, "Nothing has happened yet", AUI::#Label_Center)
 AUI::ControlSetAccessibleLive(status, AUI::#Live_Polite) ; a screen reader reads every change aloud
 
@@ -112,8 +116,13 @@ Repeat
       If EventType() = AUI::#Event_Move ; the user has moved a tab
         text$ = AUI::ControlGetText(EventData()) + " is now at position " + Str(AUI::TabsGetIndex(EventData()) + 1)
       EndIf
+      If EventType() = AUI::#Event_Menu ; they want a context menu for a tab
+        chosen = EventData()
+        AUI::MenuShow(tabMenu, chosen)
+      EndIf
       Select EventData()
         Case quit : Break
+        Case front : AUI::TabsMove(chosen, 0) : text$ = AUI::ControlGetText(chosen) + " is now at the far left"
         Case light, dark, system
           AUI::ThemeSet(Bool(EventData() = dark) * AUI::#Theme_Dark + Bool(EventData() = system) * AUI::#Theme_System)
           SetWindowColor(0, AUI::ThemeBackground()) : AUI::ThemeTitleBar(WindowID(0))

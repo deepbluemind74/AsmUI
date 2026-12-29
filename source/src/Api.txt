@@ -528,3 +528,8 @@ asmui.dll::AUI_ControlGetWidth.l(i)
 asmui.dll::AUI_ControlGetX.l(i)
 asmui.dll::AUI_ControlGetY.l(i)
 asmui.dll::AUI_ViewEnableZoom.l(i, l)
+
+; --- 1.8.0 ---
+AUI::#Event_Menu = #PB_EventType_FirstCustomValue + 10
+AUI::TabsEnableMenu.l(i, l)
+asmui.dll::AUI_TabsEnableMenu.l(i, l)

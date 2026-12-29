@@ -1,4 +1,4 @@
-# AsmUI 1.7.2 – Reference
+# AsmUI 1.8.0 – Reference
 
 AsmUI draws modern controls in ordinary PureBasic windows. It is linked into your program, no DLL is needed. Requirements: PureBasic 6.50 x64 with the ASM or C backend, Windows 10 or later. For C, C# and other languages there are `asmui.dll` and `asmui_svg.dll`, see "Other languages".
 
@@ -88,6 +88,7 @@ If a function fails, it returns 0 and `AUI::LastError()` gives the reason. A wro
 | `#Event_Move` | the user moved a tab, EventData() is its page |
 | `#Event_Drop` | the user dropped something, EventData() is the target |
 | `#Event_Drag` | the user wants to drag something, EventData() is the source |
+| `#Event_Menu` | the user wants a context menu for a tab, EventData() is its page |
 
 ## Framework
 
@@ -912,6 +913,20 @@ Del on the tab and Ctrl+F4 from anywhere in the page report the same, and so doe
 
 **Moving.** After `TabsSetMovable` the user drags the tabs with the mouse or moves them with Ctrl+Shift+arrow. The numbers of the pages then change, their handles stay. `#Event_Move` is sent once at the end.
 
+**Context menu (since 1.8).** After `TabsEnableMenu`, a right click, the menu key and Shift+F10 on a tab send `#Event_Menu`:
+
+```purebasic
+AUI::TabsEnableMenu(tabs, #True)
+
+; in the event loop
+If event = AUI::#Event And EventType() = AUI::#Event_Menu
+  page = EventData()           ; remember it until the user chooses in the menu
+  AUI::MenuShow(menu, page)    ; below the tab, with 0 at the mouse
+EndIf
+```
+
+A right click does not select the tab; the program can do that itself with `ControlSetValue` and `TabsGetIndex`. Beside the tabs, on a disabled one and inside the page, the window receives `#WM_CONTEXTMENU` as usual.
+
 ### TabsCreate
 
 `Result.i = AUI::TabsCreate(view.i, x.l, y.l, width.l, height.l)`
@@ -1030,6 +1045,23 @@ AUI::TabsSetMovable(tabs, #True)
 ; in the event loop
 If event = AUI::#Event And EventType() = AUI::#Event_Move
   Debug "New position: " + Str(AUI::TabsGetIndex(EventData()) + 1)
+EndIf
+```
+
+### TabsEnableMenu
+
+`Result.l = AUI::TabsEnableMenu(tabs.i, on.l)`
+
+Reports when the user wants a context menu for a tab (on <> 0): with the right mouse button, the menu key or Shift+F10. Then #Event_Menu is sent, and EventData() is the page. MenuShow with this page opens a menu below its tab. The right click does not select the tab. It is off at first; the window of the program then receives #WM_CONTEXTMENU.
+
+**Returns:** 1, or 0 on error
+
+```purebasic
+AUI::TabsEnableMenu(tabs, #True)
+
+; in the event loop
+If event = AUI::#Event And EventType() = AUI::#Event_Menu
+  AUI::MenuShow(menu, EventData())               ; opens below the tab
 EndIf
 ```
 
@@ -1489,6 +1521,7 @@ AUI::ControlSetValue(grid, 1)                 ; with a check mark
 
 AUI::MenuShow(menu, button)                   ; opens below a button
 AUI::MenuShow(menu, 0)                        ; at the mouse, for example on #WM_CONTEXTMENU
+AUI::MenuShow(menu, page)                     ; below the tab of this page
 ```
 
 When the user chooses an item, that item reports `#Event_Click`. Its check mark does not change by itself. `MenuAddSub` appends a submenu instead of an item.
@@ -1563,7 +1596,7 @@ png    = AUI::MenuAdd(export, "as &PNG")
 
 Opens a menu and returns immediately. It closes when the user chooses something, presses Escape or clicks elsewhere. Without visible items it does not appear.
 
-**Parameters:** control = control below which it opens, 0 = at the mouse
+**Parameters:** control = control below which it opens, for the page of a tab below the tab, 0 = at the mouse
 
 **Returns:** 1, or 0 on error
 
@@ -3797,6 +3830,7 @@ AUI::ControlSetText(status, "Saved")             ; a screen reader reads this
 | Tabs | Left and Right, Home, End; Ctrl+Tab, Ctrl+Shift+Tab and Ctrl+Page Up and Page Down switch from any control inside |
 | Tabs with `TabsSetClosable` | Del on the tab; Ctrl+F4 from any control inside |
 | Tabs with `TabsSetMovable` | Ctrl+Shift+Left and Right on the tab; Ctrl+Shift+Page Up and Page Down from any control inside |
+| Tabs with `TabsEnableMenu` | Menu key or Shift+F10 on the tab |
 | Button | Space, Enter |
 | Button, check box, radio button, switch, label | Alt+letter, if `ViewSetAccessKeys` turns it on |
 | Check box, switch | Space |

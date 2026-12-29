@@ -341,5 +341,5 @@ b = AUI::TabsAdd(tabs, "Zwei") : inner = AUI::GroupCreate(b, 0, 0, 200, 100, "in
 Check(AUI::TestFocus(view), "Reiter in einem Rahmen in einer Seite") : AUI::ControlSetValue(tabs, 0) : CheckQuad(AUI::ControlFocus(c), 0, "mit ihr verborgen")
 AUI::ControlSetValue(tabs, 1) : AUI::ControlFocus(c) : CheckQuad(AUI::Shutdown(), 0, "Shutdown: kein Leck")
 
-CheckAllFunctions("Font,Animation,Drop,Drag,TabsCount,TabsGet,TabsMove,TabsSet,Custom,Paint,Path,Outline,NumberField,Knob,List,Combo,Menu,ScrollArea,Board,Image,Picture,ErrorSet,Test,Row,Column,Layout,Version,Event,View,Label,Option,Button,Checkbox,Switch,Slider,Progress,Control,TextField,Theme,Table,Editor")
+CheckAllFunctions("Font,Animation,Drop,Drag,TabsCount,TabsGet,TabsMove,TabsSet,TabsEnable,Custom,Paint,Path,Outline,NumberField,Knob,List,Combo,Menu,ScrollArea,Board,Image,Picture,ErrorSet,Test,Row,Column,Layout,Version,Event,View,Label,Option,Button,Checkbox,Switch,Slider,Progress,Control,TextField,Theme,Table,Editor")
 TestEnd()

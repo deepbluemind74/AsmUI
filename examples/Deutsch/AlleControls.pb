@@ -10,6 +10,7 @@ Define view, bar, menu, light, dark, system, quit, tabs, page, status, group, po
 Define button, more, icon, check, switch, small, middle, large, slider, knob, progress
 Define name, password, path, number, price, editor
 Define list, table, combo, image, area, picture, i, text$
+Define tabMenu, front, chosen
 
 If AUI::Init() = 0 : MessageRequester("AsmUI", "Init: Fehler " + Str(AUI::LastError())) : End 1 : EndIf
 OpenWindow(0, 0, 0, #W, #H, "AsmUI – alle Controls", #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
@@ -28,6 +29,9 @@ system = AUI::MenuAdd(menu, "&Wie in Windows")
 
 tabs = AUI::TabsCreate(view, 12, 44, #W - 24, 316)
 AUI::TabsSetMovable(tabs, #True)
+AUI::TabsEnableMenu(tabs, #True)                         ; Rechtsklick, Menütaste und Umschalt+F10 auf einem Reiter
+tabMenu = AUI::MenuCreate(view)
+front = AUI::MenuAdd(tabMenu, "Ganz nach links")
 status = AUI::LabelCreate(view, 20, 368, #W - 40, 24, "Noch nichts passiert", AUI::#Label_Center)
 AUI::ControlSetAccessibleLive(status, AUI::#Live_Polite) ; ein Screenreader liest jede Änderung vor
 
@@ -112,8 +116,13 @@ Repeat
       If EventType() = AUI::#Event_Move ; der Benutzer hat einen Reiter verschoben
         text$ = AUI::ControlGetText(EventData()) + " steht jetzt an Stelle " + Str(AUI::TabsGetIndex(EventData()) + 1)
       EndIf
+      If EventType() = AUI::#Event_Menu ; er will ein Kontextmenü für einen Reiter
+        chosen = EventData()
+        AUI::MenuShow(tabMenu, chosen)
+      EndIf
       Select EventData()
         Case quit : Break
+        Case front : AUI::TabsMove(chosen, 0) : text$ = AUI::ControlGetText(chosen) + " steht jetzt ganz links"
         Case light, dark, system
           AUI::ThemeSet(Bool(EventData() = dark) * AUI::#Theme_Dark + Bool(EventData() = system) * AUI::#Theme_System)
           SetWindowColor(0, AUI::ThemeBackground()) : AUI::ThemeTitleBar(WindowID(0))

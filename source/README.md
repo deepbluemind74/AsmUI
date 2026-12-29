@@ -1,8 +1,8 @@
-# AsmUI 1.7.2 – source code
+# AsmUI 1.8.0 – source code
 
 *[Deutsch](README.de.md)*
 
-This folder builds everything AsmUI consists of: `asmui.obj` with its PureBasic files, `asmui.dll`, `asmui_svg.dll`, the files for C and C#, and the reference. If you only want to use AsmUI, take the finished package `AsmUI-1.7.2.zip` from the [releases](https://github.com/deepbluemind74/AsmUI/releases) instead; nothing has to be built there.
+This folder builds everything AsmUI consists of: `asmui.obj` with its PureBasic files, `asmui.dll`, `asmui_svg.dll`, the files for C and C#, and the reference. If you only want to use AsmUI, take the finished package `AsmUI-1.8.0.zip` from the [releases](https://github.com/deepbluemind74/AsmUI/releases) instead; nothing has to be built there.
 
 ## What you need
 
@@ -30,7 +30,7 @@ After a few seconds it says `Build PASS`. The library is then in `build\AsmUI` t
 | Script | Purpose |
 |---|---|
 | `tools\Build.ps1` | builds the library, the DLLs, the German reference and the English examples |
-| `tools\Test.ps1` | builds and runs all tests with both PureBasic compilers, about two minutes. Leave mouse and keyboard alone meanwhile, some tests open windows |
+| `tools\Test.ps1` | builds and runs all tests with both PureBasic compilers, about three minutes. Leave mouse and keyboard alone meanwhile, some tests open windows |
 | `tools\Package.ps1` | builds the package to pass on, with the English reference, in `build\release` |
 | `tools\Constants.ps1` | regenerates `src\abi\sdk.inc` and `tests\Uia.pbi` from the Windows SDK |
 

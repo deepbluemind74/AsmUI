@@ -4,6 +4,11 @@
 
 Programme für eine frühere Version 1.x lassen sich mit jeder späteren unverändert übersetzen.
 
+## 1.8.0
+
+- Kontextmenü für Reiter: Nach `TabsEnableMenu` melden Rechtsklick, Menütaste und Umschalt+F10 auf einem Reiter `#Event_Menu`
+- `MenuShow` klappt mit der Seite eines Reiters jetzt unter dem Reiter auf, bisher unter der ganzen Seite
+
 ## 1.7.2
 
 - Behoben: In `examples\English` waren `form.svg` und `settings.svg` leer, deshalb liefen die englischen Beispiele mit SVG nicht
