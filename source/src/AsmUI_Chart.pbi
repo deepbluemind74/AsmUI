@@ -1724,7 +1724,7 @@ Module AUIChart
 
   ; --- Öffentlich ---
 
-  Procedure Fail(code)
+  Procedure Failure(code)
     ErrorSet(code)
     ProcedureReturn 0
   EndProcedure
@@ -1733,7 +1733,7 @@ Module AUIChart
   Procedure Get(chart)
     Protected *c = AUI::CustomInfo(chart)
     If *c = 0 And AUI::LastError() <> AUI::#ErrorCode_None : ProcedureReturn 0 : EndIf
-    If FindMapElement(Known(), Str(chart)) = 0 : ProcedureReturn Fail(AUI::#ErrorCode_WrongType) : EndIf
+    If FindMapElement(Known(), Str(chart)) = 0 : ProcedureReturn Failure(AUI::#ErrorCode_WrongType) : EndIf
     ProcedureReturn *c
   EndProcedure
 
@@ -1741,14 +1741,14 @@ Module AUIChart
   Procedure GetSeries(chart, series)
     Protected *c.CHART = Get(chart)
     If *c = 0 : ProcedureReturn 0 : EndIf
-    If series < 0 Or series >= ListSize(*c\series()) : ProcedureReturn Fail(AUI::#ErrorCode_InvalidIndex) : EndIf
+    If series < 0 Or series >= ListSize(*c\series()) : ProcedureReturn Failure(AUI::#ErrorCode_InvalidIndex) : EndIf
     SelectElement(*c\series(), series)
     ProcedureReturn *c
   EndProcedure
 
   Procedure.i Create(parent, x.l, y.l, width.l, height.l, title$, type.l)
     Protected *c.CHART = AllocateStructure(CHART), chart
-    If *c = 0 : ProcedureReturn Fail(AUI::#ErrorCode_OutOfMemory) : EndIf
+    If *c = 0 : ProcedureReturn Failure(AUI::#ErrorCode_OutOfMemory) : EndIf
     If type < #Type_Line Or type > #Type_BarHorizontalStacked : type = #Type_Line : EndIf
     *c\bars = Bool(type <> #Type_Line And type <> #Type_Pie)
     *c\across = Bool(type = #Type_BarHorizontal Or type = #Type_BarHorizontalStacked)
@@ -1765,9 +1765,9 @@ Module AUIChart
   Procedure.l SeriesAdd(chart, name$, color.l = #Color_Auto)
     Protected *c.CHART = Get(chart)
     If *c = 0 : ProcedureReturn 0 : EndIf
-    If *c\type = #Type_Pie And ListSize(*c\series()) : ProcedureReturn Fail(AUI::#ErrorCode_WrongType) : EndIf
+    If *c\type = #Type_Pie And ListSize(*c\series()) : ProcedureReturn Failure(AUI::#ErrorCode_WrongType) : EndIf
     LastElement(*c\series())
-    If AddElement(*c\series()) = 0 : ProcedureReturn Fail(AUI::#ErrorCode_OutOfMemory) : EndIf
+    If AddElement(*c\series()) = 0 : ProcedureReturn Failure(AUI::#ErrorCode_OutOfMemory) : EndIf
     *c\series()\name$ = name$ : *c\series()\color = color
     Changed(chart, *c, -1)
     ProcedureReturn ListSize(*c\series())
@@ -1778,7 +1778,7 @@ Module AUIChart
     If *c = 0 : ProcedureReturn 0 : EndIf
     If color <> #Color_Auto : color & $FFFFFF : EndIf
     If *c\type = #Type_Pie
-      If series < 0 Or series >= #ValuesMax : ProcedureReturn Fail(AUI::#ErrorCode_InvalidIndex) : EndIf
+      If series < 0 Or series >= #ValuesMax : ProcedureReturn Failure(AUI::#ErrorCode_InvalidIndex) : EndIf
       If series > ArraySize(*c\slice()) : ReDim *c\slice(series * 2) : EndIf
       *c\slice(series) = color + 1
     Else
@@ -1792,7 +1792,7 @@ Module AUIChart
   Procedure.l SeriesSetValues(chart, series.l, Array values.d(1))
     Protected *c.CHART = GetSeries(chart, series), count = ArraySize(values()) + 1, i
     If *c = 0 : ProcedureReturn 0 : EndIf
-    If count > #ValuesMax : ProcedureReturn Fail(AUI::#ErrorCode_InvalidIndex) : EndIf
+    If count > #ValuesMax : ProcedureReturn Failure(AUI::#ErrorCode_InvalidIndex) : EndIf
     If count < 0 : count = 0 : EndIf
     If count > ArraySize(*c\series()\value()) + 1 : ReDim *c\series()\value(count - 1) : EndIf
     For i = 0 To count - 1 : *c\series()\value(i) = Usable(values(i)) : Next
@@ -1804,7 +1804,7 @@ Module AUIChart
   ; Setzt einen Wert der aktuellen Reihe, die dafür bei Bedarf länger wird
   Procedure Store(chart, *c.CHART, index, value.d)
     Protected i
-    If index < 0 Or index >= #ValuesMax : ProcedureReturn Fail(AUI::#ErrorCode_InvalidIndex) : EndIf
+    If index < 0 Or index >= #ValuesMax : ProcedureReturn Failure(AUI::#ErrorCode_InvalidIndex) : EndIf
     If index > ArraySize(*c\series()\value()) : ReDim *c\series()\value(index * 2 + 16) : EndIf
     For i = *c\series()\count To index - 1 : *c\series()\value(i) = NaN() : Next
     *c\series()\value(index) = Usable(value)
@@ -1830,7 +1830,7 @@ Module AUIChart
   Procedure.d ValueGet(chart, series.l, index.l)
     Protected *c.CHART = GetSeries(chart, series)
     If *c = 0 : ProcedureReturn NaN() : EndIf
-    If index < 0 Or index >= *c\count : Fail(AUI::#ErrorCode_InvalidIndex) : ProcedureReturn NaN() : EndIf
+    If index < 0 Or index >= *c\count : Failure(AUI::#ErrorCode_InvalidIndex) : ProcedureReturn NaN() : EndIf
     ProcedureReturn ValueAt(*c, index)
   EndProcedure
 
@@ -1843,14 +1843,14 @@ Module AUIChart
   Procedure.s ValueText(chart, index.l)
     Protected *c.CHART = Get(chart)
     If *c = 0 : ProcedureReturn "" : EndIf
-    If index < 0 Or index >= *c\count : Fail(AUI::#ErrorCode_InvalidIndex) : ProcedureReturn "" : EndIf
+    If index < 0 Or index >= *c\count : Failure(AUI::#ErrorCode_InvalidIndex) : ProcedureReturn "" : EndIf
     ProcedureReturn Describe(*c, index)
   EndProcedure
 
   Procedure.l LabelSet(chart, index.l, text$)
     Protected *c.CHART = Get(chart)
     If *c = 0 : ProcedureReturn 0 : EndIf
-    If index < 0 Or index >= #ValuesMax : ProcedureReturn Fail(AUI::#ErrorCode_InvalidIndex) : EndIf
+    If index < 0 Or index >= #ValuesMax : ProcedureReturn Failure(AUI::#ErrorCode_InvalidIndex) : EndIf
     If index > ArraySize(*c\label$()) : ReDim *c\label$(index * 2 + 16) : EndIf
     *c\label$(index) = text$
     If index >= *c\labels : *c\labels = index + 1 : EndIf
@@ -1894,14 +1894,14 @@ Module AUIChart
   Procedure GetTimed(chart)
     Protected *c.CHART = Get(chart)
     If *c = 0 : ProcedureReturn 0 : EndIf
-    If *c\type = #Type_Pie : ProcedureReturn Fail(AUI::#ErrorCode_WrongType) : EndIf
+    If *c\type = #Type_Pie : ProcedureReturn Failure(AUI::#ErrorCode_WrongType) : EndIf
     ProcedureReturn *c
   EndProcedure
 
   Procedure.l TimeSet(chart, index.l, time.d)
     Protected *c.CHART = GetTimed(chart), i
     If *c = 0 : ProcedureReturn 0 : EndIf
-    If index < 0 Or index >= #ValuesMax : ProcedureReturn Fail(AUI::#ErrorCode_InvalidIndex) : EndIf
+    If index < 0 Or index >= #ValuesMax : ProcedureReturn Failure(AUI::#ErrorCode_InvalidIndex) : EndIf
     If index > ArraySize(*c\time()) : ReDim *c\time(index * 2 + 16) : EndIf
     For i = *c\times To index - 1 : *c\time(i) = NaN() : Next
     *c\time(index) = UsableTime(time)
@@ -1914,7 +1914,7 @@ Module AUIChart
   Procedure.l TimeSetValues(chart, Array times.d(1))
     Protected *c.CHART = GetTimed(chart), count = ArraySize(times()) + 1, i
     If *c = 0 : ProcedureReturn 0 : EndIf
-    If count > #ValuesMax : ProcedureReturn Fail(AUI::#ErrorCode_InvalidIndex) : EndIf
+    If count > #ValuesMax : ProcedureReturn Failure(AUI::#ErrorCode_InvalidIndex) : EndIf
     If count < 0 : count = 0 : EndIf
     If count > ArraySize(*c\time()) + 1 : ReDim *c\time(count - 1) : EndIf
     For i = 0 To count - 1 : *c\time(i) = UsableTime(times(i)) : Next
@@ -1926,7 +1926,7 @@ Module AUIChart
   Procedure.d TimeGet(chart, index.l)
     Protected *c.CHART = GetTimed(chart)
     If *c = 0 : ProcedureReturn NaN() : EndIf
-    If index < 0 Or index >= *c\count : Fail(AUI::#ErrorCode_InvalidIndex) : ProcedureReturn NaN() : EndIf
+    If index < 0 Or index >= *c\count : Failure(AUI::#ErrorCode_InvalidIndex) : ProcedureReturn NaN() : EndIf
     ProcedureReturn TimeAt(*c, index)
   EndProcedure
 
@@ -1934,7 +1934,7 @@ Module AUIChart
   Procedure GetZoom(chart)
     Protected *c.CHART = Get(chart)
     If *c = 0 : ProcedureReturn 0 : EndIf
-    If *c\type = #Type_Pie : ProcedureReturn Fail(AUI::#ErrorCode_WrongType) : EndIf
+    If *c\type = #Type_Pie : ProcedureReturn Failure(AUI::#ErrorCode_WrongType) : EndIf
     Survey(*c) : Follow(chart, *c)
     ProcedureReturn *c
   EndProcedure
@@ -1950,7 +1950,7 @@ Module AUIChart
   Procedure.l ZoomSet(chart, from.d, till.d)
     Protected *c.CHART = GetZoom(chart)
     If *c = 0 : ProcedureReturn 0 : EndIf
-    If *c\count = 0 : ProcedureReturn Fail(AUI::#ErrorCode_InvalidIndex) : EndIf
+    If *c\count = 0 : ProcedureReturn Failure(AUI::#ErrorCode_InvalidIndex) : EndIf
     from = Usable(from) : till = Usable(till) : *c\grabbed = 0
     If IsNAN(from) Or IsNAN(till) : from = 1 : till = 0 : EndIf
     If from > till

@@ -4,6 +4,11 @@
 
 Programme für eine frühere Version 1.x lassen sich mit jeder späteren unverändert übersetzen.
 
+## 1.7.1
+
+- Behoben: `AsmUI_Chart.pbi` ließ sich nicht übersetzen, wenn `PureUnit.res` aus dem SDK von PureBasic im Ordner `Residents` liegt. Die Fehlermeldung war „'Defined' is not a valid operator“
+- Sonst ist die Bibliothek bis auf die Versionsnummer unverändert
+
 ## 1.7.0
 
 - Eigene Schriftdateien, ohne sie zu installieren: `FontFromMemory` lädt TTF, OTF und TTC aus dem Speicher, auch für Text in SVG. Neuer Fehlercode `#ErrorCode_InvalidFont`

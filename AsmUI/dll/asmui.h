@@ -1,4 +1,4 @@
-﻿/* asmui.h - AsmUI 1.7.0 für C und C++, Windows x64
+﻿/* asmui.h - AsmUI 1.7.1 für C und C++, Windows x64
 
    Erzeugt von tools\Build.ps1. Jede Funktion heißt wie in Referenz.md, statt AUI::ButtonCreate() also
    AUI_ButtonCreate(), jede Konstante ebenso: AUI_Event_Click statt AUI::#Event_Click. Was für andere Sprachen anders
@@ -12,7 +12,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define AUI_VERSION 10700 /* muss zu AUI_Version() passen */
+#define AUI_VERSION 10701 /* muss zu AUI_Version() passen */
 
 #define AUI_ErrorCode_None 0 /* alles in Ordnung */
 #define AUI_ErrorCode_NotInitialized 1 /* Init() fehlt */

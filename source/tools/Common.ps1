@@ -659,6 +659,22 @@ function Test-Select {
     }
 }
 
+# Wer PureUnit aus dem SDK von PureBasic als Resident einrichtet, hat dessen Makros in jedem Programm, auch innerhalb von
+# Modulen. Eine eigene Prozedur mit so einem Namen lässt sich dort nicht übersetzen
+function Test-PureUnit {
+    param([string[]]$Files)
+
+    foreach ($file in $Files) {
+        $number = 0
+        foreach ($line in [System.IO.File]::ReadAllLines($file)) {
+            $number++
+            if (($line -replace ';.*$', '') -match '\b(Fail|Assert|AssertString|UnitDebug|PureUnitOptions|DeclareUnit|(End)?ProcedureUnit(Startup|Shutdown|Before|After)?)\b') {
+                throw "${file}:${number}: $($Matches[1]) ist ein Makro von PureUnit, die Datei braucht einen anderen Namen."
+            }
+        }
+    }
+}
+
 # FASM verträgt kein BOM, PureBasic, PowerShell 5.1 und die Compiler für C# und C brauchen eins für Umlaute
 function Test-Encoding {
     param([string[]]$Folders)

@@ -14,6 +14,7 @@ try {
     Test-Encoding "$ProjectRoot\src", "$ProjectRoot\tests", "$ProjectRoot\tools", "$ProjectRoot\examples"
 
     Test-Select "$ProjectRoot\src\AsmUI.pbi", "$ProjectRoot\src\AsmUI_Svg.pbi", "$ProjectRoot\src\AsmUI_Chart.pbi"
+    Test-PureUnit "$ProjectRoot\src\AsmUI.pbi", "$ProjectRoot\src\AsmUI_Svg.pbi", "$ProjectRoot\src\AsmUI_Chart.pbi"
 
     $files = @(Get-Sources)
     $library = @{

@@ -315,6 +315,9 @@ Test-Rejected 'unbekanntes Symbol in der DLL' 'lässt sich nicht linken' {
 [System.IO.File]::WriteAllText("$work\Select.pb", "Select name$ ; Select LCase(name$)`nEndSelect`nIf a : Select LCase(name$) : EndSelect : EndIf`n")
 Test-Rejected 'Select mit berechnetem Text' 'Select\.pb:3: Select mit einem berechneten Text' { Test-Select "$work\Select.pb" }
 
+[System.IO.File]::WriteAllText("$work\PureUnit.pb", "Procedure Failure(code) ; Fail(code)`nEndProcedure`nProcedure Fail(code)`nEndProcedure`n")
+Test-Rejected 'Name eines Makros von PureUnit' 'PureUnit\.pb:3: Fail ist ein Makro von PureUnit' { Test-PureUnit "$work\PureUnit.pb" }
+
 # Was mit 1.0 festgeschrieben ist, darf sich nicht ändern, und jede Funktion braucht ein Beispiel
 $includes = 'AsmUI', 'AsmUI_Svg', 'AsmUI_Chart' | ForEach-Object { "$ProjectRoot\build\AsmUI\$_.pbi" }
 $frozen = [System.IO.File]::ReadAllText("$ProjectRoot\src\Api.txt")
