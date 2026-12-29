@@ -18,7 +18,7 @@ Procedure ShowTheme()
   AUI::ThemeTitleBar(WindowID(0))
 EndProcedure
 
-; Zeigt nur an, was gerade geht. control = 0: an der Maus
+; Zeigt nur an, was gerade geht
 Procedure ShowMenu(control)
   AUI::ControlEnable(remove, Bool(AUI::ControlGetValue(tasks) >= 0))
   AUI::ControlEnable(up, Bool(AUI::ControlGetValue(tasks) > 0))
@@ -33,15 +33,6 @@ Procedure MoveTask(row, before)
   If before <= row : row + 1 : Else : before - 1 : EndIf ; das Einfügen und das Entfernen verschieben die Nummern
   AUI::ListRemove(tasks, row)
   AUI::ControlSetValue(tasks, before)
-EndProcedure
-
-; Einen Rechtsklick und die Menütaste meldet die View ihrem Fenster, wenn kein Textfeld sie braucht
-Procedure Callback(window, message, wParam, lParam)
-  If message = #WM_CONTEXTMENU
-    If lParam = -1 : ShowMenu(tasks) : Else : ShowMenu(0) : EndIf
-    ProcedureReturn 0
-  EndIf
-  ProcedureReturn #PB_ProcessPureBasicEvents
 EndProcedure
 
 Define main, top, bottom, field, priority, add, more, dark, count, text$
@@ -93,6 +84,7 @@ dark = AUI::MenuAdd(menu, "Dunkles Design")
 ; Die Nummer der Aufgabe geht nur dieses Programm etwas an
 AUI::DragEnable(tasks, #True)
 AUI::DropEnable(tasks, AUI::#Drop_Private)
+AUI::ListEnableMenu(tasks, #True) ; Rechtsklick, Menütaste und Umschalt+F10
 
 AUI::ControlSetTooltip(add, "Hängt die Aufgabe unten an die Liste an")
 AUI::ControlSetTooltip(priority, "Wie wichtig ist die neue Aufgabe?")
@@ -103,7 +95,6 @@ AUI::ControlSetAccessibleName(field, "Neue Aufgabe")
 AUI::ControlSetAccessibleName(priority, "Wichtigkeit")
 AUI::ControlSetAccessibleName(tasks, "Aufgaben")
 
-SetWindowCallback(@Callback(), 0)
 BindEvent(#PB_Event_SizeWindow, @ResizeView(), 0)
 AUI::ControlFocus(field)
 
@@ -121,6 +112,8 @@ Repeat
           AUI::ControlFocus(field)
         Case tasks
           Select EventType()
+            Case AUI::#Event_Menu
+              ShowMenu(tasks) ; an der Maus, mit der Tastatur unter der Aufgabe
             Case AUI::#Event_Drag
               AUI::DragStart(tasks, AUI::#Drop_Private, Str(AUI::ControlGetValue(tasks)), AUI::#Drag_Move)
             Case AUI::#Event_Drop

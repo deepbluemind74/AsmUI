@@ -461,6 +461,23 @@ Procedure AUI_ListNextSelected(liste)
   Wend
 EndProcedure
 
+Procedure AUI_ListEnableMenu(liste, menue)
+  AUI::ListEnableMenu(liste, #True)
+
+  ; in der Ereignisschleife
+  If event = AUI::#Event And EventType() = AUI::#Event_Menu And EventData() = liste
+    AUI::MenuShow(menue, liste)                    ; an der Maus, mit der Tastatur unter der Zeile
+  EndIf
+EndProcedure
+
+Procedure AUI_ListMenuRow(liste)
+  ; bei #Event_Menu oder später, wenn der Benutzer im Menü gewählt hat
+  zeile = AUI::ListMenuRow(liste)
+  If zeile >= 0
+    Debug "Menü für " + AUI::ListGetText(liste, zeile)
+  EndIf
+EndProcedure
+
 ; --- Tabelle ---
 
 Procedure AUI_TableCreate()
@@ -1428,6 +1445,8 @@ AUI_MenuAdd(menu) : Ran("AUI_MenuAdd")
 AUI_MenuAddSub(menubar) : Ran("AUI_MenuAddSub")
 AUI_MenuShow(menu, button) : Ran("AUI_MenuShow")
 AUI_TabsEnableMenu(tabs, menu) : Ran("AUI_TabsEnableMenu")
+AUI_ListEnableMenu(list, menu) : Ran("AUI_ListEnableMenu")
+AUI_ListMenuRow(list) : Ran("AUI_ListMenuRow")
 Pump() : CheckQuad(AUI::ObjectFree(menu), 1, "Menü wieder weg") : AUI::ObjectFree(menubar)
 AUI_MenuBarCreate() : Ran("AUI_MenuBarCreate")
 AUI_ControlSetTooltip(button) : Ran("AUI_ControlSetTooltip")

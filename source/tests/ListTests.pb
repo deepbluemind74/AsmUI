@@ -286,7 +286,7 @@ second = AUI::ViewCreate(WindowID(0), 0, #High, 200, 200) : list = AUI::ListCrea
 a = AUI::LabelCreate(view, 0, 0, 1, 1, "", 0) : b = AUI::LabelCreate(view, 0, 0, 1, 1, "", 0) : If a & $FFFFF > b & $FFFFF : Swap a, b : EndIf : AUI::ObjectFree(a) : AUI::ObjectFree(b)
 list = AUI::ListCreate(view, 0, 0, 100, 100) : For i = 0 To 9 : AUI::ListAdd(list, "x" + i) : Next : Check(Bool(AUI::TestBar(list) & $FFFFF < list & $FFFFF), "Leiste hat den kleineren Platz") : CheckQuad(AUI::Shutdown(), 0, "Shutdown: kein Leck")
 
-CheckAllFunctions("Font,Animation,Drop,Drag,Custom,Paint,Path,ListSetPicture,ListSetMultiSelect,ListSelect,ListIsSelected,ListNextSelected,Outline,Tabs,Group,NumberField,Knob,ScrollArea,Option,Board,Image,Picture,ErrorSet,Test,Row,Column,Layout,Version,Event,View,Label,Checkbox,Switch,Slider,Progress,Control,TextField,Theme,Combo,Menu,Table,ListSetData,ListGetData,Editor")
+CheckAllFunctions("Font,Animation,Drop,Drag,Custom,Paint,Path,ListSetPicture,ListSetMultiSelect,ListSelect,ListIsSelected,ListNextSelected,ListEnableMenu,ListMenuRow,Outline,Tabs,Group,NumberField,Knob,ScrollArea,Option,Board,Image,Picture,ErrorSet,Test,Row,Column,Layout,Version,Event,View,Label,Checkbox,Switch,Slider,Progress,Control,TextField,Theme,Combo,Menu,Table,ListSetData,ListGetData,Editor")
 TestEnd()
 
 DataSection

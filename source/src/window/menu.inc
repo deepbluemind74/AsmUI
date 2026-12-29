@@ -134,7 +134,8 @@ endp
 
 ; Öffnet ein Menü und kehrt sofort zurück. Es schließt sich, wenn der Benutzer etwas wählt, Escape drückt
 ; oder daneben klickt. Ohne sichtbare Einträge erscheint es nicht.
-; Eingabe: control = Control, unter dem es aufklappt, bei der Seite eines Reiters unter dem Reiter, 0 = an der Maus
+; Eingabe: control = Control, unter dem es aufklappt, bei der Seite eines Reiters unter dem Reiter, bei einer Liste nach
+; #Event_Menu an der Maus oder unter der Zeile, 0 = an der Maus
 ; Ausgabe: 1, bei Fehler 0
 api MenuShow:l uses rbx rsi, menu:i, control:i
   locals
@@ -158,6 +159,9 @@ api MenuShow:l uses rbx rsi, menu:i, control:i
   cmp    [rcx+VIEW.popup],0
   jne    .wrong_type
   fastcall scr_Settle,rcx
+  fastcall lst_MenuAnchor,rsi,addr .anchor
+  test   eax,eax
+  jnz    .open
   fastcall pop_Anchor,rsi,addr .anchor
   jmp    .open
 .at_mouse:

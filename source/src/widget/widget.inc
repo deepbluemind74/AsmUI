@@ -15,7 +15,7 @@ AUI_EVENT_CLOSE  = 6                             ; der Benutzer will eine Seite 
 AUI_EVENT_MOVE   = 7                             ; der Benutzer hat einen Reiter verschoben, EventData() ist seine Seite
 AUI_EVENT_DROP   = 8                             ; der Benutzer hat etwas abgelegt, EventData() ist das Ziel
 AUI_EVENT_DRAG   = 9                             ; der Benutzer will etwas ziehen, EventData() ist die Quelle
-AUI_EVENT_MENU   = 10                            ; der Benutzer will ein Kontextmenü für einen Reiter, EventData() ist seine Seite
+AUI_EVENT_MENU   = 10                            ; der Benutzer will ein Kontextmenü, EventData() ist die Seite des Reiters, die Liste oder die Tabelle
 
 ; WIDGET.flags
 WGT_VISIBLE   = 1

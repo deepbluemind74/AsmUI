@@ -121,6 +121,7 @@ $variants = @(
     @{ Test = 'DecimalTests'; Suffix = '';    Title = '';                            Options = '/DPIWINDOWAWARE' }
     @{ Test = 'ListTests'; Suffix = '';       Title = '';                            Options = '/DPIWINDOWAWARE' }
     @{ Test = 'SelectTests'; Suffix = '';     Title = '';                            Options = '/DPIWINDOWAWARE' }
+    @{ Test = 'ListMenuTests'; Suffix = '';   Title = '';                            Options = '/DPIWINDOWAWARE' }
     @{ Test = 'PopupTests'; Suffix = '';      Title = '';                            Options = '/DPIWINDOWAWARE' }
     @{ Test = 'MenuTests'; Suffix = '';       Title = '';                            Options = '/DPIWINDOWAWARE' }
     @{ Test = 'MenuScrollTests'; Suffix = ''; Title = '';                            Options = '/DPIWINDOWAWARE' }

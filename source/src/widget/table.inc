@@ -1044,6 +1044,7 @@ func tbl_Sort uses rbx rsi rdi r12 r13 r14 r15, table:i, column:l, descending:l
     .block  dq ?
     .value  dq ?                                 ; Zeilen, auf denen Fokus und Anker stehen
     .anchor dq ?
+    .menu   dq ?                                 ; und die mit dem Kontextmenü
     .mode   dd ?
   endl
   mov    rbx,[table]
@@ -1115,6 +1116,13 @@ func tbl_Sort uses rbx rsi rdi r12 r13 r14 r15, table:i, column:l, descending:l
   mov    rax,[rsi+rdx*8]
 .no_anchor:
   mov    [.anchor],rax
+  xor    eax,eax
+  mov    edx,[rbx+LIST.menu_row]
+  test   edx,edx
+  js     .no_menu
+  mov    rax,[rsi+rdx*8]
+.no_menu:
+  mov    [.menu],rax
   mov    ecx,-1                                  ; ecx = letzte gewählte Zeile
   xor    r13d,r13d
 .store:
@@ -1130,6 +1138,10 @@ func tbl_Sort uses rbx rsi rdi r12 r13 r14 r15, table:i, column:l, descending:l
   jne    .anchor_known
   mov    [rbx+LIST.anchor],r13d
 .anchor_known:
+  cmp    rax,[.menu]
+  jne    .menu_known
+  mov    [rbx+LIST.menu_row],r13d
+.menu_known:
   cmp    [rbx+LIST.selected],0                   ; sonst müsste jede Zeile in den Zwischenspeicher
   je     .step
   cmp    [rax-sizeof.LSTROW+LSTROW.chosen],0

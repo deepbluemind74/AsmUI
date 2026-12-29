@@ -29,6 +29,10 @@ LST_SPACE = 3
 LST_SHIFT = 1
 LST_CTRL  = 2
 
+; Wo ein Kontextmenü gewünscht ist, siehe LIST.menu_at
+LST_AT_MOUSE = 1
+LST_AT_ROW   = 2
+
 ; Ein Eintrag. Sein Text folgt direkt dahinter, und auf den zeigt LIST.rows: Wer nur den Text braucht,
 ; merkt vom Rest nichts.
 struct LSTROW
@@ -67,6 +71,11 @@ struct LIST
   rasters      rq LST_CACHE                      ; PICRASTER des Bilds oder 0
   popup        dq ?                              ; ComboBox: VIEW des Aufklappfensters oder 0
   inner        dq ?                              ; und die LIST darin
+  menu         dd ?                              ; 1 = Kontextmenü meldet sich, siehe lst_AskMenu
+  menu_row     dd ?                              ; Zeile der letzten Meldung oder -1
+  menu_at      dd ?                              ; dort öffnet MenuShow, LST_AT_..., 0 = unter der Liste
+  menu_x       dd ?                              ; Stelle der Maus in Pixeln der View
+  menu_y       dd ?
 ends
 
 ; --- Öffentlich ---
@@ -160,6 +169,8 @@ api ListRemove:l uses rbx rsi rdi, list:i, index:l
 .high:
   fastcall lst_Without,[rbx+LIST.anchor],eax
   mov    [rbx+LIST.anchor],eax
+  fastcall lst_Without,[rbx+LIST.menu_row],[index]
+  mov    [rbx+LIST.menu_row],eax
   fastcall lst_Without,[rbx+CONTROL.value],[index]
   mov    [rbx+CONTROL.value],eax
   fastcall lst_Changed,rbx,[index]
@@ -178,6 +189,7 @@ api ListClear:l uses rbx, list:i
   fastcall lst_FreeRows,rbx
   mov    [rbx+CONTROL.value],-1
   mov    [rbx+LIST.anchor],-1
+  mov    [rbx+LIST.menu_row],-1
   fastcall lst_Changed,rbx,0
   mov    eax,1
 .failed:
@@ -427,6 +439,53 @@ api ListNextSelected:l, list:i, after:l
   ret
 endp
 
+; Meldet, wenn der Benutzer ein Kontextmenü für eine Liste oder Tabelle will (on <> 0): mit der rechten Maustaste, der
+; Menütaste oder Umschalt+F10. Dann kommt #Event_Menu, EventData() ist die Liste, und ListMenuRow nennt die Zeile. Der
+; Rechtsklick wählt sie wie ein Klick; ist sie bei Mehrfachauswahl schon gewählt, bleibt die Auswahl. MenuShow mit der
+; Liste öffnet danach einmal an der Maus, bei der Tastatur unter der Zeile. Am Anfang ist es aus, dann bekommt das Fenster
+; des Programms #WM_CONTEXTMENU. Eine ComboBox kann das nicht.
+; Ausgabe: 1, bei Fehler 0
+api ListEnableMenu:l uses rbx, list:i, on:l
+  fastcall ctl_Get,[list],CTL_LIST
+  mov    rbx,rax
+  test   rax,rax
+  jz     .failed
+  fastcall cmb_Is,rbx
+  test   eax,eax
+  jnz    .wrong_type
+  xor    ecx,ecx
+  mov    [rbx+LIST.menu_at],ecx
+  cmp    [on],0
+  setne  cl
+  mov    [rbx+LIST.menu],ecx
+  mov    eax,1
+  ret
+.wrong_type:
+  fastcall core_Fail,AUI_ERROR_WRONG_TYPE
+.failed:
+  ret
+endp
+
+; Nennt die Zeile, für die der Benutzer zuletzt ein Kontextmenü wollte, siehe ListEnableMenu. Kommen Zeilen dazu, fallen
+; welche weg oder sortiert er eine Tabelle, ist es weiter dieselbe Zeile mit ihrer neuen Nummer.
+; Ausgabe: Nummer ab 0, -1 = freie Fläche unter den Zeilen, Zeile entfernt, noch keine Meldung oder Fehler
+api ListMenuRow:l uses rbx, list:i
+  fastcall ctl_Get,[list],CTL_LIST
+  mov    rbx,rax
+  test   rax,rax
+  jz     .failed
+  fastcall cmb_Is,rbx
+  test   eax,eax
+  jnz    .wrong_type
+  mov    eax,[rbx+LIST.menu_row]
+  ret
+.wrong_type:
+  fastcall core_Fail,AUI_ERROR_WRONG_TYPE
+.failed:
+  mov    eax,-1
+  ret
+endp
+
 ; Tauscht den Block eines Eintrags aus. Bild, Datenwert und Auswahl ziehen um.
 ; Eingabe: index = vorhandener Eintrag, text = Text in einem Block von lst_NewRow oder tbl_NewRow
 ; Zerstört: flüchtige Register
@@ -619,6 +678,7 @@ func lst_Insert uses rbx rsi rdi, list:i, index:l, text:s
     add    [rbx+member],ecx }
   lst_after CONTROL.value
   lst_after LIST.anchor
+  lst_after LIST.menu_row
   lst_after LIST.low
   lst_after LIST.high
   purge lst_after
@@ -727,6 +787,7 @@ func lst_Reset, list:i
   mov    [rcx+LIST.hot],-1
   mov    [rcx+LIST.click_row],-1
   mov    [rcx+LIST.anchor],-1
+  mov    [rcx+LIST.menu_row],-1
   ret
 endp
 
@@ -1210,6 +1271,127 @@ func lst_Keys uses rbx
   or     eax,ebx
   ret
 endp
+
+; Der Benutzer will ein Kontextmenü. Danach ist die Zeile gewählt und hat den Fokus. Solange eine Maustaste etwas
+; festhält, geschieht nichts. Eingabe: at = LST_AT_..., x, y = Stelle der Maus in Pixeln der View
+; Ausgabe: eax = 0: nicht gewünscht, dann bekommt das Programm WM_CONTEXTMENU, sonst 1; zerstört: flüchtige Register
+func lst_AskMenu uses rbx rsi, list:i, at:l, x:l, y:l
+  mov    rbx,[list]
+  cmp    [rbx+LIST.menu],0
+  je     .unused
+  mov    rax,[rbx+WIDGET.view]
+  cmp    [rax+VIEW.capture],0
+  jne    .used
+  mov    esi,[rbx+CONTROL.value]
+  cmp    [at],LST_AT_ROW
+  je     .row
+  fastcall lst_Head,rbx
+  test   eax,eax
+  jz     .rows
+  fastcall tbl_InHead,rbx,[y]
+  test   eax,eax
+  jnz    .unused
+.rows:
+  mov    rsi,[rbx+OBJECT.handle]
+  fastcall win_FocusWidget,rbx                   ; dabei kann das Programm die Liste freigeben oder sperren
+  fastcall wgt_Get,rsi
+  test   rax,rax
+  jz     .used
+  mov    rbx,rax
+  test   [rbx+WIDGET.flags],WGT_FOCUSED
+  jz     .used
+  fastcall lst_Hit,rbx,[y]
+  mov    esi,eax
+  mov    [rbx+LIST.click_row],-1                 ; links, rechts, links ist kein Doppelklick
+.row:
+  mov    [rbx+LIST.menu_row],esi
+  test   esi,esi
+  js     .post
+  xor    eax,eax
+  cmp    [rbx+LIST.multi],0
+  je     .pick
+  fastcall lst_IsChosen,rbx,esi
+.pick:
+  mov    r8d,LST_CLICK
+  xor    r9d,r9d
+  test   eax,eax
+  jz     .act
+  mov    r8d,LST_MOVE                            ; schon gewählt: Nur der Fokus kommt hierher, die anderen bleiben
+  mov    r9d,LST_CTRL
+.act:
+  fastcall lst_Act,rbx,esi,r8d,r9d
+.post:
+  mov    eax,[at]
+  mov    [rbx+LIST.menu_at],eax
+  mov    eax,[x]
+  mov    [rbx+LIST.menu_x],eax
+  mov    eax,[y]
+  mov    [rbx+LIST.menu_y],eax
+  fastcall wgt_Post,rbx,AUI_EVENT_MENU
+.used:
+  mov    eax,1
+  ret
+.unused:
+  xor    eax,eax
+  ret
+endp
+
+; Obere Kante einer Zeile auf dem Bildschirm, höchstens so weit, wie die Liste reicht: Sie kann weggescrollt sein.
+; Eingabe: rect = RECT der Liste, Bildschirmkoordinaten, Ausgabe: eax, zerstört: flüchtige Register
+func lst_EdgeIn, list:i, row:l, rect:i
+  fastcall lst_Edge,[list],[row]
+  mov    rcx,[list]
+  mov    rdx,[rect]
+  sub    eax,[rcx+WIDGET.rect.top]
+  add    eax,[rdx+RECT.top]
+  cmp    eax,[rdx+RECT.top]
+  cmovl  eax,[rdx+RECT.top]
+  cmp    eax,[rdx+RECT.bottom]
+  cmovg  eax,[rdx+RECT.bottom]
+  ret
+endp
+
+; Wo ein gerade gemeldetes Kontextmenü aufklappt. Das gilt einmal, danach wieder unter der ganzen Liste.
+; Eingabe: control = beliebiges Control, rect = RECT, Bildschirmkoordinaten
+; Ausgabe: eax = 1: rect ist gesetzt, 0 = kein solches; zerstört: flüchtige Register
+func lst_MenuAnchor uses rbx rsi, control:i, rect:i
+  mov    rbx,[control]
+  mov    rax,[rbx+OBJECT.class]
+  test   [rax+CTLCLASS.caps],CTL_LIST
+  jz     .none
+  xor    eax,eax
+  xchg   eax,[rbx+LIST.menu_at]
+  test   eax,eax
+  jz     .none
+  mov    rsi,[rect]
+  cmp    eax,LST_AT_ROW
+  je     .row
+  mov    eax,[rbx+LIST.menu_x]
+  mov    [rsi+RECT.left],eax
+  mov    eax,[rbx+LIST.menu_y]
+  mov    [rsi+RECT.top],eax
+  mov    rax,[rbx+WIDGET.view]
+  invoke ClientToScreen,[rax+VIEW.window],rsi
+  mov    rax,qword [rsi]
+  mov    qword [rsi+RECT.right],rax
+  jmp    .set
+.row:
+  cmp    [rbx+LIST.menu_row],0                   ; inzwischen entfernt, oder es war keine gewählt
+  jl     .none
+  fastcall pop_Anchor,rbx,rsi
+  mov    edx,[rbx+LIST.menu_row]
+  inc    edx
+  fastcall lst_EdgeIn,rbx,edx,rsi
+  mov    [rsi+RECT.bottom],eax
+  fastcall lst_EdgeIn,rbx,[rbx+LIST.menu_row],rsi
+  mov    [rsi+RECT.top],eax
+.set:
+  mov    eax,1
+  ret
+.none:
+  xor    eax,eax
+  ret
+endp
 assert LST_SHIFT = 1 & LST_CTRL = 2
 
 ; Merkt sich die Zeile unter der Maus. Im Aufklappfenster markiert die Maus sie gleich.
@@ -1461,6 +1643,10 @@ func lst_Event uses rbx rsi, list:i, event:l, a:i, b:i
   je     .key
   cmp    eax,WGT_ON_CHAR
   je     .char
+  cmp    eax,WGT_ON_MENU
+  je     .menu
+  cmp    eax,WGT_ON_MENUKEY
+  je     .menu_key
   cmp    eax,WGT_ON_BARLESS
   jne    .unused
   mov    [rbx+LIST.bar],0
@@ -1634,6 +1820,12 @@ func lst_Event uses rbx rsi, list:i, event:l, a:i, b:i
   ret
 .char:
   fastcall lst_Type,rbx,dword [a]
+  ret
+.menu:
+  fastcall lst_AskMenu,rbx,LST_AT_MOUSE,dword [a],dword [b]
+  ret
+.menu_key:
+  fastcall lst_AskMenu,rbx,LST_AT_ROW,0,0
   ret
 endp
 

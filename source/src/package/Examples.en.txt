@@ -241,14 +241,16 @@ de Läuft schon, während der Benutzer am Fensterrand zieht
 en Already runs while the user is dragging the window border
 de Fenster und Titelleiste gehören dem Programm, die Views färben sich selbst
 en The window and its title bar belong to the program, the views color themselves
-de Zeigt nur an, was gerade geht. control = 0: an der Maus
-en Enables only what is possible right now. control = 0: at the mouse
+de Zeigt nur an, was gerade geht
+en Enables only what is possible right now
 de Stellt eine Aufgabe vor eine andere, before = Zahl der Aufgaben: ans Ende
 en Moves a task in front of another one, before = number of tasks: to the end
 de das Einfügen und das Entfernen verschieben die Nummern
 en inserting and removing shift the numbers
-de Einen Rechtsklick und die Menütaste meldet die View ihrem Fenster, wenn kein Textfeld sie braucht
-en The view reports a right click and the menu key to its window unless a text field needs them
+de Rechtsklick, Menütaste und Umschalt+F10
+en Right click, menu key and Shift+F10
+de an der Maus, mit der Tastatur unter der Aufgabe
+en at the mouse, below the task for the keyboard
 de Aufgaben
 en Tasks
 de Neue Aufgabe

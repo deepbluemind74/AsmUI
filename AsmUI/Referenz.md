@@ -1,4 +1,4 @@
-# AsmUI 1.8.0 – Referenz
+# AsmUI 1.9.0 – Referenz
 
 AsmUI zeichnet moderne Controls in normale PureBasic-Fenster. Es gehört zum Programm, eine DLL ist
 nicht nötig. Voraussetzung: PureBasic 6.50 x64 mit ASM- oder C-Backend, Windows 10 oder neuer. Für C, C# und andere
@@ -103,7 +103,7 @@ Programm selbst setzt. Eine Ausnahme ist `#Event_Theme`, siehe „Hoher Kontrast
 | `#Event_Move` | der Benutzer hat einen Reiter verschoben, EventData() ist seine Seite |
 | `#Event_Drop` | der Benutzer hat etwas abgelegt, EventData() ist das Ziel |
 | `#Event_Drag` | der Benutzer will etwas ziehen, EventData() ist die Quelle |
-| `#Event_Menu` | der Benutzer will ein Kontextmenü für einen Reiter, EventData() ist seine Seite |
+| `#Event_Menu` | der Benutzer will ein Kontextmenü, EventData() ist die Seite des Reiters, die Liste oder die Tabelle |
 
 ## Framework
 
@@ -1219,6 +1219,24 @@ While zeile >= 0
 Wend
 ```
 
+**Kontextmenü (seit 1.9).** Nach `ListEnableMenu` melden Rechtsklick, Menütaste und Umschalt+F10 in einer Liste oder Tabelle `#Event_Menu`:
+
+```purebasic
+AUI::ListEnableMenu(liste, #True)
+
+; in der Ereignisschleife
+If event = AUI::#Event And EventType() = AUI::#Event_Menu And EventData() = liste
+  If AUI::ListMenuRow(liste) >= 0   ; -1 = freie Fläche unter den Zeilen
+    AUI::MenuShow(menu, liste)      ; an der Maus, mit der Tastatur unter der Zeile
+  EndIf
+EndIf
+```
+
+Der Rechtsklick wählt die Zeile wie ein Klick, `#Event_Change` kommt dann zuerst. Ist sie bei Mehrfachauswahl schon gewählt, bleibt die Auswahl,
+und das Menü gilt für alle gewählten. `ListMenuRow` nennt die Zeile auch dann noch, wenn der Benutzer im Menü gewählt hat. `MenuShow` öffnet nach jedem
+`#Event_Menu` einmal an der Maus oder unter der Zeile, sonst wie bei anderen Controls unter der ganzen Liste. Auf der Überschrift einer Tabelle, auf den Bildlaufleisten und in einer
+gesperrten Liste bekommt das Fenster wie sonst `#WM_CONTEXTMENU`.
+
 ### ListCreate
 
 `Ergebnis.i = AUI::ListCreate(view.i, x.l, y.l, width.l, height.l)`
@@ -1436,6 +1454,44 @@ While zeile >= 0
 Wend
 ```
 
+### ListEnableMenu
+
+`Ergebnis.l = AUI::ListEnableMenu(list.i, on.l)`
+
+Meldet, wenn der Benutzer ein Kontextmenü für eine Liste oder Tabelle will (on <> 0): mit der rechten Maustaste, der
+Menütaste oder Umschalt+F10. Dann kommt #Event_Menu, EventData() ist die Liste, und ListMenuRow nennt die Zeile. Der
+Rechtsklick wählt sie wie ein Klick; ist sie bei Mehrfachauswahl schon gewählt, bleibt die Auswahl. MenuShow mit der
+Liste öffnet danach einmal an der Maus, bei der Tastatur unter der Zeile. Am Anfang ist es aus, dann bekommt das Fenster
+des Programms #WM_CONTEXTMENU. Eine ComboBox kann das nicht.
+
+**Ausgabe:** 1, bei Fehler 0
+
+```purebasic
+AUI::ListEnableMenu(liste, #True)
+
+; in der Ereignisschleife
+If event = AUI::#Event And EventType() = AUI::#Event_Menu And EventData() = liste
+  AUI::MenuShow(menue, liste)                    ; an der Maus, mit der Tastatur unter der Zeile
+EndIf
+```
+
+### ListMenuRow
+
+`Ergebnis.l = AUI::ListMenuRow(list.i)`
+
+Nennt die Zeile, für die der Benutzer zuletzt ein Kontextmenü wollte, siehe ListEnableMenu. Kommen Zeilen dazu, fallen
+welche weg oder sortiert er eine Tabelle, ist es weiter dieselbe Zeile mit ihrer neuen Nummer.
+
+**Ausgabe:** Nummer ab 0, -1 = freie Fläche unter den Zeilen, Zeile entfernt, noch keine Meldung oder Fehler
+
+```purebasic
+; bei #Event_Menu oder später, wenn der Benutzer im Menü gewählt hat
+zeile = AUI::ListMenuRow(liste)
+If zeile >= 0
+  Debug "Menü für " + AUI::ListGetText(liste, zeile)
+EndIf
+```
+
 ### ListGetText
 
 `Text.s = AUI::ListGetText(list.i, index.l)`
@@ -1462,7 +1518,7 @@ Next
 
 Eine Tabelle ist eine Liste mit Spalten. `Chr(10)` trennt die Spalten einer Zeile wie beim ListIconGadget. Alle
 Funktionen für Listen gelten auch hier: `ListInsert`, `ListRemove`, `ListCount`, `ListSetPicture` für ein Bild in der
-ersten Spalte, `ListSetMultiSelect` und so weiter. `#Event_Change` und `#Event_Click` kommen wie bei der Liste.
+ersten Spalte, `ListSetMultiSelect`, `ListEnableMenu` für ein Kontextmenü und so weiter. `#Event_Change` und `#Event_Click` kommen wie bei der Liste.
 
 | Konstante | Bedeutung |
 |---|---|
@@ -1694,6 +1750,7 @@ AUI::ControlSetValue(raster, 1)               ; mit Häkchen
 AUI::MenuShow(menu, button)                   ; klappt unter einem Button auf
 AUI::MenuShow(menu, 0)                        ; an der Maus, zum Beispiel bei #WM_CONTEXTMENU
 AUI::MenuShow(menu, seite)                    ; unter dem Reiter dieser Seite
+AUI::MenuShow(menu, liste)                    ; nach #Event_Menu an der Maus oder unter der Zeile
 ```
 
 Wählt der Benutzer einen Eintrag, meldet dieser `#Event_Click`. Das Häkchen ändert sich dabei nicht von
@@ -1782,7 +1839,8 @@ png    = AUI::MenuAdd(export, "als &PNG")
 Öffnet ein Menü und kehrt sofort zurück. Es schließt sich, wenn der Benutzer etwas wählt, Escape drückt
 oder daneben klickt. Ohne sichtbare Einträge erscheint es nicht.
 
-**Eingabe:** control = Control, unter dem es aufklappt, bei der Seite eines Reiters unter dem Reiter, 0 = an der Maus
+**Eingabe:** control = Control, unter dem es aufklappt, bei der Seite eines Reiters unter dem Reiter, bei einer Liste nach
+#Event_Menu an der Maus oder unter der Zeile, 0 = an der Maus
 
 **Ausgabe:** 1, bei Fehler 0
 
@@ -1934,9 +1992,9 @@ AUI::TextFieldSetFrame(suche, #False)
 
 Ein Rechtsklick, die Menütaste oder Umschalt+F10 öffnen im Textfeld ein Kontextmenü. Es ist deutsch, wenn
 Windows deutsch eingestellt ist, sonst englisch; die Windows-Funktion `SetThreadUILanguage` ändert das für das Programm, in
-PureBasic mit `Import "kernel32.lib"`. Bei
-allen anderen Controls bekommt das übergeordnete Fenster die Nachricht `#WM_CONTEXTMENU`. Dort lässt sich mit
-`MenuShow` ein eigenes Menü öffnen, siehe `examples\Deutsch\Aufgaben.pb`.
+PureBasic mit `Import "kernel32.lib"`. Reiter, Listen und Tabellen
+melden sich auf Wunsch mit `#Event_Menu`, siehe `TabsEnableMenu` und `ListEnableMenu`. Bei allen anderen Controls bekommt das übergeordnete
+Fenster die Nachricht `#WM_CONTEXTMENU`. Dort lässt sich mit `MenuShow` ein eigenes Menü öffnen.
 
 `TextFieldReplace` fügt Text am Cursor ein oder ersetzt die Auswahl, auch im Editor. Anders als nach `ControlSetText` kann der Benutzer
 das mit Strg+Z zurücknehmen. So wird alles auf einmal ersetzt, als ein Schritt:
@@ -4343,6 +4401,7 @@ AUI::ControlSetText(status, "Gespeichert")       ; ein Screenreader liest das vo
 | Liste | Pfeile, Bild auf und ab, Pos1, Ende; Tippen springt zum Eintrag, der so beginnt |
 | Liste mit Mehrfachauswahl | dazu Umschalt für einen Bereich, Strg zum Bewegen ohne zu wählen, Strg+Leertaste schaltet um, Strg+A wählt alle |
 | Tabelle | wie Liste, gesucht wird in der ersten Spalte; Pfeil links und rechts scrollen waagerecht |
+| Liste und Tabelle, mit `ListEnableMenu` | Menütaste oder Umschalt+F10 |
 | ComboBox | dieselben Tasten wie Liste; Leertaste, F4 und Alt+Pfeil klappen auf, Eingabetaste, Tab und F4 übernehmen, Escape verwirft |
 | Menü | Pfeile, Pos1, Ende; unterstrichener Buchstabe, sonst Anfangsbuchstabe; Eingabetaste und Leertaste wählen; Pfeil rechts öffnet ein Untermenü, Pfeil links und Escape schließen es |
 | Menüleiste | Alt oder F10 geht hinein und hinaus, Alt+Buchstabe öffnet ein Menü; darin Pfeil links und rechts zum nächsten, Pfeil ab und Eingabetaste öffnen, Escape verlässt sie |

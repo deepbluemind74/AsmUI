@@ -525,6 +525,12 @@ func pop_Filter uses rbx rsi, message:i
   mov    r8,[rdx+WIDGET.view]
   cmp    rcx,[r8+VIEW.window]
   jne    .close
+  mov    r8,[rdx+OBJECT.class]                   ; in einer Liste mit Kontextmenü wählt der Klick gleich
+  test   [r8+CTLCLASS.caps],CTL_LIST
+  jz     .own
+  cmp    [rdx+LIST.menu],0
+  jne    .close
+.own:
   movsx  eax,word [rbx+MSG.lParam]               ; auf seinem Control nur schließen, sonst ginge es dort
   cmp    eax,[rdx+WIDGET.rect.left]              ; gleich wieder auf
   jl     .close

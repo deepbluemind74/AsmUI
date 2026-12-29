@@ -18,7 +18,7 @@ Procedure ShowTheme()
   AUI::ThemeTitleBar(WindowID(0))
 EndProcedure
 
-; Enables only what is possible right now. control = 0: at the mouse
+; Enables only what is possible right now
 Procedure ShowMenu(control)
   AUI::ControlEnable(remove, Bool(AUI::ControlGetValue(tasks) >= 0))
   AUI::ControlEnable(up, Bool(AUI::ControlGetValue(tasks) > 0))
@@ -33,15 +33,6 @@ Procedure MoveTask(row, before)
   If before <= row : row + 1 : Else : before - 1 : EndIf ; inserting and removing shift the numbers
   AUI::ListRemove(tasks, row)
   AUI::ControlSetValue(tasks, before)
-EndProcedure
-
-; The view reports a right click and the menu key to its window unless a text field needs them
-Procedure Callback(window, message, wParam, lParam)
-  If message = #WM_CONTEXTMENU
-    If lParam = -1 : ShowMenu(tasks) : Else : ShowMenu(0) : EndIf
-    ProcedureReturn 0
-  EndIf
-  ProcedureReturn #PB_ProcessPureBasicEvents
 EndProcedure
 
 Define main, top, bottom, field, priority, add, more, dark, count, text$
@@ -93,6 +84,7 @@ dark = AUI::MenuAdd(menu, "Dark theme")
 ; The number of the task matters only to this program
 AUI::DragEnable(tasks, #True)
 AUI::DropEnable(tasks, AUI::#Drop_Private)
+AUI::ListEnableMenu(tasks, #True) ; Right click, menu key and Shift+F10
 
 AUI::ControlSetTooltip(add, "Appends the task to the end of the list")
 AUI::ControlSetTooltip(priority, "How important is the new task?")
@@ -103,7 +95,6 @@ AUI::ControlSetAccessibleName(field, "New task")
 AUI::ControlSetAccessibleName(priority, "Priority")
 AUI::ControlSetAccessibleName(tasks, "Tasks")
 
-SetWindowCallback(@Callback(), 0)
 BindEvent(#PB_Event_SizeWindow, @ResizeView(), 0)
 AUI::ControlFocus(field)
 
@@ -121,6 +112,8 @@ Repeat
           AUI::ControlFocus(field)
         Case tasks
           Select EventType()
+            Case AUI::#Event_Menu
+              ShowMenu(tasks) ; at the mouse, below the task for the keyboard
             Case AUI::#Event_Drag
               AUI::DragStart(tasks, AUI::#Drop_Private, Str(AUI::ControlGetValue(tasks)), AUI::#Drag_Move)
             Case AUI::#Event_Drop

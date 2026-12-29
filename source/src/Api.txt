@@ -533,3 +533,9 @@ asmui.dll::AUI_ViewEnableZoom.l(i, l)
 AUI::#Event_Menu = #PB_EventType_FirstCustomValue + 10
 AUI::TabsEnableMenu.l(i, l)
 asmui.dll::AUI_TabsEnableMenu.l(i, l)
+
+; --- 1.9.0 ---
+AUI::ListEnableMenu.l(i, l)
+AUI::ListMenuRow.l(i)
+asmui.dll::AUI_ListEnableMenu.l(i, l)
+asmui.dll::AUI_ListMenuRow.l(i)

@@ -4,6 +4,11 @@
 
 Programs written for an earlier version 1.x compile unchanged with every later one.
 
+## 1.9.0
+
+- Context menu for lists and tables: after `ListEnableMenu`, a right click, the menu key and Shift+F10 send `#Event_Menu`, and `ListMenuRow` returns the row
+- `MenuShow` then opens at the mouse, or below the row for the keyboard. Without `ListEnableMenu` everything stays as it was
+
 ## 1.8.0
 
 - Context menu for tabs: after `TabsEnableMenu`, a right click, the menu key and Shift+F10 on a tab send `#Event_Menu`

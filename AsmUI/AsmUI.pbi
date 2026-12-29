@@ -10,7 +10,7 @@ CompilerIf #PB_Compiler_OS <> #PB_OS_Windows Or #PB_Compiler_Processor <> #PB_Pr
 CompilerEndIf
 
 DeclareModule AUI
-  #Version = 10800 ; muss zu AUI::Version() passen, sonst stammen .pbi und .obj aus verschiedenen Builds
+  #Version = 10900 ; muss zu AUI::Version() passen, sonst stammen .pbi und .obj aus verschiedenen Builds
 
   ; Ergebnis von AUI::LastError()
   #ErrorCode_None = 0 ; alles in Ordnung
@@ -52,7 +52,7 @@ DeclareModule AUI
   #Event_Move = #PB_EventType_FirstCustomValue + 7 ; der Benutzer hat einen Reiter verschoben, EventData() ist seine Seite
   #Event_Drop = #PB_EventType_FirstCustomValue + 8 ; der Benutzer hat etwas abgelegt, EventData() ist das Ziel
   #Event_Drag = #PB_EventType_FirstCustomValue + 9 ; der Benutzer will etwas ziehen, EventData() ist die Quelle
-  #Event_Menu = #PB_EventType_FirstCustomValue + 10 ; der Benutzer will ein Kontextmenü für einen Reiter, EventData() ist seine Seite
+  #Event_Menu = #PB_EventType_FirstCustomValue + 10 ; der Benutzer will ein Kontextmenü, EventData() ist die Seite des Reiters, die Liste oder die Tabelle
 
   ; Flags für LabelCreate() und TableAddColumn(), Werte für ThemeSet(), ThemeSetColor() und ThemeGetColor()
   #Landmark_None = 0 ; kein Bereich
@@ -246,6 +246,8 @@ DeclareModule AUI
     ListIsSelected.l(list.i, index.l) As "AUI_ListIsSelected"
     ListSelectedCount.l(list.i) As "AUI_ListSelectedCount"
     ListNextSelected.l(list.i, after.l) As "AUI_ListNextSelected"
+    ListEnableMenu.l(list.i, on.l) As "AUI_ListEnableMenu"
+    ListMenuRow.l(list.i) As "AUI_ListMenuRow"
     NumberFieldCreate.i(view.i, x.l, y.l, width.l, height.l, minimum.l, maximum.l) As "AUI_NumberFieldCreate"
     NumberFieldSetDecimals.l(field.i, decimals.l) As "AUI_NumberFieldSetDecimals"
     NumberFieldSetStep.l(field.i, units.l) As "AUI_NumberFieldSetStep"

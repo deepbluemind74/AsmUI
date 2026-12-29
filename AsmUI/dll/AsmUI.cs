@@ -1,4 +1,4 @@
-﻿// AsmUI.cs - AsmUI 1.8.0 für C# und andere .NET-Sprachen, Windows x64
+﻿// AsmUI.cs - AsmUI 1.9.0 für C# und andere .NET-Sprachen, Windows x64
 //
 // Erzeugt von tools\Build.ps1. Jede Funktion heißt wie in Referenz.md, statt AUI::ButtonCreate() also
 // AUI.ButtonCreate(), jede Konstante ebenso: AUI.Event_Click statt AUI::#Event_Click. Was für andere Sprachen anders
@@ -10,7 +10,7 @@ using System.Runtime.InteropServices;
 
 public static class AUI
 {
-    public const int Version_Binding = 10800; // muss zu Version() passen
+    public const int Version_Binding = 10900; // muss zu Version() passen
 
     public const int ErrorCode_None = 0; // alles in Ordnung
     public const int ErrorCode_NotInitialized = 1; // Init() fehlt
@@ -47,7 +47,7 @@ public static class AUI
     public const int Event_Move = 7; // der Benutzer hat einen Reiter verschoben, handle ist seine Seite
     public const int Event_Drop = 8; // der Benutzer hat etwas abgelegt, handle ist das Ziel
     public const int Event_Drag = 9; // der Benutzer will etwas ziehen, handle ist die Quelle
-    public const int Event_Menu = 10; // der Benutzer will ein Kontextmenü für einen Reiter, handle ist seine Seite
+    public const int Event_Menu = 10; // der Benutzer will ein Kontextmenü, handle ist die Seite des Reiters, die Liste oder die Tabelle
     public const int Landmark_None = 0; // kein Bereich
     public const int Landmark_Main = 1; // Hauptteil, davon nur einer je Fenster
     public const int Landmark_Navigation = 2; // Navigation
@@ -216,10 +216,12 @@ public static class AUI
     public static int ListClear(IntPtr list) { return Native.ListClear(list); }
     public static int ListCount(IntPtr list) { return Native.ListCount(list); }
     public static IntPtr ListCreate(IntPtr view, int x, int y, int width, int height) { return Native.ListCreate(view, x, y, width, height); }
+    public static int ListEnableMenu(IntPtr list, int on) { return Native.ListEnableMenu(list, on); }
     public static IntPtr ListGetData(IntPtr list, int index) { return Native.ListGetData(list, index); }
     public static string ListGetText(IntPtr list, int index) { return Text(Native.ListGetText(list, index)); }
     public static int ListInsert(IntPtr list, int index, string text) { return Native.ListInsert(list, index, text); }
     public static int ListIsSelected(IntPtr list, int index) { return Native.ListIsSelected(list, index); }
+    public static int ListMenuRow(IntPtr list) { return Native.ListMenuRow(list); }
     public static int ListNextSelected(IntPtr list, int after) { return Native.ListNextSelected(list, after); }
     public static int ListRemove(IntPtr list, int index) { return Native.ListRemove(list, index); }
     public static int ListSelect(IntPtr list, int index, int selected) { return Native.ListSelect(list, index, selected); }
@@ -482,6 +484,8 @@ public static class AUI
         public static extern int ListCount(IntPtr list);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_ListCreate")]
         public static extern IntPtr ListCreate(IntPtr view, int x, int y, int width, int height);
+        [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_ListEnableMenu")]
+        public static extern int ListEnableMenu(IntPtr list, int on);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_ListGetData")]
         public static extern IntPtr ListGetData(IntPtr list, int index);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_ListGetText")]
@@ -490,6 +494,8 @@ public static class AUI
         public static extern int ListInsert(IntPtr list, int index, string text);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_ListIsSelected")]
         public static extern int ListIsSelected(IntPtr list, int index);
+        [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_ListMenuRow")]
+        public static extern int ListMenuRow(IntPtr list);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_ListNextSelected")]
         public static extern int ListNextSelected(IntPtr list, int after);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_ListRemove")]

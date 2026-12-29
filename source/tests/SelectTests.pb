@@ -232,7 +232,7 @@ For i = 1 To 12 : AUI::ListSetPicture(list, 1, 0) : AUI::ListSetPicture(list, 1,
 before = AUI::TestCounter(0) : For i = 1 To 200 : c = AUI::ListCreate(view, 400, 0, 100, 100) : AUI::ListSetMultiSelect(c, 1) : For k = 0 To 3 : AUI::ListAdd(c, "x" + k) : AUI::ListSetPicture(c, k, red) : AUI::ListSelect(c, k, 1) : Next : If i % 20 = 0 : Shot() : EndIf : AUI::ListRemove(c, 1) : AUI::ObjectFree(c) : Next : CheckQuad(AUI::TestCounter(0), before, "200 angelegt und freigegeben")
 AUI::ObjectFree(red) : AUI::ObjectFree(ink) : CheckQuad(AUI::Shutdown(), 0, "Shutdown: kein Leck")
 
-CheckAllFunctions("Font,Animation,Drop,Drag,Custom,Paint,Path,Outline,Tabs,Group,NumberField,Knob,ScrollArea,Option,Board,Image,Picture,ErrorSet,Test,Row,Column,Layout,Version,Event,View,Label,Checkbox,Switch,Slider,Progress,Control,TextField,Theme,Combo,Menu,ListTextPointer,ListCount,Table,ListSetData,ListGetData,Editor")
+CheckAllFunctions("Font,Animation,Drop,Drag,Custom,Paint,Path,Outline,Tabs,Group,NumberField,Knob,ScrollArea,Option,Board,Image,Picture,ErrorSet,Test,Row,Column,Layout,Version,Event,View,Label,Checkbox,Switch,Slider,Progress,Control,TextField,Theme,Combo,Menu,ListEnableMenu,ListMenuRow,ListTextPointer,ListCount,Table,ListSetData,ListGetData,Editor")
 TestEnd()
 
 DataSection

@@ -1,4 +1,4 @@
-# AsmUI 1.8.0 – Reference
+# AsmUI 1.9.0 – Reference
 
 AsmUI draws modern controls in ordinary PureBasic windows. It is linked into your program, no DLL is needed. Requirements: PureBasic 6.50 x64 with the ASM or C backend, Windows 10 or later. For C, C# and other languages there are `asmui.dll` and `asmui_svg.dll`, see "Other languages".
 
@@ -88,7 +88,7 @@ If a function fails, it returns 0 and `AUI::LastError()` gives the reason. A wro
 | `#Event_Move` | the user moved a tab, EventData() is its page |
 | `#Event_Drop` | the user dropped something, EventData() is the target |
 | `#Event_Drag` | the user wants to drag something, EventData() is the source |
-| `#Event_Menu` | the user wants a context menu for a tab, EventData() is its page |
+| `#Event_Menu` | the user wants a context menu, EventData() is the page of the tab, the list or the table |
 
 ## Framework
 
@@ -1091,6 +1091,21 @@ While row >= 0
 Wend
 ```
 
+**Context menu (since 1.9).** After `ListEnableMenu`, a right click, the menu key and Shift+F10 in a list or table send `#Event_Menu`:
+
+```purebasic
+AUI::ListEnableMenu(list, #True)
+
+; in the event loop
+If event = AUI::#Event And EventType() = AUI::#Event_Menu And EventData() = list
+  If AUI::ListMenuRow(list) >= 0    ; -1 = empty space below the rows
+    AUI::MenuShow(menu, list)       ; at the mouse, below the row for the keyboard
+  EndIf
+EndIf
+```
+
+The right click selects the row like a click; `#Event_Change` is then sent first. If the list allows multiple selection and the row is already selected, the selection stays, and the menu applies to all selected rows. `ListMenuRow` still returns the row after the user has chosen in the menu. After each `#Event_Menu`, `MenuShow` opens once at the mouse or below the row, otherwise below the whole list as with other controls. On the header of a table, on the scroll bars and in a disabled list, the window receives `#WM_CONTEXTMENU` as usual.
+
 ### ListCreate
 
 `Result.i = AUI::ListCreate(view.i, x.l, y.l, width.l, height.l)`
@@ -1295,6 +1310,39 @@ While row >= 0
 Wend
 ```
 
+### ListEnableMenu
+
+`Result.l = AUI::ListEnableMenu(list.i, on.l)`
+
+Reports when the user wants a context menu for a list or table (on <> 0): with the right mouse button, the menu key or Shift+F10. Then #Event_Menu is sent, EventData() is the list, and ListMenuRow returns the row. The right click selects it like a click; with multiple selection, a row that is already selected leaves the selection as it is. After that, MenuShow with the list opens once at the mouse, or below the row for the keyboard. It is off at first; the window of the program then receives #WM_CONTEXTMENU. A combo box cannot do this.
+
+**Returns:** 1, or 0 on error
+
+```purebasic
+AUI::ListEnableMenu(list, #True)
+
+; in the event loop
+If event = AUI::#Event And EventType() = AUI::#Event_Menu And EventData() = list
+  AUI::MenuShow(menu, list)                      ; at the mouse, below the row for the keyboard
+EndIf
+```
+
+### ListMenuRow
+
+`Result.l = AUI::ListMenuRow(list.i)`
+
+Returns the row for which the user last wanted a context menu, see ListEnableMenu. If rows are added or removed or the user sorts a table, it is still the same row with its new number.
+
+**Returns:** number from 0, -1 = empty space below the rows, row removed, no request yet or error
+
+```purebasic
+; on #Event_Menu or later, when the user has chosen in the menu
+row = AUI::ListMenuRow(list)
+If row >= 0
+  Debug "Menu for " + AUI::ListGetText(list, row)
+EndIf
+```
+
 ### ListGetText
 
 `Text.s = AUI::ListGetText(list.i, index.l)`
@@ -1318,7 +1366,7 @@ For i = 1 To 100000
 Next
 ```
 
-A table is a list with columns. `Chr(10)` separates the columns of a row, as in the ListIconGadget. All functions for lists apply here too: `ListInsert`, `ListRemove`, `ListCount`, `ListSetPicture` for a picture in the first column, `ListSetMultiSelect` and so on. `#Event_Change` and `#Event_Click` are sent as for the list.
+A table is a list with columns. `Chr(10)` separates the columns of a row, as in the ListIconGadget. All functions for lists apply here too: `ListInsert`, `ListRemove`, `ListCount`, `ListSetPicture` for a picture in the first column, `ListSetMultiSelect`, `ListEnableMenu` for a context menu and so on. `#Event_Change` and `#Event_Click` are sent as for the list.
 
 | Constant | Meaning |
 |---|---|
@@ -1522,6 +1570,7 @@ AUI::ControlSetValue(grid, 1)                 ; with a check mark
 AUI::MenuShow(menu, button)                   ; opens below a button
 AUI::MenuShow(menu, 0)                        ; at the mouse, for example on #WM_CONTEXTMENU
 AUI::MenuShow(menu, page)                     ; below the tab of this page
+AUI::MenuShow(menu, list)                     ; after #Event_Menu at the mouse or below the row
 ```
 
 When the user chooses an item, that item reports `#Event_Click`. Its check mark does not change by itself. `MenuAddSub` appends a submenu instead of an item.
@@ -1596,7 +1645,7 @@ png    = AUI::MenuAdd(export, "as &PNG")
 
 Opens a menu and returns immediately. It closes when the user chooses something, presses Escape or clicks elsewhere. Without visible items it does not appear.
 
-**Parameters:** control = control below which it opens, for the page of a tab below the tab, 0 = at the mouse
+**Parameters:** control = control below which it opens, for the page of a tab below the tab, for a list after #Event_Menu at the mouse or below the row, 0 = at the mouse
 
 **Returns:** 1, or 0 on error
 
@@ -1726,7 +1775,7 @@ searchGroup = AUI::TextFieldCreate(view, 32, 24, 176, 24, "") ; the surface for 
 AUI::TextFieldSetFrame(searchGroup, #False)
 ```
 
-A right click, the menu key or Shift+F10 opens a context menu in the text field. It is German if Windows is set to German, otherwise English; the Windows function `SetThreadUILanguage` changes this for the program, in PureBasic with `Import "kernel32.lib"`. For all other controls the parent window receives the message `#WM_CONTEXTMENU`. There you can open your own menu with `MenuShow`, see `examples\English\Tasks.pb`.
+A right click, the menu key or Shift+F10 opens a context menu in the text field. It is German if Windows is set to German, otherwise English; the Windows function `SetThreadUILanguage` changes this for the program, in PureBasic with `Import "kernel32.lib"`. Tabs, lists and tables send `#Event_Menu` on request, see `TabsEnableMenu` and `ListEnableMenu`. For all other controls the parent window receives the message `#WM_CONTEXTMENU`. There you can open your own menu with `MenuShow`.
 
 `TextFieldReplace` inserts text at the cursor or replaces the selection, in an editor too. Unlike after `ControlSetText`, the user can undo this with Ctrl+Z. This is how to replace everything at once, as a single step:
 
@@ -3842,6 +3891,7 @@ AUI::ControlSetText(status, "Saved")             ; a screen reader reads this
 | List | arrows, Page Up and Page Down, Home, End; typing jumps to the item starting with it |
 | List with multiple selection | in addition Shift for a range, Ctrl to move without selecting, Ctrl+Space toggles, Ctrl+A selects all |
 | Table | like list, the first column is searched; Left and Right scroll horizontally |
+| List and table with `ListEnableMenu` | Menu key or Shift+F10 |
 | ComboBox | the same keys as list; Space, F4 and Alt+arrow open it, Enter, Tab and F4 accept, Escape discards |
 | Menu | arrows, Home, End; underlined letter, otherwise first letter; Enter and Space choose; Right opens a submenu, Left and Escape close it |
 | Menu bar | Alt or F10 enters and leaves, Alt+letter opens a menu; inside, Left and Right go to the next, Down and Enter open, Escape leaves it |

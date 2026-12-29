@@ -4,6 +4,11 @@
 
 Programme für eine frühere Version 1.x lassen sich mit jeder späteren unverändert übersetzen.
 
+## 1.9.0
+
+- Kontextmenü für Listen und Tabellen: Nach `ListEnableMenu` melden Rechtsklick, Menütaste und Umschalt+F10 `#Event_Menu`, `ListMenuRow` nennt die Zeile
+- `MenuShow` klappt danach an der Maus auf, bei der Tastatur unter der Zeile. Ohne `ListEnableMenu` bleibt alles wie bisher
+
 ## 1.8.0
 
 - Kontextmenü für Reiter: Nach `TabsEnableMenu` melden Rechtsklick, Menütaste und Umschalt+F10 auf einem Reiter `#Event_Menu`
