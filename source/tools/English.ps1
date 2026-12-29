@@ -119,7 +119,9 @@ function Remove-ExampleHint([string]$Text) {
     $Text.Replace(' Vorher tools\Build.ps1 ausführen.', '')
 }
 function Add-ExampleHint([string]$Text, [string]$Extension) {
-    $pattern, $new = switch ($Extension) { '.pb' { '\A((; .*\n)+)', "`$1; $EnglishHint`n" } '.c' { ' Compile in ', " $EnglishHint Compile in " } '.cs' { ' Compile in ', " $EnglishHint Compile in " } default { return $Text } }
+    # Nicht als default in switch: Dort landet der Text in der Zuweisung, und die SVG-Dateien sind leer
+    if ($Extension -notin '.pb', '.c', '.cs') { return $Text }
+    $pattern, $new = switch ($Extension) { '.pb' { '\A((; .*\n)+)', "`$1; $EnglishHint`n" } '.c' { ' Compile in ', " $EnglishHint Compile in " } '.cs' { ' Compile in ', " $EnglishHint Compile in " } }
     ([regex]$pattern).Replace($Text, $new, 1)
 }
 

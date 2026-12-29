@@ -38,6 +38,7 @@ word gruen green
 word himmel sky
 word karte card
 word kennwort password
+word konto account
 word kopf header
 word land country
 word laut volume

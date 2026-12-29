@@ -4,6 +4,11 @@
 
 Programme für eine frühere Version 1.x lassen sich mit jeder späteren unverändert übersetzen.
 
+## 1.7.2
+
+- Behoben: In `examples\English` waren `form.svg` und `settings.svg` leer, deshalb liefen die englischen Beispiele mit SVG nicht
+- Die Bibliothek selbst ist bis auf die Versionsnummer unverändert
+
 ## 1.7.1
 
 - Behoben: `AsmUI_Chart.pbi` ließ sich nicht übersetzen, wenn `PureUnit.res` aus dem SDK von PureBasic im Ordner `Residents` liegt. Die Fehlermeldung war „'Defined' is not a valid operator“

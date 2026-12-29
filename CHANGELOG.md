@@ -4,6 +4,11 @@
 
 Programs written for an earlier version 1.x compile unchanged with every later one.
 
+## 1.7.2
+
+- Fixed: in `examples\English`, `form.svg` and `settings.svg` were empty, so the English SVG examples did not work
+- The library itself is unchanged except for the version number
+
 ## 1.7.1
 
 - Fixed: `AsmUI_Chart.pbi` did not compile if `PureUnit.res` from the PureBasic SDK is in the folder `Residents`. The error message was "'Defined' is not a valid operator"

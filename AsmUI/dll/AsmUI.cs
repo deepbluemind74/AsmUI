@@ -1,4 +1,4 @@
-﻿// AsmUI.cs - AsmUI 1.7.1 für C# und andere .NET-Sprachen, Windows x64
+﻿// AsmUI.cs - AsmUI 1.7.2 für C# und andere .NET-Sprachen, Windows x64
 //
 // Erzeugt von tools\Build.ps1. Jede Funktion heißt wie in Referenz.md, statt AUI::ButtonCreate() also
 // AUI.ButtonCreate(), jede Konstante ebenso: AUI.Event_Click statt AUI::#Event_Click. Was für andere Sprachen anders
@@ -10,7 +10,7 @@ using System.Runtime.InteropServices;
 
 public static class AUI
 {
-    public const int Version_Binding = 10701; // muss zu Version() passen
+    public const int Version_Binding = 10702; // muss zu Version() passen
 
     public const int ErrorCode_None = 0; // alles in Ordnung
     public const int ErrorCode_NotInitialized = 1; // Init() fehlt

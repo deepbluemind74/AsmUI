@@ -1,8 +1,8 @@
-# AsmUI 1.7.1 – source code
+# AsmUI 1.7.2 – source code
 
 *[Deutsch](README.de.md)*
 
-This folder builds everything AsmUI consists of: `asmui.obj` with its PureBasic files, `asmui.dll`, `asmui_svg.dll`, the files for C and C#, and the reference. If you only want to use AsmUI, take the finished package `AsmUI-1.7.1.zip` from the [releases](https://github.com/deepbluemind74/AsmUI/releases) instead; nothing has to be built there.
+This folder builds everything AsmUI consists of: `asmui.obj` with its PureBasic files, `asmui.dll`, `asmui_svg.dll`, the files for C and C#, and the reference. If you only want to use AsmUI, take the finished package `AsmUI-1.7.2.zip` from the [releases](https://github.com/deepbluemind74/AsmUI/releases) instead; nothing has to be built there.
 
 ## What you need
 

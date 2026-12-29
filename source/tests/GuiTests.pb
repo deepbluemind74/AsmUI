@@ -420,9 +420,17 @@ AUI::ObjectFree(gui) : gui = AUISvg::GuiLoad(view, file$) : Report$ = ReplaceStr
 Check(Bool(gui And AUI::LastError() = 0), "Formular aus Inkscape", ": " + Str(AUI::LastError()) + " " + Report$)
 CheckBox("field-name", "110,81,399,111", "Textfeld aus Inkscape") : CheckBox("button-save", "280,210,400,244", "Button aus Inkscape")
 CheckQuad(AUISvg::GuiWidth(gui), 420, "Breite aus Inkscape")
-For i = 1 To 2 ; die Beispiele: gültiges SVG ohne eine einzige Meldung
-  t$ = StringField("formular,einstellungen", i, ",") : other = AUISvg::GuiLoad(view, #PB_Compiler_FilePath + "..\examples\Deutsch\" + t$ + ".svg")
-  Check(Bool(other And AUISvg::Report() = ""), "Beispiel " + t$ + ".svg", " Fehler " + Str(AUI::LastError()) + " " + AUISvg::Report()) : AUI::ObjectFree(other)
+For i = 1 To 4 ; die Beispiele: gültiges SVG ohne eine einzige Meldung, und jeden Namen aus dem Code gibt es darin
+  t$ = StringField("Deutsch\formular,Deutsch\einstellungen,English\form,English\settings", i, ",")
+  name$ = StringField("Deutsch\SvgFormular,Deutsch\SvgReiter,English\SvgForm,English\SvgTabs", i, ",") : s$ = "" : k = 0
+  other = AUISvg::GuiLoad(view, #PB_Compiler_FilePath + "..\examples\" + t$ + ".svg")
+  Check(Bool(other And AUISvg::Report() = ""), "Beispiel " + t$ + ".svg", " Fehler " + Str(AUI::LastError()) + " " + AUISvg::Report())
+  If ReadFile(0, #PB_Compiler_FilePath + "..\examples\" + name$ + ".pb") : s$ = ReadString(0, #PB_UTF8 | #PB_File_IgnoreEOL) : CloseFile(0) : EndIf
+  For j = 2 To CountString(s$, "GuiControl(gui, ") + 1
+    file$ = StringField(StringField(ReplaceString(s$, "GuiControl(gui, ", Chr(1)), j, Chr(1)), 2, #DQUOTE$) : k + 1
+    Check(AUISvg::GuiControl(other, file$), "Beispiel " + name$ + ".pb: " + file$)
+  Next
+  Check(Bool(k >= 8), "Beispiel " + name$ + ".pb: Namen gefunden", ": " + Str(k)) : AUI::ObjectFree(other)
 Next
 ; Beschädigte Dateien: jedes Mal ein Fehlercode oder eine Oberfläche, nie ein Absturz oder ein Leck
 If ReadFile(0, #PB_Compiler_FilePath + "..\examples\Deutsch\formular.svg") : s$ = ReadString(0, #PB_UTF8 | #PB_File_IgnoreEOL) : CloseFile(0) : EndIf
