@@ -1,4 +1,4 @@
-# AsmUI 1.9.0 – Reference
+# AsmUI 1.10.0 – Reference
 
 AsmUI draws modern controls in ordinary PureBasic windows. It is linked into your program, no DLL is needed. Requirements: PureBasic 6.50 x64 with the ASM or C backend, Windows 10 or later. For C, C# and other languages there are `asmui.dll` and `asmui_svg.dll`, see "Other languages".
 
@@ -927,6 +927,16 @@ EndIf
 
 A right click does not select the tab; the program can do that itself with `ControlSetValue` and `TabsGetIndex`. Beside the tabs, on a disabled one and inside the page, the window receives `#WM_CONTEXTMENU` as usual.
 
+**Tabs on the left (since 1.10).** With `TabsSetVertical` the tabs stand one below the other on the left, with the page beside them in full height:
+
+```purebasic
+AUI::TabsSetVertical(tabs, #True)
+```
+
+All tabs are as wide as the widest one, but at most half as wide as the area. If there is not enough height for 36 units per tab, all of them become flatter; below about 20 units the text gets tight. Up and Down select the next one, and with Ctrl and Shift they move it. Everything else stays the same, and it can be switched at any time.
+
+In a GUI made from SVG no page becomes narrower than in the design. With tabs on the left it therefore needs the width of the strip in addition, otherwise something is cut off on the right.
+
 ### TabsCreate
 
 `Result.i = AUI::TabsCreate(view.i, x.l, y.l, width.l, height.l)`
@@ -974,7 +984,7 @@ Debug Str(count) + " pages"
 
 `Result.i = AUI::TabsGetPage(tabs.i, index.l)`
 
-The page with this number, counted from the left starting at 0.
+The page with this number, counted from the left starting at 0, or from the top for tabs on the left.
 
 **Returns:** handle of the page, or 0 on error
 
@@ -989,7 +999,7 @@ Next
 
 `Result.l = AUI::TabsGetIndex(page.i)`
 
-The number of a page, counted from the left starting at 0. It changes when the user moves tabs.
+The number of a page, counted as for TabsGetPage. It changes when the user moves tabs.
 
 **Returns:** -1 on error
 
@@ -1063,6 +1073,18 @@ AUI::TabsEnableMenu(tabs, #True)
 If event = AUI::#Event And EventType() = AUI::#Event_Menu
   AUI::MenuShow(menu, EventData())               ; opens below the tab
 EndIf
+```
+
+### TabsSetVertical
+
+`Result.l = AUI::TabsSetVertical(tabs.i, on.l)`
+
+Puts the tabs one below the other on the left (on <> 0) instead of side by side at the top. All are as wide as the widest one, but at most half as wide as the area; longer text is shortened. The page is beside them on the right in full height. Up and Down then select the next tab. If there is not enough height, all of them become flatter. It can be changed at any time, the visible page stays the same, and no event is sent.
+
+**Returns:** 1, or 0 on error
+
+```purebasic
+AUI::TabsSetVertical(tabs, #True)                ; one below the other on the left, the page beside them
 ```
 
 ## List
@@ -3880,6 +3902,7 @@ AUI::ControlSetText(status, "Saved")             ; a screen reader reads this
 | Tabs with `TabsSetClosable` | Del on the tab; Ctrl+F4 from any control inside |
 | Tabs with `TabsSetMovable` | Ctrl+Shift+Left and Right on the tab; Ctrl+Shift+Page Up and Page Down from any control inside |
 | Tabs with `TabsEnableMenu` | Menu key or Shift+F10 on the tab |
+| Tabs with `TabsSetVertical` | Up and Down instead of Left and Right, also for moving |
 | Button | Space, Enter |
 | Button, check box, radio button, switch, label | Alt+letter, if `ViewSetAccessKeys` turns it on |
 | Check box, switch | Space |

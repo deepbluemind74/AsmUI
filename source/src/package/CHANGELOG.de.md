@@ -4,6 +4,11 @@
 
 Programme für eine frühere Version 1.x lassen sich mit jeder späteren unverändert übersetzen.
 
+## 1.10.0
+
+- Reiter links: Mit `TabsSetVertical` stehen die Reiter links untereinander, die Seite rechts daneben in der vollen Höhe
+- Pfeil auf und ab wählen dort den nächsten Reiter. Ohne `TabsSetVertical` bleibt alles wie bisher
+
 ## 1.9.0
 
 - Kontextmenü für Listen und Tabellen: Nach `ListEnableMenu` melden Rechtsklick, Menütaste und Umschalt+F10 `#Event_Menu`, `ListMenuRow` nennt die Zeile

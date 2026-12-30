@@ -7,8 +7,8 @@
 #   code         ein Text oder Kommentar in einem Beispiel, steht nur hier, wenn er sich ändert
 #   name         ein Variablen- oder Prozedurname in einem Beispiel
 
-de # AsmUI 1.9.0 – Referenz
-en # AsmUI 1.9.0 – Reference
+de # AsmUI 1.10.0 – Referenz
+en # AsmUI 1.10.0 – Reference
 
 de AsmUI zeichnet moderne Controls in normale PureBasic-Fenster. Es gehört zum Programm, eine DLL ist nicht nötig. Voraussetzung: PureBasic 6.50 x64 mit ASM- oder C-Backend, Windows 10 oder neuer. Für C, C# und andere Sprachen gibt es `asmui.dll` und `asmui_svg.dll`, siehe „Andere Sprachen“.
 en AsmUI draws modern controls in ordinary PureBasic windows. It is linked into your program, no DLL is needed. Requirements: PureBasic 6.50 x64 with the ASM or C backend, Windows 10 or later. For C, C# and other languages there are `asmui.dll` and `asmui_svg.dll`, see "Other languages".
@@ -396,6 +396,14 @@ de **Kontextmenü (seit 1.8).** Nach `TabsEnableMenu` melden Rechtsklick, Menüt
 en **Context menu (since 1.8).** After `TabsEnableMenu`, a right click, the menu key and Shift+F10 on a tab send `#Event_Menu`:
 de Ein Rechtsklick wählt den Reiter nicht, das kann das Programm mit `ControlSetValue` und `TabsGetIndex` selbst tun. Neben den Reitern, auf einem gesperrten und in der Seite bekommt das Fenster wie sonst `#WM_CONTEXTMENU`.
 en A right click does not select the tab; the program can do that itself with `ControlSetValue` and `TabsGetIndex`. Beside the tabs, on a disabled one and inside the page, the window receives `#WM_CONTEXTMENU` as usual.
+de **Reiter links (seit 1.10).** Mit `TabsSetVertical` stehen die Reiter links untereinander, die Seite rechts daneben in der vollen Höhe:
+en **Tabs on the left (since 1.10).** With `TabsSetVertical` the tabs stand one below the other on the left, with the page beside them in full height:
+de Alle Reiter sind so breit wie der breiteste, höchstens aber halb so breit wie die Fläche. Reicht die Höhe nicht für 36 Einheiten je Reiter, werden alle flacher; ab etwa 20 Einheiten wird der Text eng. Pfeil auf und ab wählen den nächsten, mit Strg und Umschalt verschieben sie ihn. Alles andere bleibt gleich, und umstellen lässt es sich jederzeit.
+en All tabs are as wide as the widest one, but at most half as wide as the area. If there is not enough height for 36 units per tab, all of them become flatter; below about 20 units the text gets tight. Up and Down select the next one, and with Ctrl and Shift they move it. Everything else stays the same, and it can be switched at any time.
+de In einer Oberfläche aus SVG wird keine Seite schmaler als im Entwurf. Mit Reitern links braucht sie deshalb um den Streifen mehr Breite, sonst ist rechts etwas abgeschnitten.
+en In a GUI made from SVG no page becomes narrower than in the design. With tabs on the left it therefore needs the width of the strip in addition, otherwise something is cut off on the right.
+de Stellt die Reiter links untereinander (on <> 0) statt oben nebeneinander. Alle sind so breit wie der breiteste, aber höchstens halb so breit wie die Fläche, längerer Text wird gekürzt. Die Seite steht rechts daneben in der vollen Höhe. Den nächsten Reiter wählen dann Pfeil auf und ab. Reicht die Höhe nicht, werden alle flacher. Es geht jederzeit, die sichtbare Seite bleibt dieselbe, ein Ereignis gibt es nicht.
+en Puts the tabs one below the other on the left (on <> 0) instead of side by side at the top. All are as wide as the widest one, but at most half as wide as the area; longer text is shortened. The page is beside them on the right in full height. Up and Down then select the next tab. If there is not enough height, all of them become flatter. It can be changed at any time, the visible page stays the same, and no event is sent.
 de Meldet, wenn der Benutzer ein Kontextmenü für einen Reiter will (on <> 0): mit der rechten Maustaste, der Menütaste oder Umschalt+F10. Dann kommt #Event_Menu, und EventData() ist die Seite. MenuShow mit dieser Seite öffnet ein Menü unter ihrem Reiter. Der Rechtsklick wählt den Reiter nicht. Am Anfang ist es aus, dann bekommt das Fenster des Programms #WM_CONTEXTMENU.
 en Reports when the user wants a context menu for a tab (on <> 0): with the right mouse button, the menu key or Shift+F10. Then #Event_Menu is sent, and EventData() is the page. MenuShow with this page opens a menu below its tab. The right click does not select the tab. It is off at first; the window of the program then receives #WM_CONTEXTMENU.
 
@@ -417,11 +425,11 @@ en Number of pages.
 de **Ausgabe:** bei Fehler 0
 en **Returns:** 0 on error
 
-de Die Seite mit dieser Nummer, von links gezählt ab 0.
-en The page with this number, counted from the left starting at 0.
+de Die Seite mit dieser Nummer, von links gezählt ab 0, bei Reitern links von oben.
+en The page with this number, counted from the left starting at 0, or from the top for tabs on the left.
 
-de Die Nummer einer Seite, von links gezählt ab 0. Verschiebt der Benutzer Reiter, ändert sie sich.
-en The number of a page, counted from the left starting at 0. It changes when the user moves tabs.
+de Die Nummer einer Seite, gezählt wie bei TabsGetPage. Verschiebt der Benutzer Reiter, ändert sie sich.
+en The number of a page, counted as for TabsGetPage. It changes when the user moves tabs.
 
 de **Ausgabe:** bei Fehler -1
 en **Returns:** -1 on error
@@ -2081,6 +2089,9 @@ en | Tabs with `TabsSetMovable` | Ctrl+Shift+Left and Right on the tab; Ctrl+Shi
 de | Reiter, mit `TabsEnableMenu` | Menütaste oder Umschalt+F10 auf dem Reiter |
 en | Tabs with `TabsEnableMenu` | Menu key or Shift+F10 on the tab |
 
+de | Reiter, mit `TabsSetVertical` | Pfeil auf und ab statt links und rechts, auch beim Verschieben |
+en | Tabs with `TabsSetVertical` | Up and Down instead of Left and Right, also for moving |
+
 de | Button | Leertaste, Eingabetaste |
 en | Button | Space, Enter |
 
@@ -2682,6 +2693,9 @@ code unter dem Reiter, mit 0 an der Maus
 en below the tab, with 0 at the mouse
 code klappt unter dem Reiter auf
 en opens below the tab
+
+code links untereinander, die Seite rechts daneben
+en one below the other on the left, the page beside them
 
 code &Datei
 en &File

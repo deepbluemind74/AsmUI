@@ -149,7 +149,7 @@ what counts is how it is used, not the single pixel: AsmUI has its own controls 
 | `<select>`, list, `<table>` | `ComboCreate`, `ListCreate`, `TableCreate` |
 | `<progress>`, `<img>`, icons | `ProgressCreate`, `ImageCreate`, `ControlSetPicture` (SVG with `AUISvg::Load`) |
 | Flexbox, `gap`, `padding`, `flex-grow` | `RowCreate`, `ColumnCreate`, gap as the second argument, `LayoutFill` with margin, `grow` |
-| `overflow: auto`, cards, tabs | `ScrollAreaCreate`, `GroupCreate`, `TabsCreate` and `TabsAdd` |
+| `overflow: auto`, cards, tabs | `ScrollAreaCreate`, `GroupCreate`, `TabsCreate` and `TabsAdd`, tabs on the left with `TabsSetVertical` |
 | Context menu, menu bar, `title` | `MenuCreate` and `MenuShow`, `MenuBarCreate`, `ControlSetTooltip` |
 | `@font-face` | `FontFromMemory` with a TTF or OTF, convert WOFF beforehand |
 | Dark mode, CSS variables | `ThemeSet`, `ThemeSetColor` |

@@ -5,12 +5,12 @@
 EnableExplicit
 XIncludeFile "../../AsmUI/AsmUI_Svg.pbi"
 
-#W = 560 : #H = 440
+#W = 660 : #H = 440
 Define view, bar, menu, light, dark, system, quit, tabs, page, status, group, popup, first, second
 Define button, more, icon, check, switch, small, middle, large, slider, knob, progress
 Define name, password, path, number, price, editor
 Define list, table, combo, image, area, picture, i, text$
-Define tabMenu, front, chosen
+Define tabMenu, front, chosen, side
 
 If AUI::Init() = 0 : MessageRequester("AsmUI", "Init: error " + Str(AUI::LastError())) : End 1 : EndIf
 OpenWindow(0, 0, 0, #W, #H, "AsmUI – all controls", #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
@@ -22,7 +22,9 @@ AUI::AnimationEnable(#True) ; smooth transitions, unless they are turned off in 
 bar = AUI::MenuBarCreate(view, 0, 0, #W, 32)
 menu = AUI::MenuAddSub(bar, "&File")
 quit = AUI::MenuAdd(menu, "E&xit" + Chr(9) + "Alt+F4")
-menu = AUI::MenuAddSub(AUI::MenuAddSub(bar, "&View"), "&Theme")
+menu = AUI::MenuAddSub(bar, "&View")
+side = AUI::MenuAdd(menu, "&Tabs on the left")
+menu = AUI::MenuAddSub(menu, "&Theme")
 light = AUI::MenuAdd(menu, "&Light")
 dark = AUI::MenuAdd(menu, "&Dark")
 system = AUI::MenuAdd(menu, "&Same as Windows")
@@ -31,7 +33,7 @@ tabs = AUI::TabsCreate(view, 12, 44, #W - 24, 316)
 AUI::TabsSetMovable(tabs, #True)
 AUI::TabsEnableMenu(tabs, #True)                         ; right click, menu key and Shift+F10 on a tab
 tabMenu = AUI::MenuCreate(view)
-front = AUI::MenuAdd(tabMenu, "Move to the far left")
+front = AUI::MenuAdd(tabMenu, "Move to the front")
 status = AUI::LabelCreate(view, 20, 368, #W - 40, 24, "Nothing has happened yet", AUI::#Label_Center)
 AUI::ControlSetAccessibleLive(status, AUI::#Live_Polite) ; a screen reader reads every change aloud
 
@@ -122,7 +124,10 @@ Repeat
       EndIf
       Select EventData()
         Case quit : Break
-        Case front : AUI::TabsMove(chosen, 0) : text$ = AUI::ControlGetText(chosen) + " is now at the far left"
+        Case front : AUI::TabsMove(chosen, 0) : text$ = AUI::ControlGetText(chosen) + " is now at the front"
+        Case side ; tabs one below the other on the left or at the top, the check mark shows it
+          AUI::ControlSetValue(side, 1 - AUI::ControlGetValue(side))
+          AUI::TabsSetVertical(tabs, AUI::ControlGetValue(side))
         Case light, dark, system
           AUI::ThemeSet(Bool(EventData() = dark) * AUI::#Theme_Dark + Bool(EventData() = system) * AUI::#Theme_System)
           SetWindowColor(0, AUI::ThemeBackground()) : AUI::ThemeTitleBar(WindowID(0))

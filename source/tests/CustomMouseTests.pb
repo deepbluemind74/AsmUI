@@ -121,7 +121,9 @@ Uses(1, 0, 1) : RightClick(15, 17) : CheckText(TakeLog(), "A11:1@5,7 A12:1@5,7 A
 ; Umschalt+F10: Beim Loslassen darf Windows nicht in sein Systemmenü gehen, es nähme dort alle Tasten an
 Uses(0, 0, 1) : SetFocus_(window) : TakeLog() : ShiftF10() : CheckText(TakeLog(), "A13:1@0,0|0", "Umschalt+F10") : CheckQuad(AUI::TestMenu(0, 0), 1, "Umschalt+F10 öffnet das Menü") : CheckQuad(KeyMenus, 0, "Umschalt+F10 ohne Systemmenü") : Key(#VK_ESCAPE)
 TakeLog() : ShiftF10(5) : CheckText(TakeLog(), "A13:1@0,0|0", "gehalten nur einmal") : CheckQuad(AUI::TestMenu(0, 0), 1, "gehalten bleibt es offen") : CheckQuad(KeyMenus, 0, "gehalten ohne Systemmenü") : Key(#VK_ESCAPE)
-Uses(0, 0, 0) : k = Menu : Menu = 0 : TakeLog() : ShiftF10() : CheckText(TakeLog(), "A13:1@0,0|1", "Umschalt+F10, unbenutzt: das Programm") : CheckQuad(KeyMenus, 0, "Umschalt+F10, unbenutzt ohne Systemmenü") : PostMessage_(window, #WM_SYSKEYDOWN, #VK_F10, 1) : PostMessage_(window, #WM_SYSKEYUP, #VK_F10, 1 | 3 << 30) : CheckText(TakeLog() + " " + Str(KeyMenus), "|0 1", "F10 allein gehört Windows") : Menu = k
+Uses(0, 0, 0) : k = Menu : Menu = 0 : TakeLog() : ShiftF10() : CheckText(TakeLog(), "A13:1@0,0|1", "Umschalt+F10, unbenutzt: das Programm") : CheckQuad(KeyMenus, 0, "Umschalt+F10, unbenutzt ohne Systemmenü")
+; Hält am Rechner gerade jemand Umschalt, steht das auch im Zustand dieses Threads: Dann wäre es wieder Umschalt+F10
+Define Dim none.a(255) : SetKeyboardState_(@none(0)) : PostMessage_(window, #WM_SYSKEYDOWN, #VK_F10, 1) : PostMessage_(window, #WM_SYSKEYUP, #VK_F10, 1 | 3 << 30) : CheckText(TakeLog() + " " + Str(KeyMenus), "|0 1", "F10 allein gehört Windows") : Menu = k
 ButtonGadget(1, 0, #High + 10, 100, 30, "Gadget") : SetFocus_(GadgetID(1)) : Pump() : TakeLog() : ShiftF10() : CheckText(TakeLog(), "|1", "in einem Gadget") : CheckQuad(KeyMenus, 1, "dort macht Windows, was es immer macht") : ShowAt = a : ShiftF10() : CheckQuad(AUI::TestMenu(0, 0), 1, "Gadget, das Programm öffnet ein Menü von AsmUI") : CheckQuad(KeyMenus, 0, "Gadget, dann ohne Systemmenü") : Key(#VK_ESCAPE) : ShowAt = 0 : FreeGadget(1) : SetFocus_(window) : Menu = 0
 
 ; --- Mauszeiger ---

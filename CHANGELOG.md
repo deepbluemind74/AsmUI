@@ -4,6 +4,11 @@
 
 Programs written for an earlier version 1.x compile unchanged with every later one.
 
+## 1.10.0
+
+- Tabs on the left: with `TabsSetVertical` the tabs stand one below the other on the left, with the page beside them in full height
+- Up and Down select the next tab there. Without `TabsSetVertical` everything stays as it was
+
 ## 1.9.0
 
 - Context menu for lists and tables: after `ListEnableMenu`, a right click, the menu key and Shift+F10 send `#Event_Menu`, and `ListMenuRow` returns the row

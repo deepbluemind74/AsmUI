@@ -78,6 +78,8 @@ en E&xit
 same Alt+F4
 de &Ansicht
 en &View
+de &Reiter links
+en &Tabs on the left
 de &Design
 en &Theme
 de &Hell
@@ -199,12 +201,14 @@ de Ein Gadget von PureBasic
 en A PureBasic gadget
 de Rechtsklick, Menütaste und Umschalt+F10 auf einem Reiter
 en right click, menu key and Shift+F10 on a tab
-de Ganz nach links
-en Move to the far left
+de Ganz nach vorn
+en Move to the front
 de er will ein Kontextmenü für einen Reiter
 en they want a context menu for a tab
-de  steht jetzt ganz links
-en  is now at the far left
+de  steht jetzt ganz vorn
+en  is now at the front
+de Reiter links untereinander oder oben, das Häkchen zeigt es
+en tabs one below the other on the left or at the top, the check mark shows it
 de der Benutzer hat einen Reiter verschoben
 en the user has moved a tab
 de  steht jetzt an Stelle 

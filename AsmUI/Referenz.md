@@ -1,4 +1,4 @@
-# AsmUI 1.9.0 – Referenz
+# AsmUI 1.10.0 – Referenz
 
 AsmUI zeichnet moderne Controls in normale PureBasic-Fenster. Es gehört zum Programm, eine DLL ist
 nicht nötig. Voraussetzung: PureBasic 6.50 x64 mit ASM- oder C-Backend, Windows 10 oder neuer. Für C, C# und andere
@@ -1039,6 +1039,19 @@ EndIf
 Ein Rechtsklick wählt den Reiter nicht, das kann das Programm mit `ControlSetValue` und `TabsGetIndex` selbst tun. Neben den Reitern, auf einem gesperrten
 und in der Seite bekommt das Fenster wie sonst `#WM_CONTEXTMENU`.
 
+**Reiter links (seit 1.10).** Mit `TabsSetVertical` stehen die Reiter links untereinander, die Seite rechts daneben in der vollen Höhe:
+
+```purebasic
+AUI::TabsSetVertical(reiter, #True)
+```
+
+Alle Reiter sind so breit wie der breiteste, höchstens aber halb so breit wie die Fläche. Reicht die Höhe nicht für 36 Einheiten je Reiter, werden
+alle flacher; ab etwa 20 Einheiten wird der Text eng. Pfeil auf und ab wählen den nächsten, mit Strg und Umschalt verschieben sie ihn. Alles andere
+bleibt gleich, und umstellen lässt es sich jederzeit.
+
+In einer Oberfläche aus SVG wird keine Seite schmaler als im Entwurf. Mit Reitern links
+braucht sie deshalb um den Streifen mehr Breite, sonst ist rechts etwas abgeschnitten.
+
 ### TabsCreate
 
 `Ergebnis.i = AUI::TabsCreate(view.i, x.l, y.l, width.l, height.l)`
@@ -1091,7 +1104,7 @@ Debug Str(anzahl) + " Seiten"
 
 `Ergebnis.i = AUI::TabsGetPage(tabs.i, index.l)`
 
-Die Seite mit dieser Nummer, von links gezählt ab 0.
+Die Seite mit dieser Nummer, von links gezählt ab 0, bei Reitern links von oben.
 
 **Ausgabe:** Handle der Seite, bei Fehler 0
 
@@ -1106,7 +1119,7 @@ Next
 
 `Ergebnis.l = AUI::TabsGetIndex(page.i)`
 
-Die Nummer einer Seite, von links gezählt ab 0. Verschiebt der Benutzer Reiter, ändert sie sich.
+Die Nummer einer Seite, gezählt wie bei TabsGetPage. Verschiebt der Benutzer Reiter, ändert sie sich.
 
 **Ausgabe:** bei Fehler -1
 
@@ -1188,6 +1201,21 @@ AUI::TabsEnableMenu(reiter, #True)
 If event = AUI::#Event And EventType() = AUI::#Event_Menu
   AUI::MenuShow(menue, EventData())              ; klappt unter dem Reiter auf
 EndIf
+```
+
+### TabsSetVertical
+
+`Ergebnis.l = AUI::TabsSetVertical(tabs.i, on.l)`
+
+Stellt die Reiter links untereinander (on <> 0) statt oben nebeneinander. Alle sind so breit wie der breiteste, aber
+höchstens halb so breit wie die Fläche, längerer Text wird gekürzt. Die Seite steht rechts daneben in der vollen Höhe.
+Den nächsten Reiter wählen dann Pfeil auf und ab. Reicht die Höhe nicht, werden alle flacher. Es geht jederzeit, die
+sichtbare Seite bleibt dieselbe, ein Ereignis gibt es nicht.
+
+**Ausgabe:** 1, bei Fehler 0
+
+```purebasic
+AUI::TabsSetVertical(reiter, #True)              ; links untereinander, die Seite rechts daneben
 ```
 
 ## Liste
@@ -4390,6 +4418,7 @@ AUI::ControlSetText(status, "Gespeichert")       ; ein Screenreader liest das vo
 | Reiter, mit `TabsSetClosable` | Entf auf dem Reiter; Strg+F4 von jedem Control darin aus |
 | Reiter, mit `TabsSetMovable` | Strg+Umschalt+Pfeil links und rechts auf dem Reiter; Strg+Umschalt+Bild auf und ab von jedem Control darin aus |
 | Reiter, mit `TabsEnableMenu` | Menütaste oder Umschalt+F10 auf dem Reiter |
+| Reiter, mit `TabsSetVertical` | Pfeil auf und ab statt links und rechts, auch beim Verschieben |
 | Button | Leertaste, Eingabetaste |
 | Button, Checkbox, Optionsfeld, Schalter, Label | Alt+Buchstabe, wenn `ViewSetAccessKeys` es einschaltet |
 | Checkbox, Schalter | Leertaste |

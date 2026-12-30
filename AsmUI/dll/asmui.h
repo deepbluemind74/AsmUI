@@ -1,4 +1,4 @@
-﻿/* asmui.h - AsmUI 1.9.0 für C und C++, Windows x64
+﻿/* asmui.h - AsmUI 1.10.0 für C und C++, Windows x64
 
    Erzeugt von tools\Build.ps1. Jede Funktion heißt wie in Referenz.md, statt AUI::ButtonCreate() also
    AUI_ButtonCreate(), jede Konstante ebenso: AUI_Event_Click statt AUI::#Event_Click. Was für andere Sprachen anders
@@ -12,7 +12,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define AUI_VERSION 10900 /* muss zu AUI_Version() passen */
+#define AUI_VERSION 11000 /* muss zu AUI_Version() passen */
 
 #define AUI_ErrorCode_None 0 /* alles in Ordnung */
 #define AUI_ErrorCode_NotInitialized 1 /* Init() fehlt */
@@ -296,6 +296,7 @@ __declspec(dllimport) intptr_t AUI_TabsGetPage(intptr_t tabs, int32_t index);
 __declspec(dllimport) int32_t AUI_TabsMove(intptr_t page, int32_t index);
 __declspec(dllimport) int32_t AUI_TabsSetClosable(intptr_t object, int32_t on);
 __declspec(dllimport) int32_t AUI_TabsSetMovable(intptr_t tabs, int32_t on);
+__declspec(dllimport) int32_t AUI_TabsSetVertical(intptr_t tabs, int32_t on);
 __declspec(dllimport) intptr_t AUI_TextFieldCreate(intptr_t view, int32_t x, int32_t y, int32_t width, int32_t height, const wchar_t *text);
 __declspec(dllimport) int32_t AUI_TextFieldReplace(intptr_t field, const wchar_t *text);
 __declspec(dllimport) int32_t AUI_TextFieldSelect(intptr_t field, int32_t start, int32_t count);

@@ -38,6 +38,8 @@ CheckElement(eNumber, "Name=Anzahl Label=Anzahl Lage=90,230,100,30 +fokussierbar
 CheckElement(eKnob, "Name=Lautstärke Lage=400,10,60,60 +fokussierbar +benutzbar Zahl=40 von=0 bis=200 Schritt=1 Sprung=20 +RangeValue", "Drehregler, er hat keine Richtung")
 a$ = "knob" : If GetThreadUILanguage() & $3FF = #LANG_GERMAN : a$ = "Drehregler" : EndIf : CheckText(Get(eKnob, #UIA_LocalizedControlTypePropertyId), a$, "der Drehregler heißt auch so")
 CheckText(Ask("selection", Str(eTabs)), "Erste", "Auswahl")
+AUI::TabsSetVertical(tabs, 1) : CheckElement(eTabs, "Name=Einstellungen Lage=10,10,300,150 +benutzbar Richtung=2 mehrere=0 +Selection", "Reiter links nennen ihre Richtung") : Shot() : x$ = Get(eA, #UIA_BoundingRectanglePropertyId) : y$ = Get(eB, #UIA_BoundingRectanglePropertyId)
+Check(Bool(StringField(x$, 1, ",") = StringField(y$, 1, ",") And ValD(StringField(x$, 2, ",")) + 36 = ValD(StringField(y$, 2, ","))), "sie liegen untereinander", " " + x$ + " " + y$) : AUI::TabsSetVertical(tabs, 0) : Pump()
 SetFocus_(window) : Pump() : SetFocus_(WindowID(0)) : Pump() : Ask("listen", Str(GetCurrentProcessId_())) : CheckNews(#Silent, "noch ist nichts geschehen") : Clicks = 0
 
 ; --- Bedienen ---

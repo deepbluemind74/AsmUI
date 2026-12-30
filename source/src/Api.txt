@@ -539,3 +539,7 @@ AUI::ListEnableMenu.l(i, l)
 AUI::ListMenuRow.l(i)
 asmui.dll::AUI_ListEnableMenu.l(i, l)
 asmui.dll::AUI_ListMenuRow.l(i)
+
+; --- 1.10.0 ---
+AUI::TabsSetVertical.l(i, l)
+asmui.dll::AUI_TabsSetVertical.l(i, l)

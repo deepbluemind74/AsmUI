@@ -1,4 +1,4 @@
-# AsmUI 1.9.0
+# AsmUI 1.10.0
 
 *[Deutsch](README.de.md)*
 
@@ -10,7 +10,7 @@ AsmUI is a GUI framework for **PureBasic 6.50 x64**, written in assembly languag
 
 ## What it offers
 
-- **Controls:** label, button, check box, radio button, switch, slider, knob, progress bar, text field, number field, multi-line editor, image, list, sortable table, combo box, tabs, group frame, scroll area, menus and tooltips
+- **Controls:** label, button, check box, radio button, switch, slider, knob, progress bar, text field, number field, multi-line editor, image, list, sortable table, combo box, tabs at the top or on the left, group frame, scroll area, menus and tooltips
 - **Charts:** lines, bars and pies with a time axis and zoom (PureBasic only)
 - **SVG:** sharp icons and pictures, or a whole form designed in Inkscape or Figma
 - **Custom controls** that you draw yourself in PureBasic, including lists that screen readers can read

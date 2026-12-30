@@ -149,7 +149,7 @@ zählt die Bedienung, nicht das einzelne Pixel: AsmUI hat eigene Controls und ke
 | `<select>`, Liste, `<table>` | `ComboCreate`, `ListCreate`, `TableCreate` |
 | `<progress>`, `<img>`, Icons | `ProgressCreate`, `ImageCreate`, `ControlSetPicture` (SVG mit `AUISvg::Load`) |
 | Flexbox, `gap`, `padding`, `flex-grow` | `RowCreate`, `ColumnCreate`, Abstand als zweites Argument, `LayoutFill` mit Rand, `grow` |
-| `overflow: auto`, Karten, Tabs | `ScrollAreaCreate`, `GroupCreate`, `TabsCreate` und `TabsAdd` |
+| `overflow: auto`, Karten, Tabs | `ScrollAreaCreate`, `GroupCreate`, `TabsCreate` und `TabsAdd`, Reiter links mit `TabsSetVertical` |
 | Kontextmenü, Menüleiste, `title` | `MenuCreate` und `MenuShow`, `MenuBarCreate`, `ControlSetTooltip` |
 | `@font-face` | `FontFromMemory` mit einer TTF oder OTF, WOFF vorher umwandeln |
 | Dark Mode, CSS-Variablen | `ThemeSet`, `ThemeSetColor` |

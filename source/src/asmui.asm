@@ -4,7 +4,7 @@
 
 format MS64 COFF
 
-AUI_VERSION = 10900                               ; 1.9.0 = Major*10000 + Minor*100 + Patch
+AUI_VERSION = 11000                               ; 1.10.0 = Major*10000 + Minor*100 + Patch
 
 include 'abi/proc.inc'
 include 'abi/api.inc'

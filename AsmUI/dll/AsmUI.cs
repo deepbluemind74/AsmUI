@@ -1,4 +1,4 @@
-﻿// AsmUI.cs - AsmUI 1.9.0 für C# und andere .NET-Sprachen, Windows x64
+﻿// AsmUI.cs - AsmUI 1.10.0 für C# und andere .NET-Sprachen, Windows x64
 //
 // Erzeugt von tools\Build.ps1. Jede Funktion heißt wie in Referenz.md, statt AUI::ButtonCreate() also
 // AUI.ButtonCreate(), jede Konstante ebenso: AUI.Event_Click statt AUI::#Event_Click. Was für andere Sprachen anders
@@ -10,7 +10,7 @@ using System.Runtime.InteropServices;
 
 public static class AUI
 {
-    public const int Version_Binding = 10900; // muss zu Version() passen
+    public const int Version_Binding = 11000; // muss zu Version() passen
 
     public const int ErrorCode_None = 0; // alles in Ordnung
     public const int ErrorCode_NotInitialized = 1; // Init() fehlt
@@ -291,6 +291,7 @@ public static class AUI
     public static int TabsMove(IntPtr page, int index) { return Native.TabsMove(page, index); }
     public static int TabsSetClosable(IntPtr @object, int on) { return Native.TabsSetClosable(@object, on); }
     public static int TabsSetMovable(IntPtr tabs, int on) { return Native.TabsSetMovable(tabs, on); }
+    public static int TabsSetVertical(IntPtr tabs, int on) { return Native.TabsSetVertical(tabs, on); }
     public static IntPtr TextFieldCreate(IntPtr view, int x, int y, int width, int height, string text) { return Native.TextFieldCreate(view, x, y, width, height, text); }
     public static int TextFieldReplace(IntPtr field, string text) { return Native.TextFieldReplace(field, text); }
     public static int TextFieldSelect(IntPtr field, int start, int count) { return Native.TextFieldSelect(field, start, count); }
@@ -634,6 +635,8 @@ public static class AUI
         public static extern int TabsSetClosable(IntPtr @object, int on);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_TabsSetMovable")]
         public static extern int TabsSetMovable(IntPtr tabs, int on);
+        [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_TabsSetVertical")]
+        public static extern int TabsSetVertical(IntPtr tabs, int on);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_TextFieldCreate")]
         public static extern IntPtr TextFieldCreate(IntPtr view, int x, int y, int width, int height, string text);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_TextFieldReplace")]

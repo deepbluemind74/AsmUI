@@ -246,7 +246,20 @@ EndIf
 Ein Rechtsklick wählt den Reiter nicht, das kann das Programm mit `ControlSetValue` und `TabsGetIndex` selbst tun. Neben den Reitern, auf einem gesperrten
 und in der Seite bekommt das Fenster wie sonst `#WM_CONTEXTMENU`.
 
-@FUNCTIONS TabsCreate TabsAdd TabsCount TabsGetPage TabsGetIndex TabsMove TabsSetClosable TabsSetMovable TabsEnableMenu@
+**Reiter links (seit 1.10).** Mit `TabsSetVertical` stehen die Reiter links untereinander, die Seite rechts daneben in der vollen Höhe:
+
+```purebasic
+AUI::TabsSetVertical(reiter, #True)
+```
+
+Alle Reiter sind so breit wie der breiteste, höchstens aber halb so breit wie die Fläche. Reicht die Höhe nicht für 36 Einheiten je Reiter, werden
+alle flacher; ab etwa 20 Einheiten wird der Text eng. Pfeil auf und ab wählen den nächsten, mit Strg und Umschalt verschieben sie ihn. Alles andere
+bleibt gleich, und umstellen lässt es sich jederzeit.
+
+In einer Oberfläche aus SVG wird keine Seite schmaler als im Entwurf. Mit Reitern links
+braucht sie deshalb um den Streifen mehr Breite, sonst ist rechts etwas abgeschnitten.
+
+@FUNCTIONS TabsCreate TabsAdd TabsCount TabsGetPage TabsGetIndex TabsMove TabsSetClosable TabsSetMovable TabsEnableMenu TabsSetVertical@
 
 ## Liste
 
@@ -1523,6 +1536,7 @@ AUI::ControlSetText(status, "Gespeichert") ; wird vorgelesen
 | Reiter, mit `TabsSetClosable` | Entf auf dem Reiter; Strg+F4 von jedem Control darin aus |
 | Reiter, mit `TabsSetMovable` | Strg+Umschalt+Pfeil links und rechts auf dem Reiter; Strg+Umschalt+Bild auf und ab von jedem Control darin aus |
 | Reiter, mit `TabsEnableMenu` | Menütaste oder Umschalt+F10 auf dem Reiter |
+| Reiter, mit `TabsSetVertical` | Pfeil auf und ab statt links und rechts, auch beim Verschieben |
 | Button | Leertaste, Eingabetaste |
 | Button, Checkbox, Optionsfeld, Schalter, Label | Alt+Buchstabe, wenn `ViewSetAccessKeys` es einschaltet |
 | Checkbox, Schalter | Leertaste |

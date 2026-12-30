@@ -1041,7 +1041,11 @@ func acc_IsOffscreen uses rbx, item:i, row:l
 endp
 
 func acc_IsOrientation, item:i, row:l
+  mov    rdx,rcx
   mov    rcx,[rcx+OBJECT.class]
+  lea    rax,[tab_class]
+  cmp    rcx,rax
+  je     .tabs
   lea    rax,[ctl_slider]
   cmp    rcx,rax
   je     .flat
@@ -1051,6 +1055,12 @@ func acc_IsOrientation, item:i, row:l
   mov    eax,OrientationType_Horizontal
   mov    rcx,ACC_NONE
   cmovne rax,rcx
+  ret
+.tabs:                                           ; oben liegende Reiter sind der Normalfall und nennen keine
+  mov    eax,OrientationType_Vertical
+  mov    rcx,ACC_NONE
+  cmp    [rdx+TABS.vertical],0
+  cmove  rax,rcx
   ret
 endp
 

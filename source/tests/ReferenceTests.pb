@@ -371,6 +371,10 @@ Procedure AUI_TabsEnableMenu(reiter, menue)
   EndIf
 EndProcedure
 
+Procedure AUI_TabsSetVertical(reiter)
+  AUI::TabsSetVertical(reiter, #True)              ; links untereinander, die Seite rechts daneben
+EndProcedure
+
 ; --- Liste ---
 
 Procedure AUI_ListCreate()
@@ -1402,6 +1406,7 @@ AUI_TabsGetIndex(AUI::TabsGetPage(tabs, 1)) : Ran("AUI_TabsGetIndex")
 AUI_TabsMove(AUI::TabsGetPage(tabs, 1)) : Ran("AUI_TabsMove")
 AUI_TabsSetClosable(tabs) : Ran("AUI_TabsSetClosable")
 AUI_TabsSetMovable(tabs) : Ran("AUI_TabsSetMovable")
+AUI_TabsSetVertical(tabs) : Ran("AUI_TabsSetVertical") : AUI::TabsSetVertical(tabs, #False)
 
 AUI_ListCreate() : Ran("AUI_ListCreate")
 AUI_ListAdd(list, table) : Ran("AUI_ListAdd")

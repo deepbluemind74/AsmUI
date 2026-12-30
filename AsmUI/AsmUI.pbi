@@ -10,7 +10,7 @@ CompilerIf #PB_Compiler_OS <> #PB_OS_Windows Or #PB_Compiler_Processor <> #PB_Pr
 CompilerEndIf
 
 DeclareModule AUI
-  #Version = 10900 ; muss zu AUI::Version() passen, sonst stammen .pbi und .obj aus verschiedenen Builds
+  #Version = 11000 ; muss zu AUI::Version() passen, sonst stammen .pbi und .obj aus verschiedenen Builds
 
   ; Ergebnis von AUI::LastError()
   #ErrorCode_None = 0 ; alles in Ordnung
@@ -275,6 +275,7 @@ DeclareModule AUI
     TabsMove.l(page.i, index.l) As "AUI_TabsMove"
     TabsSetClosable.l(object.i, on.l) As "AUI_TabsSetClosable"
     TabsSetMovable.l(tabs.i, on.l) As "AUI_TabsSetMovable"
+    TabsSetVertical.l(tabs.i, on.l) As "AUI_TabsSetVertical"
     TabsEnableMenu.l(tabs.i, on.l) As "AUI_TabsEnableMenu"
     ThemeSet.l(theme.l) As "AUI_ThemeSet"
     ThemeGet.l() As "AUI_ThemeGet"

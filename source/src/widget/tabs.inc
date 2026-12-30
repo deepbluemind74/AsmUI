@@ -10,11 +10,14 @@
 ;
 ; Die Breite der Reiter hängt vom Text ab. Gerechnet wird sie erst in scr_Settle.
 ;
+; Mit TabsSetVertical stehen die Reiter links untereinander, alle so breit wie der breiteste. Vorn und hinten heißt dann
+; oben und unten, der Strich des gewählten steht an seiner rechten Kante.
+;
 ; Lässt sich eine Seite schließen, steht im Reiter ein Kreuz. Es ist ein eigenes kleines Control (TABCLOSE) und
 ; kommt in der Liste der View immer gleich hinter seinem Reiter. Verschoben werden beide zusammen. Beim Ziehen mit
 ; der Maus tauscht der Reiter schon unterwegs den Platz; bricht der Benutzer ab, geht er zurück.
 
-TAB_STRIP = 36                                   ; Höhe der Reiter, darunter beginnt die Seite
+TAB_STRIP = 36                                   ; Höhe der Reiter, stehen sie oben, beginnt darunter die Seite
 TAB_SIDE  = 14                                   ; Abstand des Texts zu den Seiten
 TAB_LINE  = 3                                    ; Dicke des Strichs unter dem gewählten Reiter
 TAB_CLOSE = CTL_BOX                              ; Kantenlänge der Fläche um das Kreuz
@@ -26,14 +29,14 @@ struct TABS
   closable dd ?                                  ; 1 = neue Seiten lassen sich schließen
   movable  dd ?                                  ; 1 = der Benutzer kann die Reiter verschieben
   menu     dd ?                                  ; 1 = Kontextmenü auf einem Reiter meldet AUI_EVENT_MENU
-           dd ?
+  vertical dd ?                                  ; 1 = die Reiter stehen links, sonst oben
 ends
 
 struct TABHEAD
   control CONTROL                                ; value = 1, wenn seine Seite zu sehen ist
   page    dq ?                                   ; TABPAGE oder 0, wenn eines von beiden verschwindet
   close   dq ?                                   ; TABCLOSE oder 0, wenn sich die Seite nicht schließen lässt
-  down    dd ?                                   ; x der Maus beim Drücken
+  down    dd ?                                   ; x der Maus beim Drücken, y bei Reitern links
   origin  dd ?                                   ; Nummer der Seite beim Drücken
   moving  dd ?                                   ; 0 = nichts, 1 = gedrückt, 2 = wird gezogen
           dd ?
@@ -86,6 +89,10 @@ api TabsAdd:i uses rbx rsi rdi, tabs:i, text:s
   jz     .failed
   fastcall wgt_Get,rax
   mov    rsi,rax
+  cmp    [rbx+TABS.vertical],0
+  je     .style
+  mov    [rsi+CONTROL.style],TXT_LEFT+TXT_MIDDLE+TXT_ELLIPSIS
+.style:
   mov    rax,[rbx+OBJECT.handle]
   mov    [rsi+WIDGET.group],rax
   mov    rdx,[tabs]
@@ -144,7 +151,7 @@ api TabsCount:l, tabs:i
   ret
 endp
 
-; Die Seite mit dieser Nummer, von links gezählt ab 0.
+; Die Seite mit dieser Nummer, von links gezählt ab 0, bei Reitern links von oben.
 ; Ausgabe: Handle der Seite, bei Fehler 0
 api TabsGetPage:i, tabs:i, index:l
   fastcall ctl_Get,[tabs],CTL_TABS
@@ -167,7 +174,7 @@ api TabsGetPage:i, tabs:i, index:l
   ret
 endp
 
-; Die Nummer einer Seite, von links gezählt ab 0. Verschiebt der Benutzer Reiter, ändert sie sich.
+; Die Nummer einer Seite, gezählt wie bei TabsGetPage. Verschiebt der Benutzer Reiter, ändert sie sich.
 ; Ausgabe: bei Fehler -1
 api TabsGetIndex:l, page:i
   fastcall tab_GetHead,[page]
@@ -252,7 +259,46 @@ api TabsSetMovable:l, tabs:i, on:l
   ret
 endp
 
-; --- Seiten ---
+; Stellt die Reiter links untereinander (on <> 0) statt oben nebeneinander. Alle sind so breit wie der breiteste, aber
+; höchstens halb so breit wie die Fläche, längerer Text wird gekürzt. Die Seite steht rechts daneben in der vollen Höhe.
+; Den nächsten Reiter wählen dann Pfeil auf und ab. Reicht die Höhe nicht, werden alle flacher. Es geht jederzeit, die
+; sichtbare Seite bleibt dieselbe, ein Ereignis gibt es nicht.
+; Ausgabe: 1, bei Fehler 0
+api TabsSetVertical:l uses rbx rsi rdi, tabs:i, on:l
+  fastcall ctl_Get,[tabs],CTL_TABS
+  mov    rbx,rax
+  test   rax,rax
+  jz     .failed
+  xor    ecx,ecx
+  mov    edi,TXT_CENTER+TXT_MIDDLE+TXT_ELLIPSIS
+  mov    edx,TXT_LEFT+TXT_MIDDLE+TXT_ELLIPSIS
+  cmp    [on],0
+  setne  cl
+  cmovne edi,edx
+  cmp    ecx,[rbx+TABS.vertical]
+  je     .done
+  mov    [rbx+TABS.vertical],ecx
+  mov    rsi,[rbx+WIDGET.next]
+.next:
+  test   rsi,rsi
+  jz     .touch
+  mov    rax,[rbx+OBJECT.handle]
+  cmp    [rsi+WIDGET.group],rax
+  jne    .step
+  mov    [rsi+CONTROL.style],edi                 ; tab_Arrange setzt danach auch den Text neu
+  cmp    [rsi+TABHEAD.moving],1                  ; down gilt für die andere Richtung
+  jne    .step
+  mov    [rsi+TABHEAD.moving],0
+.step:
+  mov    rsi,[rsi+WIDGET.next]
+  jmp    .next
+.touch:
+  fastcall scr_Touch,rbx
+.done:
+  mov    eax,1
+.failed:
+  ret
+endp
 
 ; Meldet, wenn der Benutzer ein Kontextmenü für einen Reiter will (on <> 0): mit der rechten Maustaste, der Menütaste
 ; oder Umschalt+F10. Dann kommt #Event_Menu, und EventData() ist die Seite. MenuShow mit dieser Seite öffnet ein Menü
@@ -271,6 +317,8 @@ api TabsEnableMenu:l, tabs:i, on:l
 .failed:
   ret
 endp
+
+; --- Seiten ---
 
 ; Sucht einen Reiter. Eingabe: index = Nummer ab 0, -1 = der letzte
 ; Ausgabe: rax = TABHEAD oder 0, zerstört: rcx, rdx, r8, r9
@@ -785,18 +833,20 @@ func tab_ShiftAround, view:i, backwards:l
 endp
 
 ; Der Benutzer zieht einen Reiter: Er tauscht den Platz mit dem Nachbarn, sobald die Maus über dessen Mitte ist.
-; Eingabe: x in Pixeln der View, zerstört: flüchtige Register
-func tab_Drag uses rbx rsi rdi, head:i, x:l
+; Eingabe: at = Stelle der Maus in Pixeln der View: x, bei Reitern links y, zerstört: flüchtige Register
+func tab_Drag uses rbx rsi rdi r12, head:i, at:l
   mov    rbx,[head]
-  mov    esi,[x]
+  mov    esi,[at]
   cmp    [rbx+TABHEAD.moving],0
   je     .done
   mov    rax,[rbx+WIDGET.area]
   cmp    [rax+TABS.movable],0
   je     .done
+  mov    r12d,[rax+TABS.vertical]                ; r12 = 0 vergleicht left und right, 1 top und bottom
   cmp    [rbx+TABHEAD.moving],1
   jne    .swap
-  invoke GetSystemMetrics,SM_CXDRAG
+  lea    ecx,[r12+SM_CXDRAG]                     ; dahinter kommt SM_CYDRAG
+  invoke GetSystemMetrics,ecx
   mov    ecx,esi
   sub    ecx,[rbx+TABHEAD.down]
   mov    edx,ecx
@@ -807,13 +857,13 @@ func tab_Drag uses rbx rsi rdi, head:i, x:l
   mov    [rbx+TABHEAD.moving],2
 .swap:
   fastcall scr_Settle,[rbx+WIDGET.view]
-  xor    edi,edi                                 ; zuerst nach links
+  xor    edi,edi                                 ; zuerst nach vorn
   inc    edi
   fastcall tab_Beside,rbx,edi
   test   rax,rax
   jz     .right
-  mov    ecx,[rax+WIDGET.rect.left]
-  add    ecx,[rax+WIDGET.rect.right]
+  mov    ecx,[rax+r12*4+WIDGET.rect.left]
+  add    ecx,[rax+r12*4+WIDGET.rect.right]
   lea    edx,[rsi*2]
   cmp    edx,ecx
   jl     .move
@@ -822,8 +872,8 @@ func tab_Drag uses rbx rsi rdi, head:i, x:l
   fastcall tab_Beside,rbx,edi
   test   rax,rax
   jz     .done
-  mov    ecx,[rax+WIDGET.rect.left]
-  add    ecx,[rax+WIDGET.rect.right]
+  mov    ecx,[rax+r12*4+WIDGET.rect.left]
+  add    ecx,[rax+r12*4+WIDGET.rect.right]
   lea    edx,[rsi*2]
   cmp    edx,ecx
   jl     .done
@@ -870,10 +920,13 @@ endp
 ; --- Anordnen, von scr_Settle aufgerufen ---
 
 ; Legt die Reiter nebeneinander, so breit wie ihr Text. Reicht der Platz nicht, werden alle im selben
-; Verhältnis schmaler und kürzen ihn. Darunter kommen die Seiten. Zerstört: flüchtige Register
+; Verhältnis schmaler und kürzen ihn. Darunter kommen die Seiten. Reiter links ordnet tab_ArrangeSide an.
+; Zerstört: flüchtige Register
 func tab_Arrange uses rbx rsi rdi r12 r13, tabs:i
   mov    rbx,[tabs]
   xor    r12d,r12d                               ; r12 = Breite aller Reiter
+  xor    r13d,r13d                               ; r13 = Breite des breitesten, edi = ihre Zahl
+  xor    edi,edi
   mov    rsi,[rbx+WIDGET.next]
 .measure:
   test   rsi,rsi
@@ -888,11 +941,19 @@ func tab_Arrange uses rbx rsi rdi r12 r13, tabs:i
   cmovne eax,ecx
   mov    [rsi+CONTROL.grab],eax                  ; dieses Feld braucht sonst nur der Slider
   add    r12,rax
+  cmp    r13d,eax
+  cmovl  r13d,eax
+  inc    edi
 .measure_next:
   mov    rsi,[rsi+WIDGET.next]
   jmp    .measure
 
 .measured:
+  cmp    [rbx+TABS.vertical],0
+  je     .above
+  fastcall tab_ArrangeSide,rbx,r13d,edi
+  jmp    .done
+.above:
   xor    r13d,r13d                               ; r13 = Breite bis hierher, edi = linke Kante
   xor    edi,edi
   mov    rsi,[rbx+WIDGET.next]
@@ -918,7 +979,7 @@ func tab_Arrange uses rbx rsi rdi r12 r13, tabs:i
   mov    r10d,edi
   mov    edi,eax
   mov    [tabs],r10
-  fastcall tab_PlaceClose,rsi,edi,r9d
+  fastcall tab_PlaceClose,rsi,edi,r9d,0,TAB_STRIP
   mov    r10,[tabs]
   mov    r9d,edi
   sub    r9d,r10d
@@ -939,9 +1000,66 @@ func tab_Arrange uses rbx rsi rdi r12 r13, tabs:i
   ret
 endp
 
-; Setzt das Kreuz eines Reiters an seinen rechten Rand. Ist der zu schmal dafür, verschwindet es, schließen lässt sich
-; die Seite trotzdem. Eingabe: right = rechte Kante des Reiters, width = seine Breite, zerstört: flüchtige Register
-func tab_PlaceClose, head:i, right:l, width:l
+; Legt die Reiter links untereinander, alle gleich breit und rechts daneben die Seiten. Reicht die Höhe nicht, teilen
+; sie sich die Fläche. Eingabe: widest = Breite des breitesten, count = Zahl der Reiter, zerstört: flüchtige Register
+func tab_ArrangeSide uses rbx rsi rdi r12 r13 r14, tabs:i, widest:l, count:l
+  locals
+    .height dd ?
+  endl
+  mov    rbx,[tabs]
+  mov    r12d,[widest]                           ; r12 = Breite des Streifens
+  mov    eax,[rbx+WIDGET.width]
+  sar    eax,1
+  cmp    r12d,eax
+  cmovg  r12d,eax
+  mov    r13d,[count]
+  xor    edi,edi                                 ; edi = Reiter bis hierher, r14 = obere Kante
+  xor    r14d,r14d
+  mov    rsi,[rbx+WIDGET.next]
+.place:
+  test   rsi,rsi
+  jz     .done
+  cmp    [rsi+WIDGET.area],rbx
+  jne    .next
+  mov    rax,[rbx+OBJECT.handle]
+  cmp    [rsi+WIDGET.group],rax
+  jne    .page
+  inc    edi
+  mov    eax,edi
+  imul   eax,TAB_STRIP
+  mov    ecx,r13d
+  imul   ecx,TAB_STRIP
+  mov    r8d,[rbx+WIDGET.height]
+  cmp    ecx,r8d
+  jle    .fits
+  mov    eax,edi
+  mul    r8
+  div    r13
+.fits:
+  sub    eax,r14d
+  mov    [.height],eax
+  fastcall tab_PlaceClose,rsi,r12d,r12d,r14d,[.height]
+  fastcall wgt_Resize,rsi,0,r14d,r12d,[.height]
+  add    r14d,[.height]
+  jmp    .next
+.page:
+  lea    rax,[tab_page_class]                    ; auch die Leisten der Seiten liegen hier
+  cmp    [rsi+OBJECT.class],rax
+  jne    .next
+  mov    r9d,[rbx+WIDGET.width]
+  sub    r9d,r12d
+  fastcall wgt_Resize,rsi,r12d,0,r9d,[rbx+WIDGET.height]
+.next:
+  mov    rsi,[rsi+WIDGET.next]
+  jmp    .place
+.done:
+  ret
+endp
+
+; Setzt das Kreuz eines Reiters an seinen rechten Rand. Ist der zu schmal oder zu flach dafür, verschwindet es, schließen
+; lässt sich die Seite trotzdem. Eingabe: right = rechte Kante des Reiters, width, top und height = seine Breite, obere
+; Kante und Höhe, zerstört: flüchtige Register
+func tab_PlaceClose, head:i, right:l, width:l, top:l, height:l
   mov    rcx,[rcx+TABHEAD.close]
   test   rcx,rcx
   jz     .done
@@ -950,14 +1068,19 @@ func tab_PlaceClose, head:i, right:l, width:l
   xor    eax,eax
   cmp    r8d,2*TAB_SIDE+TAB_CLOSE
   cmovl  r10d,eax
-  fastcall wgt_Resize,rcx,edx,(TAB_STRIP-TAB_CLOSE)/2,r10d,r10d
+  mov    r8d,[height]
+  sub    r8d,TAB_CLOSE
+  cmovl  r10d,eax
+  sar    r8d,1
+  add    r8d,[top]
+  fastcall wgt_Resize,rcx,edx,r8d,r10d,r10d
 .done:
   ret
 endp
 
 ; --- Eingaben und Zeichnen ---
 
-; Ein Reiter reagiert schon auf das Drücken. Links und rechts wählen den nächsten, Pos1 und Ende den
+; Ein Reiter reagiert schon auf das Drücken. Links und rechts wählen den nächsten, stehen sie links, auf und ab. Pos1 und Ende den
 ; ersten und letzten. Mit Strg und Umschalt verschieben die Pfeile ihn, Entf schließt ihn, wenn das erlaubt ist
 func tab_HeadEvent uses rbx rsi, head:i, event:l, a:i, b:i
   mov    rbx,[head]
@@ -984,6 +1107,9 @@ func tab_HeadEvent uses rbx rsi, head:i, event:l, a:i, b:i
   cmp    rax,VK_DELETE
   je     .delete
   xor    esi,esi
+  mov    rcx,[rbx+WIDGET.area]
+  cmp    [rcx+TABS.vertical],0
+  jne    .beside
   cmp    rax,VK_RIGHT
   je     .shift
   inc    esi
@@ -993,6 +1119,18 @@ func tab_HeadEvent uses rbx rsi, head:i, event:l, a:i, b:i
   je     .unused
   cmp    rax,VK_DOWN
   je     .unused
+  jmp    .ends
+.beside:
+  cmp    rax,VK_DOWN
+  je     .shift
+  inc    esi
+  cmp    rax,VK_UP
+  je     .shift
+  cmp    rax,VK_LEFT
+  je     .unused
+  cmp    rax,VK_RIGHT
+  je     .unused
+.ends:
   xor    esi,esi                                 ; Pos1: der nächste hinter dem letzten
   cmp    rax,VK_HOME
   je     .edge
@@ -1057,7 +1195,11 @@ func tab_HeadEvent uses rbx rsi, head:i, event:l, a:i, b:i
   fastcall tab_AskMenu,rbx
   ret
 .drag:
-  fastcall tab_Drag,rbx,dword [a]
+  mov    edx,dword [a]
+  mov    rcx,[rbx+WIDGET.area]
+  cmp    [rcx+TABS.vertical],0
+  cmovne edx,dword [b]
+  fastcall tab_Drag,rbx,edx
   jmp    .used
 .up:
   fastcall tab_Drop,rbx,1
@@ -1068,6 +1210,9 @@ func tab_HeadEvent uses rbx rsi, head:i, event:l, a:i, b:i
 .take:
   fastcall tab_Take,rbx
   mov    eax,dword [a]
+  mov    rcx,[rbx+WIDGET.area]
+  cmp    [rcx+TABS.vertical],0
+  cmovne eax,dword [b]
   mov    [rbx+TABHEAD.down],eax
   fastcall tab_IndexOf,rbx
   mov    [rbx+TABHEAD.origin],eax
@@ -1080,8 +1225,10 @@ func tab_HeadEvent uses rbx rsi, head:i, event:l, a:i, b:i
   ret
 endp
 
-func tab_HeadDraw uses rbx rsi rdi r12, head:i, canvas:i
+func tab_HeadDraw uses rbx rsi rdi r12 r13, head:i, canvas:i
   mov    rbx,[head]
+  mov    rax,[rbx+WIDGET.area]
+  mov    r13d,[rax+TABS.vertical]
   mov    edi,[rbx+WIDGET.rect.right]
   sub    edi,[rbx+WIDGET.rect.left]
   fastcall fad_Over,rbx
@@ -1096,7 +1243,13 @@ func tab_HeadDraw uses rbx rsi rdi r12, head:i, canvas:i
   mov    esi,eax
   mov    r10d,[rbx+WIDGET.rect.bottom]
   sub    r10d,[rbx+WIDGET.rect.top]
+  test   r13d,r13d
+  jnz    .hover_side
   sub    r10d,esi
+  jmp    .hover
+.hover_side:
+  sub    edi,esi                                 ; der Strich steht rechts
+.hover:
   mov    [head],r10
   fastcall fad_Alpha,[ctl_colors_row+CTL_HOVER*4],r12d
   mov    r10d,eax
@@ -1109,7 +1262,21 @@ func tab_HeadDraw uses rbx rsi rdi r12, head:i, canvas:i
   mov    [head],rax
   fastcall ctl_Px,rbx,TAB_LINE
   mov    esi,eax
+  mov    edi,[rbx+WIDGET.rect.right]             ; edi = Länge der Kante, an der er steht
+  sub    edi,[rbx+WIDGET.rect.left]
+  test   r13d,r13d
+  jz     .edge
+  mov    edi,[rbx+WIDGET.rect.bottom]
+  sub    edi,[rbx+WIDGET.rect.top]
+.edge:
   fastcall ctl_Px,rbx,TAB_SIDE/2
+  test   r13d,r13d
+  jz     .inset
+  mov    ecx,edi                                 ; in einem flachen Reiter bliebe vom Strich sonst nichts übrig
+  shr    ecx,2
+  cmp    eax,ecx
+  cmovg  eax,ecx
+.inset:
   mov    r12d,eax
   sub    edi,eax
   sub    edi,eax
@@ -1121,10 +1288,18 @@ func tab_HeadDraw uses rbx rsi rdi r12, head:i, canvas:i
   shr    edi,1
   add    r12d,edi
   mov    edi,eax
+  test   r13d,r13d
+  jnz    .side
   mov    r9d,[rbx+WIDGET.rect.bottom]
   sub    r9d,esi
   add    r12d,[rbx+WIDGET.rect.left]
   fastcall ctl_Shape,rbx,[canvas],r12d,r9d,edi,esi,1,0,addr ctl_colors_accent
+  jmp    .text
+.side:
+  mov    r8d,[rbx+WIDGET.rect.right]
+  sub    r8d,esi
+  add    r12d,[rbx+WIDGET.rect.top]
+  fastcall ctl_Shape,rbx,[canvas],r8d,r12d,esi,edi,1,0,addr ctl_colors_accent
 .text:
   fastcall ctl_DrawText,rbx,[canvas]
   fastcall ctl_DrawFocus,rbx,[canvas]
@@ -1193,11 +1368,13 @@ func tab_CloseDraw uses rbx rsi, close:i, canvas:i
   ret
 endp
 
-; Die Linie unter den Reitern
+; Die Linie unter den Reitern oder rechts daneben
 func tab_Draw uses rbx rsi, tabs:i, canvas:i
   mov    rbx,[tabs]
   fastcall ctl_Px,rbx,1
   mov    esi,eax
+  cmp    [rbx+TABS.vertical],0
+  jne    .side
   fastcall ctl_Px,rbx,TAB_STRIP
   add    eax,[rbx+WIDGET.rect.top]
   sub    eax,esi
@@ -1205,6 +1382,17 @@ func tab_Draw uses rbx rsi, tabs:i, canvas:i
   sub    r10d,[rbx+WIDGET.rect.left]
   mov    r11d,eax
   fastcall ctl_Fill,rbx,[canvas],[rbx+WIDGET.rect.left],r11d,r10d,esi,0,[ctl_colors_line]
+  ret
+.side:
+  mov    rax,[rbx+TABS.shown]                    ; alle Reiter enden an derselben Kante
+  test   rax,rax
+  jz     .done
+  mov    r8d,[rax+WIDGET.rect.right]
+  sub    r8d,esi
+  mov    r10d,[rbx+WIDGET.rect.bottom]
+  sub    r10d,[rbx+WIDGET.rect.top]
+  fastcall ctl_Fill,rbx,[canvas],r8d,[rbx+WIDGET.rect.top],esi,r10d,0,[ctl_colors_line]
+.done:
   ret
 endp
 

@@ -100,7 +100,7 @@ $use = @{
     UiaEnums = 'ProviderOptions_ServerSideProvider', 'ProviderOptions_UseComThreading', 'NavigateDirection_Parent',
               'NavigateDirection_NextSibling', 'NavigateDirection_PreviousSibling', 'NavigateDirection_FirstChild',
               'NavigateDirection_LastChild', 'ExpandCollapseState_Collapsed',
-              'ExpandCollapseState_Expanded', 'OrientationType_Horizontal', 'ScrollAmount_LargeDecrement',
+              'ExpandCollapseState_Expanded', 'OrientationType_Horizontal', 'OrientationType_Vertical', 'ScrollAmount_LargeDecrement',
               'ScrollAmount_SmallDecrement', 'ScrollAmount_NoAmount', 'ScrollAmount_LargeIncrement',
               'ScrollAmount_SmallIncrement', 'StructureChangeType_ChildrenInvalidated', 'RowOrColumnMajor_RowMajor', 'SupportedTextSelection_Single',
               'TextUnit_Character', 'TextUnit_Word', 'TextUnit_Line', 'TextUnit_Paragraph', 'TextUnit_Document', 'TextPatternRangeEndpoint_Start',

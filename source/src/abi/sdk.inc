@@ -413,6 +413,7 @@ NavigateDirection_LastChild = 4
 ExpandCollapseState_Collapsed = 0
 ExpandCollapseState_Expanded = 1
 OrientationType_Horizontal = 1
+OrientationType_Vertical = 2
 ScrollAmount_LargeDecrement = 0
 ScrollAmount_SmallDecrement = 1
 ScrollAmount_NoAmount = 2
