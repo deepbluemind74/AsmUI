@@ -1,4 +1,4 @@
-# AsmUI 1.11.0 – Reference
+# AsmUI 1.12.0 – Reference
 
 AsmUI draws modern controls in ordinary PureBasic windows. It is linked into your program, no DLL is needed. Requirements: PureBasic 6.50 x64 with the ASM or C backend, Windows 10 or later. For C, C# and other languages there are `asmui.dll` and `asmui_svg.dll`, see "Other languages".
 
@@ -91,12 +91,14 @@ If a function fails, it returns 0 and `AUI::LastError()` gives the reason. A wro
 | `#Event_Menu` | the user wants a context menu, EventData() is the page of the tab, the list or the table |
 | `#Event_Submit` | Enter in a text field or number field, only after ViewEnableSubmit |
 | `#Event_Focus` | the user has moved to a different control, only after ViewEnableFocus |
+| `#Event_Leave` | the user has left a control, only after ViewEnableLeave |
 
-**Enter and focus (since 1.11).** Two events are off at first; each view turns them on for itself:
+**Enter and focus.** Three events are off at first; each view turns them on for itself:
 
 ```purebasic
 AUI::ViewEnableSubmit(view, #True)
 AUI::ViewEnableFocus(view, #True)
+AUI::ViewEnableLeave(view, #True)      ; since 1.12, the other two since 1.11
 
 ; in the event loop
 If event = AUI::#Event
@@ -105,19 +107,25 @@ If event = AUI::#Event
       If EventData() = suchfeld : Debug "Search for " + AUI::ControlGetText(suchfeld) : EndIf
     Case AUI::#Event_Focus              ; the user is now in this control
       If EventData() = suchfeld : AUI::ControlSetText(status, "Enter a name or place") : EndIf
+    Case AUI::#Event_Leave              ; they have left this control
+      If EventData() = postcode And Len(AUI::ControlGetText(postcode)) <> 5 : AUI::ControlSetText(status, "The postal code has five digits") : EndIf
   EndSelect
 EndIf
 ```
 
 `#Event_Submit` is sent once per key press, in a number field only after the `#Event_Change` for a new value. `#Event_Focus` is sent when the user arrives at a control that did not have the keyboard before. Whatever the click or key triggers there is reported afterwards. When they leave a number field, its `#Event_Change` still comes before.
 
-| What happens | `#Event_Focus` |
-|---|---|
-| Click, Tab, arrow keys in radio buttons, Ctrl+Tab in tabs, Alt+letter, screen reader | yes |
-| `ControlFocus`; the program hides, disables or frees the control with the focus | no, `ViewGetFocus` returns the new one |
-| Moving to a gadget | no, PureBasic reports that with `#PB_EventType_Focus` |
-| Back from a gadget or another view | yes, even to the same control |
-| Returning to the window, for example from a dialog | no |
+| What happens | `#Event_Focus` | `#Event_Leave` |
+|---|---|---|
+| Click, Tab, arrow keys in radio buttons, Ctrl+Tab in tabs, Alt+letter, screen reader | yes | yes, from the previous control |
+| `ControlFocus`; the program hides, disables or frees the control with the focus | no, `ViewGetFocus` returns the new one | no |
+| Moving to a gadget | no, PureBasic reports that with `#PB_EventType_Focus` | yes, also after `SetActiveGadget` |
+| Moving to another view in the same window | only the new view | only the old view |
+| Back from a gadget | yes, even to the same control | no, PureBasic reports the gadget with `#PB_EventType_LostFocus` |
+| Moving to another window, a dialog or another program | no | no |
+| Returning to the window, for example from a dialog | no | no |
+
+**Checking input:** `#Event_Leave` is sent as soon as the user leaves a field, after its `#Event_Change` and before the `#Event_Focus` of the new control. A hint next to the field is usually enough. `ControlFocus` can also send the user back, and doing so sends no event again. But that traps them, even when they are just clicking "Cancel". That click is still reported afterwards. When saving, check all fields once more: a field the user never entered has not been left either.
 
 ## Framework
 
@@ -283,6 +291,27 @@ If EventType() = AUI::#Event_Focus
     Case name   : AUI::ControlSetText(status, "Vor- und Nachname")
     Case button : AUI::ControlSetText(status, "Speichert die Eingaben")
   EndSelect
+EndIf
+```
+
+### ViewEnableLeave
+
+`Result.l = AUI::ViewEnableLeave(view.i, on.l)`
+
+Sends #Event_Leave when the user leaves a control in the view (on <> 0); it is off at first. This way an input can be checked as soon as they are done with it. EventData() is the control that was left, for tabs the handle from TabsCreate. It is sent when moving to a different control, to a gadget and to another view in the same window, not when moving to another window, a dialog or another program. Nothing is sent after ControlFocus, nor when the program hides, disables or frees the control. If the program gives the focus to a gadget with SetActiveGadget, that is reported too.
+
+**Returns:** 1, or 0 on error
+
+```purebasic
+AUI::ViewEnableLeave(view, #True)
+
+; in the main loop
+If EventType() = AUI::#Event_Leave And EventData() = name
+  If Trim(AUI::ControlGetText(name)) = ""
+    AUI::ControlSetText(status, "The name is still missing.")
+  Else
+    AUI::ControlSetText(status, "")
+  EndIf
 EndIf
 ```
 

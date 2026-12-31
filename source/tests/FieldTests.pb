@@ -7,7 +7,7 @@
 ; Die Zwischenablage des Benutzers bleibt unberührt, der Test hat eine eigene. Die Funktionen der
 ; Eingabemethode ersetzt er durch eigene, denn ein echtes IME lässt sich nicht fernsteuern.
 ;
-; Für einen Dauerlauf mit anderen Zufallszahlen: pbcompiler /CONSTANT ROUNDS=5 (nach 25 Sekunden bricht Test.pbi ab)
+; Für einen Dauerlauf mit anderen Zufallszahlen: pbcompiler /CONSTANT ROUNDS=5 (nach 60 Sekunden bricht Window.pbi ab)
 
 #GUARD = 1
 XIncludeFile "Test.pbi"

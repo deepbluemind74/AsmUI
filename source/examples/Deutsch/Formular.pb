@@ -1,7 +1,7 @@
 ﻿; Formular.pb - Zeilen und Spalten, helles und dunkles Design. Vorher tools\Build.ps1 ausführen.
 ;
 ; Kein Control hat hier eine feste Position. Das Fenster lässt sich vergrößern, die Textfelder wachsen mit. Alt und der
-; unterstrichene Buchstabe führen zu einem Feld oder lösen einen Button aus.
+; unterstrichene Buchstabe führen zu einem Feld oder lösen einen Button aus. Verlässt man den Namen leer, steht unten ein Hinweis.
 EnableExplicit
 XIncludeFile "../../build/AsmUI/AsmUI.pbi"
 
@@ -71,11 +71,19 @@ AUI::LayoutAdd(page, buttons, 34, 0)
 
 AUI::LayoutFill(page, 20)
 AUI::ControlFocus(name)
+AUI::ViewEnableLeave(view, #True) ; meldet das Verlassen eines Controls
 BindEvent(#PB_Event_SizeWindow, @ResizeView(), 0)
 
 Repeat
   Select WaitWindowEvent()
     Case AUI::#Event
+      If EventType() = AUI::#Event_Leave
+        If EventData() = name
+          If Trim(AUI::ControlGetText(name)) = "" : text$ = "Der Name fehlt noch." : Else : text$ = "" : EndIf
+          AUI::ControlSetText(status, text$)
+        EndIf
+        Continue ; alles andere unten meint einen Klick oder eine Änderung
+      EndIf
       Select EventData()
         Case news
           AUI::ControlShow(mail, AUI::ControlGetValue(news)) ; die anderen rücken nach

@@ -551,3 +551,8 @@ AUI::ViewEnableFocus.l(i, l)
 AUI::ViewEnableSubmit.l(i, l)
 asmui.dll::AUI_ViewEnableFocus.l(i, l)
 asmui.dll::AUI_ViewEnableSubmit.l(i, l)
+
+; --- 1.12.0 ---
+AUI::#Event_Leave = #PB_EventType_FirstCustomValue + 13
+AUI::ViewEnableLeave.l(i, l)
+asmui.dll::AUI_ViewEnableLeave.l(i, l)

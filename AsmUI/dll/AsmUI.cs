@@ -1,4 +1,4 @@
-﻿// AsmUI.cs - AsmUI 1.11.0 für C# und andere .NET-Sprachen, Windows x64
+﻿// AsmUI.cs - AsmUI 1.12.0 für C# und andere .NET-Sprachen, Windows x64
 //
 // Erzeugt von tools\Build.ps1. Jede Funktion heißt wie in Referenz.md, statt AUI::ButtonCreate() also
 // AUI.ButtonCreate(), jede Konstante ebenso: AUI.Event_Click statt AUI::#Event_Click. Was für andere Sprachen anders
@@ -10,7 +10,7 @@ using System.Runtime.InteropServices;
 
 public static class AUI
 {
-    public const int Version_Binding = 11100; // muss zu Version() passen
+    public const int Version_Binding = 11200; // muss zu Version() passen
 
     public const int ErrorCode_None = 0; // alles in Ordnung
     public const int ErrorCode_NotInitialized = 1; // Init() fehlt
@@ -50,6 +50,7 @@ public static class AUI
     public const int Event_Menu = 10; // der Benutzer will ein Kontextmenü, handle ist die Seite des Reiters, die Liste oder die Tabelle
     public const int Event_Submit = 11; // Eingabetaste in einem Textfeld oder Zahlenfeld, nur nach ViewEnableSubmit
     public const int Event_Focus = 12; // der Benutzer ist zu einem anderen Control gewechselt, nur nach ViewEnableFocus
+    public const int Event_Leave = 13; // der Benutzer hat ein Control verlassen, nur nach ViewEnableLeave
     public const int Landmark_None = 0; // kein Bereich
     public const int Landmark_Main = 1; // Hauptteil, davon nur einer je Fenster
     public const int Landmark_Navigation = 2; // Navigation
@@ -314,6 +315,7 @@ public static class AUI
     public static int Version() { return Native.Version(); }
     public static IntPtr ViewCreate(IntPtr parent, int x, int y, int width, int height) { return Native.ViewCreate(parent, x, y, width, height); }
     public static int ViewEnableFocus(IntPtr view, int on) { return Native.ViewEnableFocus(view, on); }
+    public static int ViewEnableLeave(IntPtr view, int on) { return Native.ViewEnableLeave(view, on); }
     public static int ViewEnableSubmit(IntPtr view, int on) { return Native.ViewEnableSubmit(view, on); }
     public static int ViewEnableZoom(IntPtr view, int on) { return Native.ViewEnableZoom(view, on); }
     public static IntPtr ViewGetFocus(IntPtr view) { return Native.ViewGetFocus(view); }
@@ -681,6 +683,8 @@ public static class AUI
         public static extern IntPtr ViewCreate(IntPtr parent, int x, int y, int width, int height);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_ViewEnableFocus")]
         public static extern int ViewEnableFocus(IntPtr view, int on);
+        [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_ViewEnableLeave")]
+        public static extern int ViewEnableLeave(IntPtr view, int on);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_ViewEnableSubmit")]
         public static extern int ViewEnableSubmit(IntPtr view, int on);
         [DllImport(Dll, CharSet = CharSet.Unicode, ExactSpelling = true, EntryPoint = "AUI_ViewEnableZoom")]

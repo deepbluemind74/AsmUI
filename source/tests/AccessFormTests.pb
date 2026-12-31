@@ -77,6 +77,14 @@ SetFocus_(gadget) : CheckEvents(0, 0, 0, "zum Gadget") : CheckText(Act(eButtonA,
 SetFocus_(gadget) : Pump() : CheckText(Act(eNumber, "focus"), "ok", "aus dem Gadget auf ein anderes") : CheckEvents(1, AUI::#Event_Focus, number, "aus dem Gadget auf ein anderes")
 AUI::ControlFocus(buttonA) : Pump() : Clicks = 0 : CheckText(Act(eB, "select"), "ok", "Reiter wählen, der Fokus war auf der Seite") : Pump() : CheckQuad(Clicks, 2, "Fokus und Änderung") : CheckQuad(AUI::ViewGetFocus(view), tabs, "der Reiter hat ihn") : Clicks = 0 : AUI::ViewEnableFocus(view, 0)
 
+; --- #Event_Leave: Auch wenn ein Screenreader den Fokus holt ---
+
+AUI::ControlSetValue(tabs, 0) : AUI::ControlFocus(buttonA) : Pump() : AUI::ViewEnableLeave(view, 1) : Clicks = 0
+CheckText(Act(eNumber, "focus"), "ok", "verlassen") : CheckEvents(1, AUI::#Event_Leave, buttonA, "verlassen") : CheckText(Act(eNumber, "focus"), "ok", "schon dort") : CheckEvents(0, 0, 0, "schon dort")
+SetFocus_(gadget) : CheckEvents(1, AUI::#Event_Leave, number, "verlassen, zum Gadget") : CheckText(Act(eButtonA, "focus"), "ok", "aus dem Gadget") : CheckEvents(0, 0, 0, "aus dem Gadget ist kein Control zu verlassen, auch nicht das von vorhin")
+CheckText(Act(eNumber, "focus"), "ok", "danach wieder") : CheckEvents(1, AUI::#Event_Leave, buttonA, "danach wieder")
+SetFocus_(gadget) : Pump() : Clicks = 0 : SetFocus_(window) : CheckText(Act(eButtonA, "focus"), "ok", "zuerst das Fenster, dann das Control") : CheckEvents(0, 0, 0, "so macht es UIA manchmal: Im vorigen Control war der Benutzer dabei nie") : AUI::ViewEnableLeave(view, 0)
+
 ; --- Viele Aufrufe, Freigabe, Ende ---
 
 ok = #True : For i = 1 To 40 : If Act(eA, "select") + Act(eB, "select") <> "okok" : ok = #False : EndIf : Next : Check(ok, "40-mal hin und her") : SkipNews()

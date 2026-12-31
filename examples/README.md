@@ -12,7 +12,7 @@ Open a file in the PureBasic IDE and start it with F5. The programs find the lib
 |---|---|
 | `HelloWorld.pb` | the smallest program |
 | `AllControls.pb` | every control to try out, tabs at the top or on the left |
-| `Form.pb` | a form with rows and columns that grows with the window, light and dark theme, Alt+letter |
+| `Form.pb` | a form with rows and columns that grows with the window, light and dark theme, Alt+letter, a check when leaving a field |
 | `Settings.pb` | a settings page with a scroll area, theme and accent color |
 | `Tasks.pb` | a task list with combo box, Enter in the text field, context menu, tooltips and reordering by drag and drop |
 | `Files.pb` | menu bar with submenus, a list with pictures and multiple selection, files dropped from Explorer |

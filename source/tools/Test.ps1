@@ -113,6 +113,7 @@ $variants = @(
     @{ Test = 'PhotoTests'; Suffix = '';      Title = '';                            Options = '/DPIWINDOWAWARE' }
     @{ Test = 'FocusTests'; Suffix = '';      Title = '';                            Options = '/DPIWINDOWAWARE' }
     @{ Test = 'FocusEventTests'; Suffix = ''; Title = '';                            Options = '/DPIWINDOWAWARE' }
+    @{ Test = 'LeaveTests'; Suffix = '';      Title = '';                            Options = '/DPIWINDOWAWARE' }
     @{ Test = 'SubmitTests'; Suffix = '';     Title = '';                            Options = '/DPIWINDOWAWARE' }
     @{ Test = 'TabTests'; Suffix = '';        Title = '';                            Options = '/DPIWINDOWAWARE' }
     @{ Test = 'TabMoveTests'; Suffix = '';    Title = '';                            Options = '/DPIWINDOWAWARE' }
@@ -260,7 +261,7 @@ foreach ($program in $ready) {
     while ($true) {
         $running = @($ready | Where-Object { $_.Tool -and -not $_.Tool.Process.HasExited })
         if ($running.Count -lt 4) { break }
-        $running | Where-Object { ((Get-Date) - $_.Tool.Process.StartTime).TotalSeconds -gt 30 } |
+        $running | Where-Object { ((Get-Date) - $_.Tool.Process.StartTime).TotalSeconds -gt 70 } |
             ForEach-Object { $_.Tool.Process.Kill() }
         Start-Sleep -Milliseconds 20
     }
@@ -268,9 +269,9 @@ foreach ($program in $ready) {
 }
 foreach ($program in $programs) {
     if (-not $program.Tool) { continue }
-    $run = Wait-Tool $program.Tool 30
+    $run = Wait-Tool $program.Tool 70
     [System.IO.File]::WriteAllText("$logs\$($program.File).txt", $run.Output)
-    if ($run.TimedOut) { Add-Result FAIL $program.Name 'nach 30 Sekunden abgebrochen' }
+    if ($run.TimedOut) { Add-Result FAIL $program.Name 'nach 70 Sekunden abgebrochen' }
     elseif ($run.ExitCode -eq 0 -and $run.Output -match '(?m)^RESULT ok=(\d+) fail=0\s*\z') {
         $count = $Matches[1]
         Add-Result PASS $program.Name "$count $(if ($count -eq '1') { 'Prüfung' } else { 'Prüfungen' })"

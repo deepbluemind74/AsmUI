@@ -738,8 +738,14 @@ de Fertig
 en Done
 de Formular.pb - Zeilen und Spalten, helles und dunkles Design.
 en Form.pb - rows and columns, light and dark theme.
-de Kein Control hat hier eine feste Position. Das Fenster lässt sich vergrößern, die Textfelder wachsen mit. Alt und der unterstrichene Buchstabe führen zu einem Feld oder lösen einen Button aus.
-en No control has a fixed position here. The window can be enlarged and the text fields grow with it. Alt and the underlined letter go to a field or press a button.
+de Kein Control hat hier eine feste Position. Das Fenster lässt sich vergrößern, die Textfelder wachsen mit. Alt und der unterstrichene Buchstabe führen zu einem Feld oder lösen einen Button aus. Verlässt man den Namen leer, steht unten ein Hinweis.
+en No control has a fixed position here. The window can be enlarged and the text fields grow with it. Alt and the underlined letter go to a field or press a button. If you leave the name empty, a hint appears at the bottom.
+de meldet das Verlassen eines Controls
+en reports leaving a control
+de Der Name fehlt noch.
+en The name is still missing.
+de alles andere unten meint einen Klick oder eine Änderung
+en everything else below means a click or a change
 de Eine Zeile aus Beschriftung und Textfeld, Ergebnis: das Textfeld
 en A row of a caption and a text field, result: the text field
 de Formular

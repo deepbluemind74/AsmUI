@@ -116,6 +116,8 @@ AUI::Shutdown()
   Only what the user does is reported. Nothing comes after `ControlSetValue` and `ControlSetText`, so update dependent displays yourself.
 - **Click or change:** `#Event_Click` comes from buttons, menu items and a double-click on a row. The selection in a list, table,
   combo box and tabs, check boxes, switches, sliders and text input report `#Event_Change`.
+- **Checking input:** After `ViewEnableLeave(view, #True)`, `#Event_Leave` reports the control the user has left, also for a gadget, but not
+  for a dialog or another program. Still check all fields when saving.
 - **Enter and focus:** Only after `ViewEnableSubmit(view, #True)` does Enter in a text field or number field send `#Event_Submit`, and only after
   `ViewEnableFocus(view, #True)` does a move by the user send `#Event_Focus` with the new control. Do not add a shortcut for Enter, it would take precedence.
 - **One thread:** All calls belong in the thread of `AUI::Init()`. Worker threads send their result to the main loop with `PostEvent()`
@@ -152,7 +154,7 @@ what counts is how it is used, not the single pixel: AsmUI has its own controls 
 | `<progress>`, `<img>`, icons | `ProgressCreate`, `ImageCreate`, `ControlSetPicture` (SVG with `AUISvg::Load`) |
 | Flexbox, `gap`, `padding`, `flex-grow` | `RowCreate`, `ColumnCreate`, gap as the second argument, `LayoutFill` with margin, `grow` |
 | `overflow: auto`, cards, tabs | `ScrollAreaCreate`, `GroupCreate`, `TabsCreate` and `TabsAdd`, tabs on the left with `TabsSetVertical` |
-| `<form>` with Enter, `onfocus` | `ViewEnableSubmit` with `#Event_Submit`, `ViewEnableFocus` with `#Event_Focus` |
+| `<form>` with Enter, `onfocus`, `onblur` | `ViewEnableSubmit` with `#Event_Submit`, `ViewEnableFocus` with `#Event_Focus`, `ViewEnableLeave` with `#Event_Leave` |
 | Context menu, menu bar, `title` | `MenuCreate` and `MenuShow`, `MenuBarCreate`, `ControlSetTooltip` |
 | `@font-face` | `FontFromMemory` with a TTF or OTF, convert WOFF beforehand |
 | Dark mode, CSS variables | `ThemeSet`, `ThemeSetColor` |

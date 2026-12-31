@@ -1364,6 +1364,7 @@ func acc_SetFocus uses rbx rsi, request:i, item:i
   cmp    [rcx+VIEW.lent],0                       ; UIA gibt den Fokus zuerst dem Fenster. Kam er dabei aus einem Gadget,
   je     .note                                   ; ist auch das Control von vorhin wieder ein neues
   mov    [rcx+VIEW.known],0
+  mov    [rcx+VIEW.held],0                       ; und der Benutzer war nie dort
 .note:
   fastcall win_NoteFocus,rcx,1
   fastcall scr_Reveal,rbx

@@ -31,14 +31,6 @@ Procedure Add(handle, name$, x, y, after$ = "")
   Named(handle, name$) : AddElement(Item()) : Item()\handle = handle : Item()\x = x : Item()\y = y : If after$ : Item()\after$ = "," + after$ + " " + name$ : EndIf : ProcedureReturn handle
 EndProcedure
 
-Procedure Hold(first = 0, other = 0)
-  Protected Dim board.a(255) : board(first) = $80 : board(other) = $80 : board(0) = 0 : SetKeyboardState_(@board(0))
-EndProcedure
-Procedure Post(message, key, flags = 1) : PostMessage_(GetFocus_(), message, key, flags) : Pump(1) : EndProcedure
-Procedure AltKey(key)
-  Hold(#VK_MENU) : Post(#WM_SYSKEYDOWN, #VK_MENU, 1 | 1 << 29) : Post(#WM_SYSKEYDOWN, key, 1 | 1 << 29) : Hold() : Post(#WM_KEYUP, #VK_MENU, 1 | 3 << 30)
-EndProcedure
-Procedure RightClick(x, y) : Mouse(view, #WM_RBUTTONDOWN, x, y) : Mouse(view, #WM_RBUTTONUP, x, y) : EndProcedure
 
 Define second, far, farButton, other, a, b, c, d, tabs, page1, page2, inside, list, number, group1, group2, group3, label, target, i, k, n, m, ok, detail$, is$, expected$, thread, menu, known, now, combo, wait, inFar, held
 

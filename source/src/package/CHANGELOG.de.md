@@ -4,6 +4,12 @@
 
 Programme für eine frühere Version 1.x lassen sich mit jeder späteren unverändert übersetzen.
 
+## 1.12.0
+
+- Verlassen: Nach `ViewEnableLeave` kommt `#Event_Leave`, wenn der Benutzer ein Control verlässt, auch zu einem Gadget oder einer anderen View. So lässt sich eine Eingabe gleich prüfen
+- Ein Dialog oder ein anderes Programm zählt nicht als Verlassen, `ControlFocus` auch nicht
+- Zum Ausprobieren: `Formular.pb` meldet einen fehlenden Namen, sobald man das Feld verlässt
+
 ## 1.11.0
 
 - Eingabetaste: Nach `ViewEnableSubmit` meldet sie in Textfeld und Zahlenfeld `#Event_Submit`, einmal je Tastendruck. Ein Zahlenfeld übernimmt vorher seinen Wert

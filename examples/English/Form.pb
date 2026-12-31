@@ -1,7 +1,7 @@
 ﻿; Form.pb - rows and columns, light and dark theme.
 ;
 ; No control has a fixed position here. The window can be enlarged and the text fields grow with it. Alt and the
-; underlined letter go to a field or press a button.
+; underlined letter go to a field or press a button. If you leave the name empty, a hint appears at the bottom.
 EnableExplicit
 XIncludeFile "../../AsmUI/AsmUI.pbi"
 
@@ -71,11 +71,19 @@ AUI::LayoutAdd(page, buttons, 34, 0)
 
 AUI::LayoutFill(page, 20)
 AUI::ControlFocus(name)
+AUI::ViewEnableLeave(view, #True) ; reports leaving a control
 BindEvent(#PB_Event_SizeWindow, @ResizeView(), 0)
 
 Repeat
   Select WaitWindowEvent()
     Case AUI::#Event
+      If EventType() = AUI::#Event_Leave
+        If EventData() = name
+          If Trim(AUI::ControlGetText(name)) = "" : text$ = "The name is still missing." : Else : text$ = "" : EndIf
+          AUI::ControlSetText(status, text$)
+        EndIf
+        Continue ; everything else below means a click or a change
+      EndIf
       Select EventData()
         Case news
           AUI::ControlShow(mail, AUI::ControlGetValue(news)) ; the others move up

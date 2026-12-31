@@ -67,11 +67,12 @@ Programm selbst setzt. Eine Ausnahme ist `#Event_Theme`, siehe „Hoher Kontrast
 
 @CONSTANTS Event@
 
-**Eingabetaste und Fokus (seit 1.11).** Zwei Ereignisse sind am Anfang aus, jede View schaltet sie für sich ein:
+**Eingabetaste und Fokus.** Drei Ereignisse sind am Anfang aus, jede View schaltet sie für sich ein:
 
 ```purebasic
 AUI::ViewEnableSubmit(view, #True)
 AUI::ViewEnableFocus(view, #True)
+AUI::ViewEnableLeave(view, #True)      ; seit 1.12, die anderen beiden seit 1.11
 
 ; in der Ereignisschleife
 If event = AUI::#Event
@@ -80,6 +81,8 @@ If event = AUI::#Event
       If EventData() = suchfeld : Debug "Suche nach " + AUI::ControlGetText(suchfeld) : EndIf
     Case AUI::#Event_Focus              ; der Benutzer ist jetzt in diesem Control
       If EventData() = suchfeld : AUI::ControlSetText(status, "Name oder Ort eingeben") : EndIf
+    Case AUI::#Event_Leave              ; er hat dieses Control verlassen
+      If EventData() = plz And Len(AUI::ControlGetText(plz)) <> 5 : AUI::ControlSetText(status, "Die Postleitzahl hat fünf Ziffern") : EndIf
   EndSelect
 EndIf
 ```
@@ -88,13 +91,20 @@ EndIf
 Benutzer bei einem Control ankommt, das die Tastatur vorher nicht hatte. Was der Klick oder die Taste dort auslöst, meldet sich danach. Verlässt er ein
 Zahlenfeld, kommt dessen `#Event_Change` noch davor.
 
-| Was geschieht | `#Event_Focus` |
-|---|---|
-| Klick, Tab, Pfeiltasten im Optionsfeld, Strg+Tab in Reitern, Alt+Buchstabe, Screenreader | ja |
-| `ControlFocus`; das Programm versteckt oder sperrt das Control mit dem Fokus oder gibt es frei | nein, `ViewGetFocus` nennt das neue |
-| Wechsel zu einem Gadget | nein, das meldet PureBasic mit `#PB_EventType_Focus` |
-| zurück aus einem Gadget oder einer anderen View | ja, auch auf dasselbe Control |
-| Rückkehr ins Fenster, zum Beispiel aus einem Dialog | nein |
+| Was geschieht | `#Event_Focus` | `#Event_Leave` |
+|---|---|---|
+| Klick, Tab, Pfeiltasten im Optionsfeld, Strg+Tab in Reitern, Alt+Buchstabe, Screenreader | ja | ja, vom vorigen Control |
+| `ControlFocus`; das Programm versteckt oder sperrt das Control mit dem Fokus oder gibt es frei | nein, `ViewGetFocus` nennt das neue | nein |
+| Wechsel zu einem Gadget | nein, das meldet PureBasic mit `#PB_EventType_Focus` | ja, auch nach `SetActiveGadget` |
+| Wechsel zu einer anderen View im selben Fenster | nur die neue View | nur die alte View |
+| zurück aus einem Gadget | ja, auch auf dasselbe Control | nein, das Gadget meldet PureBasic mit `#PB_EventType_LostFocus` |
+| Wechsel in ein anderes Fenster, einen Dialog oder ein anderes Programm | nein | nein |
+| Rückkehr ins Fenster, zum Beispiel aus einem Dialog | nein | nein |
+
+**Eingaben prüfen:** `#Event_Leave` kommt, sobald der Benutzer ein Feld verlässt, nach dessen `#Event_Change` und vor dem `#Event_Focus` des neuen
+Controls. Meist genügt ein Hinweis neben dem Feld. `ControlFocus` schickt ihn auch zurück, ohne dass sich dabei wieder ein Ereignis meldet. Das hält ihn
+aber fest, auch wenn er gerade auf „Abbrechen“ klickt. Dieser Klick meldet sich danach trotzdem. Wer speichert, prüft dabei noch einmal alle Felder: Ein
+Feld, in dem der Benutzer nie war, hat er auch nicht verlassen.
 
 ## Framework
 
@@ -102,7 +112,7 @@ Zahlenfeld, kommt dessen `#Event_Change` noch davor.
 
 ## View
 
-@FUNCTIONS ViewCreate ViewResize ViewSetZoom ViewGetZoom ViewEnableZoom ViewGetFocus ViewEnableFocus ViewEnableSubmit ViewWindow ObjectFree@
+@FUNCTIONS ViewCreate ViewResize ViewSetZoom ViewGetZoom ViewEnableZoom ViewGetFocus ViewEnableFocus ViewEnableLeave ViewEnableSubmit ViewWindow ObjectFree@
 
 ### Eine View als Bild
 

@@ -4,6 +4,12 @@
 
 Programs written for an earlier version 1.x compile unchanged with every later one.
 
+## 1.12.0
+
+- Leaving: after `ViewEnableLeave`, `#Event_Leave` is sent when the user leaves a control, also for a gadget or another view. This way an input can be checked right away
+- A dialog or another program does not count as leaving, nor does `ControlFocus`
+- To try it out: `Form.pb` reports a missing name as soon as you leave the field
+
 ## 1.11.0
 
 - Enter key: after `ViewEnableSubmit` it sends `#Event_Submit` in text fields and number fields, once per key press. A number field accepts its value first

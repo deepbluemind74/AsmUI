@@ -12,7 +12,7 @@ Eine Datei in der PureBasic-IDE öffnen und mit F5 starten. Die Programme finden
 |---|---|
 | `HalloWelt.pb` | das kleinste Programm |
 | `AlleControls.pb` | jedes Control zum Ausprobieren, Reiter oben oder links |
-| `Formular.pb` | ein Formular aus Zeilen und Spalten, das mit dem Fenster wächst, helles und dunkles Design, Alt+Buchstabe |
+| `Formular.pb` | ein Formular aus Zeilen und Spalten, das mit dem Fenster wächst, helles und dunkles Design, Alt+Buchstabe, Prüfung beim Verlassen eines Felds |
 | `Einstellungen.pb` | eine Seite mit Einstellungen im Scrollbereich, Design und Akzentfarbe |
 | `Aufgaben.pb` | eine Aufgabenliste mit ComboBox, Eingabetaste im Textfeld, Kontextmenü, Tooltips und Umordnen mit Drag-and-drop |
 | `Dateien.pb` | Menüleiste mit Untermenüs, Liste mit Bildern und Mehrfachauswahl, Dateien aus dem Explorer |

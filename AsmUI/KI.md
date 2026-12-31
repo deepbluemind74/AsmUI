@@ -116,6 +116,8 @@ AUI::Shutdown()
   Gemeldet wird nur, was der Benutzer tut. Nach `ControlSetValue` und `ControlSetText` kommt nichts, abhängige Anzeigen also selbst nachführen.
 - **Klick oder Änderung:** `#Event_Click` kommt von Buttons, Menüeinträgen und beim Doppelklick auf eine Zeile. Die Auswahl in Liste, Tabelle,
   ComboBox und Reitern, Kästchen, Schalter, Regler und Texteingaben melden `#Event_Change`.
+- **Eingabe prüfen:** Nach `ViewEnableLeave(view, #True)` meldet `#Event_Leave` das Control, das der Benutzer verlassen hat, auch zu einem Gadget, nicht
+  zu einem Dialog oder anderen Programm. Beim Speichern trotzdem alle Felder prüfen.
 - **Eingabetaste und Fokus:** Erst nach `ViewEnableSubmit(view, #True)` meldet die Eingabetaste in Textfeld und Zahlenfeld `#Event_Submit`, erst nach
   `ViewEnableFocus(view, #True)` ein Wechsel des Benutzers `#Event_Focus` mit dem neuen Control. Kein Kürzel für die Eingabetaste anlegen, es ginge vor.
 - **Ein Thread:** Alle Aufrufe gehören in den Thread von `AUI::Init()`. Arbeits-Threads schicken ihr Ergebnis mit `PostEvent()` an die
@@ -152,7 +154,7 @@ zählt die Bedienung, nicht das einzelne Pixel: AsmUI hat eigene Controls und ke
 | `<progress>`, `<img>`, Icons | `ProgressCreate`, `ImageCreate`, `ControlSetPicture` (SVG mit `AUISvg::Load`) |
 | Flexbox, `gap`, `padding`, `flex-grow` | `RowCreate`, `ColumnCreate`, Abstand als zweites Argument, `LayoutFill` mit Rand, `grow` |
 | `overflow: auto`, Karten, Tabs | `ScrollAreaCreate`, `GroupCreate`, `TabsCreate` und `TabsAdd`, Reiter links mit `TabsSetVertical` |
-| `<form>` mit Eingabetaste, `onfocus` | `ViewEnableSubmit` mit `#Event_Submit`, `ViewEnableFocus` mit `#Event_Focus` |
+| `<form>` mit Eingabetaste, `onfocus`, `onblur` | `ViewEnableSubmit` mit `#Event_Submit`, `ViewEnableFocus` mit `#Event_Focus`, `ViewEnableLeave` mit `#Event_Leave` |
 | Kontextmenü, Menüleiste, `title` | `MenuCreate` und `MenuShow`, `MenuBarCreate`, `ControlSetTooltip` |
 | `@font-face` | `FontFromMemory` mit einer TTF oder OTF, WOFF vorher umwandeln |
 | Dark Mode, CSS-Variablen | `ThemeSet`, `ThemeSetColor` |

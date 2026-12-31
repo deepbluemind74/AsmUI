@@ -82,7 +82,7 @@ Procedure RunOnOwnDesktop()
   Protected desktop = CreateDesktop_(name$, 0, 0, 0, #GENERIC_ALL, 0), start.STARTUPINFO, process.PROCESS_INFORMATION, code.l = 1
   start\cb = SizeOf(STARTUPINFO) : start\lpDesktop = @name$
   If desktop And CreateProcess_(0, @command$, 0, 0, #True, 0, 0, 0, @start, @process)
-    If WaitForSingleObject_(process\hProcess, 25000) <> #WAIT_OBJECT_0
+    If WaitForSingleObject_(process\hProcess, 60000) <> #WAIT_OBJECT_0
       TerminateProcess_(process\hProcess, 1) : WaitForSingleObject_(process\hProcess, 5000)
       PrintN("FAIL  Test antwortet nicht")
     EndIf

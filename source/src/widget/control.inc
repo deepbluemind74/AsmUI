@@ -532,7 +532,9 @@ api ControlFocus:l, control:i
   mov    rax,[control]
   mov    rcx,[rax+OBJECT.handle]
   mov    [control],rcx
+  inc    [win_program]
   fastcall win_FocusWidget,rax
+  dec    [win_program]
   mov    [core_error_ui],AUI_ERROR_NONE          ; fremder Code kann ihn inzwischen gesetzt haben
   fastcall wgt_Get,[control]
   test   rax,rax

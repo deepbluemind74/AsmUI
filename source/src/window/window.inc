@@ -124,6 +124,9 @@ struct VIEW
                                                  ; win_NoteFocus
   tells    dd ?                                  ; 1 = ein Wechsel des Fokus meldet sich, siehe ViewEnableFocus
   lent     dd ?                                  ; 1 = das Fenster bekam den Fokus, ohne dass jemand ein Control nannte
+  held     dq ?                                  ; Handle des Controls, das der Benutzer noch nicht verlassen hat, sonst 0
+  leaves   dd ?                                  ; 1 = das Verlassen meldet sich, siehe ViewEnableLeave
+           dd ?
 ends
 
 ; --- Öffentlich ---
@@ -301,6 +304,25 @@ api ViewEnableFocus:l, view:i, on:l
   cmp    [on],0
   setne  cl
   mov    [rax+VIEW.tells],ecx
+  mov    eax,1
+.failed:
+  ret
+endp
+
+; Meldet mit #Event_Leave, wenn der Benutzer in der View ein Control verlässt (on <> 0), am Anfang ist es aus. So lässt sich eine
+; Eingabe prüfen, sobald er damit fertig ist. EventData() ist das verlassene Control, bei Reitern das Handle aus TabsCreate.
+; Es kommt beim Wechsel zu einem anderen Control, zu einem Gadget und zu einer anderen View im selben Fenster, nicht beim
+; Wechsel in ein anderes Fenster, einen Dialog oder ein anderes Programm. Nach ControlFocus kommt nichts, auch nicht, wenn das
+; Programm das Control versteckt, sperrt oder freigibt. Gibt es mit SetActiveGadget einem Gadget den Fokus, meldet sich auch das.
+; Ausgabe: 1, bei Fehler 0
+api ViewEnableLeave:l, view:i, on:l
+  fastcall win_Get,[view]
+  test   rax,rax
+  jz     .failed
+  xor    ecx,ecx
+  cmp    [on],0
+  setne  cl
+  mov    [rax+VIEW.leaves],ecx
   mov    eax,1
 .failed:
   ret
@@ -1761,9 +1783,10 @@ func win_FocusOwner, view:i
 endp
 
 ; Merkt sich, welches Control den Fokus hat. War es für das Programm bisher ein anderes und hat der Benutzer es selbst
-; gewechselt, bekommt es #Event_Focus. Wer den Fokus bewegt, ruft dies danach auf: win_SetFocus weiß nicht, für wen es
-; läuft. Eingabe: user = 1: der Benutzer, 0 = das Programm; zerstört: flüchtige Register
-func win_NoteFocus uses rbx, view:i, user:l
+; gewechselt, bekommt es #Event_Focus und davor das verlassene #Event_Leave. Wer den Fokus bewegt, ruft dies danach auf:
+; win_SetFocus weiß nicht, für wen es läuft.
+; Eingabe: user = 1: der Benutzer, 0 = das Programm; zerstört: flüchtige Register
+func win_NoteFocus uses rbx rsi, view:i, user:l
   mov    rbx,[view]
   mov    [rbx+VIEW.lent],0
   cmp    [user],0
@@ -1772,21 +1795,49 @@ func win_NoteFocus uses rbx, view:i, user:l
   je     .done
 .note:
   fastcall win_FocusOwner,rbx
+  mov    rsi,rax
   xor    ecx,ecx
   test   rax,rax
-  jz     .store
+  jz     .hold
   mov    rcx,[rax+OBJECT.handle]
-.store:
+.hold:
+  mov    rdx,[rbx+VIEW.held]
+  cmp    [rbx+VIEW.active],0                     ; Ohne Tastatur übernimmt es nur, was das vorige noch hatte: Nach einem
+  jne    .take                                   ; Gadget ist nichts mehr zu verlassen
+  test   rdx,rdx
+  jz     .compare
+.take:
+  mov    [rbx+VIEW.held],rcx
+.compare:
   cmp    rcx,[rbx+VIEW.known]
   je     .done
   mov    [rbx+VIEW.known],rcx
   cmp    [user],0
   je     .done
+  cmp    rdx,rcx
+  je     .arrived
+  fastcall win_PostLeave,rbx,rdx
+.arrived:
   cmp    [rbx+VIEW.tells],0
   je     .done
+  test   rsi,rsi
+  jz     .done
+  fastcall wgt_Post,rsi,AUI_EVENT_FOCUS
+.done:
+  ret
+endp
+
+; Meldet, dass der Benutzer ein Control verlassen hat, wenn die View es erlaubt.
+; Eingabe: control = Handle oder 0, zerstört: flüchtige Register
+func win_PostLeave, view:i, control:i
+  cmp    [rcx+VIEW.leaves],0
+  je     .done
+  test   rdx,rdx
+  jz     .done
+  fastcall wgt_Get,rdx
   test   rax,rax
   jz     .done
-  fastcall wgt_Post,rax,AUI_EVENT_FOCUS
+  fastcall wgt_Post,rax,AUI_EVENT_LEAVE
 .done:
   ret
 endp
@@ -1905,12 +1956,21 @@ func win_OnSetFocus uses rbx rsi, view:i, message:l, wparam:i, lparam:i
   fastcall wgt_SetState,rsi,WGT_FOCUSED,1
 .note:
   cmp    [.user],0
-  jl     .done
+  jl     .given
   fastcall win_NoteFocus,rbx,[.user]
   cmp    [.user],0
   jne    .done
   mov    eax,[.beside]
   mov    [rbx+VIEW.lent],eax                     ; siehe acc_SetFocus
+  jmp    .done
+.given:
+  cmp    [rbx+VIEW.held],0                       ; Hat fremder Code das Control inzwischen gesperrt, kommt kein
+  jne    .done                                   ; win_NoteFocus mehr. Verlassen kann der Benutzer das nächste trotzdem
+  fastcall win_FocusOwner,rbx
+  test   rax,rax
+  jz     .done
+  mov    rax,[rax+OBJECT.handle]
+  mov    [rbx+VIEW.held],rax
 .done:
   xor    eax,eax
   ret
@@ -1920,21 +1980,32 @@ endp
 ; verliert ihn dann an sich selbst. Dabei ändert sich nichts: Sonst schlösse sich ein Menü, und ein Screenreader läse
 ; zuerst noch das alte Control vor.
 func win_OnKillFocus uses rbx, view:i, message:l, wparam:i, lparam:i
+  locals
+    .left dq ?                                   ; Handle des verlassenen Controls oder 0
+  endl
   mov    rbx,[view]
   mov    rax,[rbx+VIEW.window]
   cmp    [wparam],rax
   je     .done
+  mov    [.left],0
   mov    [rbx+VIEW.active],0
   fastcall win_Unhook,rbx
   fastcall win_IsBeside,rbx,[wparam]             ; Geht er an ein anderes Fenster, kommt er von dort unverändert wieder
   test   eax,eax
   jz     .no_beside
   mov    [rbx+VIEW.known],0
+  xor    eax,eax
+  cmp    [win_program],0                         ; ControlFocus in einer anderen View
+  cmove  rax,[rbx+VIEW.held]
+  mov    [.left],rax
+  mov    [rbx+VIEW.held],0
 .no_beside:
   mov    rcx,[rbx+VIEW.focus]
   test   rcx,rcx
-  jz     .done
+  jz     .left_it
   fastcall wgt_SetState,rcx,WGT_FOCUSED,0
+.left_it:
+  fastcall win_PostLeave,rbx,[.left]             ; danach: Ein Zahlenfeld meldet zuerst seinen neuen Wert
 .done:
   xor    eax,eax
   ret
@@ -2339,6 +2410,7 @@ win_buffer    dq 0                               ; WIN_STRIP Pixel
 win_hook      dq 0
 win_hook_view dq 0
 win_focusing  dq 0                               ; Handle der View, die win_FocusWidget gerade aktiviert
+win_program   dq 0                               ; <> 0: ControlFocus läuft, der Wechsel kommt also vom Programm
 win_messages  dq WM_PAINT,win_OnPaint
               dq WM_ERASEBKGND,win_OnErase
               dq WM_THEMECHANGED,win_OnTheme

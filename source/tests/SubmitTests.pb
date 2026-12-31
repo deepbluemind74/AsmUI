@@ -13,12 +13,6 @@ Procedure ForeignThread(handle)
   ThreadResult = AUI::ViewEnableSubmit(handle, 1) : If AUI::LastError() <> AUI::#ErrorCode_WrongThread : ThreadResult = -1 : EndIf
 EndProcedure
 
-; Hält Tasten für die folgenden Nachrichten
-Procedure Hold(first = 0, other = 0)
-  Protected Dim board.a(255) : board(first) = $80 : board(other) = $80 : board(0) = 0 : SetKeyboardState_(@board(0))
-EndProcedure
-
-Procedure Post(message, key, flags = 1) : PostMessage_(GetFocus_(), message, key, flags) : Pump(1) : EndProcedure
 
 ; Eine echte Eingabetaste: gedrückt, so oft wiederholt, losgelassen
 Procedure Enter(repeats = 0)

@@ -18,6 +18,7 @@ AUI_EVENT_DRAG   = 9                             ; der Benutzer will etwas ziehe
 AUI_EVENT_MENU   = 10                            ; der Benutzer will ein Kontextmenü, EventData() ist die Seite des Reiters, die Liste oder die Tabelle
 AUI_EVENT_SUBMIT = 11                            ; Eingabetaste in einem Textfeld oder Zahlenfeld, nur nach ViewEnableSubmit
 AUI_EVENT_FOCUS  = 12                            ; der Benutzer ist zu einem anderen Control gewechselt, nur nach ViewEnableFocus
+AUI_EVENT_LEAVE  = 13                            ; der Benutzer hat ein Control verlassen, nur nach ViewEnableLeave
 
 ; WIDGET.flags
 WGT_VISIBLE   = 1

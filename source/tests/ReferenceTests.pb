@@ -96,6 +96,19 @@ Procedure AUI_ViewEnableFocus(status)
   EndIf
 EndProcedure
 
+Procedure AUI_ViewEnableLeave(status)
+  AUI::ViewEnableLeave(view, #True)
+
+  ; in der Hauptschleife
+  If EventType() = AUI::#Event_Leave And EventData() = name
+    If Trim(AUI::ControlGetText(name)) = ""
+      AUI::ControlSetText(status, "Der Name fehlt noch.")
+    Else
+      AUI::ControlSetText(status, "")
+    EndIf
+  EndIf
+EndProcedure
+
 Procedure AUI_ViewEnableSubmit()
   AUI::ViewEnableSubmit(view, #True)
 
@@ -1359,6 +1372,7 @@ AUI_ViewGetZoom() : Ran("AUI_ViewGetZoom") : AUI::ViewSetZoom(view, 100)
 AUI_ViewWindow() : Ran("AUI_ViewWindow")
 AUI_ViewEnableZoom() : Ran("AUI_ViewEnableZoom") : AUI::ViewEnableZoom(view, #False)
 AUI_ViewEnableFocus(0) : Ran("AUI_ViewEnableFocus") : AUI::ViewEnableFocus(view, #False)
+AUI_ViewEnableLeave(0) : Ran("AUI_ViewEnableLeave") : AUI::ViewEnableLeave(view, #False)
 AUI_ViewEnableSubmit() : Ran("AUI_ViewEnableSubmit") : AUI::ViewEnableSubmit(view, #False)
 AUI_ObjectFree() : Ran("AUI_ObjectFree")
 

@@ -7,8 +7,8 @@
 #   code         ein Text oder Kommentar in einem Beispiel, steht nur hier, wenn er sich ändert
 #   name         ein Variablen- oder Prozedurname in einem Beispiel
 
-de # AsmUI 1.11.0 – Referenz
-en # AsmUI 1.11.0 – Reference
+de # AsmUI 1.12.0 – Referenz
+en # AsmUI 1.12.0 – Reference
 
 de AsmUI zeichnet moderne Controls in normale PureBasic-Fenster. Es gehört zum Programm, eine DLL ist nicht nötig. Voraussetzung: PureBasic 6.50 x64 mit ASM- oder C-Backend, Windows 10 oder neuer. Für C, C# und andere Sprachen gibt es `asmui.dll` und `asmui_svg.dll`, siehe „Andere Sprachen“.
 en AsmUI draws modern controls in ordinary PureBasic windows. It is linked into your program, no DLL is needed. Requirements: PureBasic 6.50 x64 with the ASM or C backend, Windows 10 or later. For C, C# and other languages there are `asmui.dll` and `asmui_svg.dll`, see "Other languages".
@@ -168,29 +168,41 @@ en | `#Event_Submit` | Enter in a text field or number field, only after ViewEna
 de | `#Event_Focus` | der Benutzer ist zu einem anderen Control gewechselt, nur nach ViewEnableFocus |
 en | `#Event_Focus` | the user has moved to a different control, only after ViewEnableFocus |
 
-de **Eingabetaste und Fokus (seit 1.11).** Zwei Ereignisse sind am Anfang aus, jede View schaltet sie für sich ein:
-en **Enter and focus (since 1.11).** Two events are off at first; each view turns them on for itself:
+de **Eingabetaste und Fokus.** Drei Ereignisse sind am Anfang aus, jede View schaltet sie für sich ein:
+en **Enter and focus.** Three events are off at first; each view turns them on for itself:
 
 de `#Event_Submit` kommt einmal je Tastendruck, im Zahlenfeld erst nach dem `#Event_Change` für einen neuen Wert. `#Event_Focus` kommt, wenn der Benutzer bei einem Control ankommt, das die Tastatur vorher nicht hatte. Was der Klick oder die Taste dort auslöst, meldet sich danach. Verlässt er ein Zahlenfeld, kommt dessen `#Event_Change` noch davor.
 en `#Event_Submit` is sent once per key press, in a number field only after the `#Event_Change` for a new value. `#Event_Focus` is sent when the user arrives at a control that did not have the keyboard before. Whatever the click or key triggers there is reported afterwards. When they leave a number field, its `#Event_Change` still comes before.
 
-de | Was geschieht | `#Event_Focus` |
-en | What happens | `#Event_Focus` |
+de | Was geschieht | `#Event_Focus` | `#Event_Leave` |
+en | What happens | `#Event_Focus` | `#Event_Leave` |
 
-de | Klick, Tab, Pfeiltasten im Optionsfeld, Strg+Tab in Reitern, Alt+Buchstabe, Screenreader | ja |
-en | Click, Tab, arrow keys in radio buttons, Ctrl+Tab in tabs, Alt+letter, screen reader | yes |
+de | Klick, Tab, Pfeiltasten im Optionsfeld, Strg+Tab in Reitern, Alt+Buchstabe, Screenreader | ja | ja, vom vorigen Control |
+en | Click, Tab, arrow keys in radio buttons, Ctrl+Tab in tabs, Alt+letter, screen reader | yes | yes, from the previous control |
 
-de | `ControlFocus`; das Programm versteckt oder sperrt das Control mit dem Fokus oder gibt es frei | nein, `ViewGetFocus` nennt das neue |
-en | `ControlFocus`; the program hides, disables or frees the control with the focus | no, `ViewGetFocus` returns the new one |
+de | `ControlFocus`; das Programm versteckt oder sperrt das Control mit dem Fokus oder gibt es frei | nein, `ViewGetFocus` nennt das neue | nein |
+en | `ControlFocus`; the program hides, disables or frees the control with the focus | no, `ViewGetFocus` returns the new one | no |
 
-de | Wechsel zu einem Gadget | nein, das meldet PureBasic mit `#PB_EventType_Focus` |
-en | Moving to a gadget | no, PureBasic reports that with `#PB_EventType_Focus` |
+de | Wechsel zu einem Gadget | nein, das meldet PureBasic mit `#PB_EventType_Focus` | ja, auch nach `SetActiveGadget` |
+en | Moving to a gadget | no, PureBasic reports that with `#PB_EventType_Focus` | yes, also after `SetActiveGadget` |
 
-de | zurück aus einem Gadget oder einer anderen View | ja, auch auf dasselbe Control |
-en | Back from a gadget or another view | yes, even to the same control |
+de | Wechsel zu einer anderen View im selben Fenster | nur die neue View | nur die alte View |
+en | Moving to another view in the same window | only the new view | only the old view |
 
-de | Rückkehr ins Fenster, zum Beispiel aus einem Dialog | nein |
-en | Returning to the window, for example from a dialog | no |
+de | zurück aus einem Gadget | ja, auch auf dasselbe Control | nein, das Gadget meldet PureBasic mit `#PB_EventType_LostFocus` |
+en | Back from a gadget | yes, even to the same control | no, PureBasic reports the gadget with `#PB_EventType_LostFocus` |
+
+de | Wechsel in ein anderes Fenster, einen Dialog oder ein anderes Programm | nein | nein |
+en | Moving to another window, a dialog or another program | no | no |
+
+de | Rückkehr ins Fenster, zum Beispiel aus einem Dialog | nein | nein |
+en | Returning to the window, for example from a dialog | no | no |
+
+de **Eingaben prüfen:** `#Event_Leave` kommt, sobald der Benutzer ein Feld verlässt, nach dessen `#Event_Change` und vor dem `#Event_Focus` des neuen Controls. Meist genügt ein Hinweis neben dem Feld. `ControlFocus` schickt ihn auch zurück, ohne dass sich dabei wieder ein Ereignis meldet. Das hält ihn aber fest, auch wenn er gerade auf „Abbrechen“ klickt. Dieser Klick meldet sich danach trotzdem. Wer speichert, prüft dabei noch einmal alle Felder: Ein Feld, in dem der Benutzer nie war, hat er auch nicht verlassen.
+en **Checking input:** `#Event_Leave` is sent as soon as the user leaves a field, after its `#Event_Change` and before the `#Event_Focus` of the new control. A hint next to the field is usually enough. `ControlFocus` can also send the user back, and doing so sends no event again. But that traps them, even when they are just clicking "Cancel". That click is still reported afterwards. When saving, check all fields once more: a field the user never entered has not been left either.
+
+de | `#Event_Leave` | der Benutzer hat ein Control verlassen, nur nach ViewEnableLeave |
+en | `#Event_Leave` | the user has left a control, only after ViewEnableLeave |
 
 de | `#Event_Move` | der Benutzer hat einen Reiter verschoben, EventData() ist seine Seite |
 en | `#Event_Move` | the user moved a tab, EventData() is its page |
@@ -1087,6 +1099,9 @@ en **Returns:** zoom of the view in percent, or 0 on error
 
 de Sagt, welches Control der View gerade die Tastatur hat. Ob es sie durch Klick, Tab oder ControlFocus bekam, ist gleich. Bei Reitern ist es das Handle aus TabsCreate, ein Control auf einer Seite nennt sich selbst. Hat ein Gadget, eine andere View oder ein anderes Programm die Tastatur, ist es 0. Wechselt der Benutzer selbst das Control, meldet das auf Wunsch #Event_Focus, siehe ViewEnableFocus. Wer um ein Feld ohne Rahmen einen eigenen zeichnet, will auch wissen, wann es die Tastatur verliert: Er fragt in einem Timer nach und zeichnet nur bei einer Änderung neu.
 en Tells which control of the view has the keyboard focus right now, no matter whether it came by a click, by Tab or by ControlFocus. For tabs it is the handle from TabsCreate; a control on a page is returned itself. If a gadget, another view or another program has the keyboard, it is 0. When the user moves to a different control, #Event_Focus reports it on request, see ViewEnableFocus. To draw your own frame around a field without one, you also need to know when it loses the keyboard: ask in a timer and redraw only when something has changed.
+
+de Meldet mit #Event_Leave, wenn der Benutzer in der View ein Control verlässt (on <> 0), am Anfang ist es aus. So lässt sich eine Eingabe prüfen, sobald er damit fertig ist. EventData() ist das verlassene Control, bei Reitern das Handle aus TabsCreate. Es kommt beim Wechsel zu einem anderen Control, zu einem Gadget und zu einer anderen View im selben Fenster, nicht beim Wechsel in ein anderes Fenster, einen Dialog oder ein anderes Programm. Nach ControlFocus kommt nichts, auch nicht, wenn das Programm das Control versteckt, sperrt oder freigibt. Gibt es mit SetActiveGadget einem Gadget den Fokus, meldet sich auch das.
+en Sends #Event_Leave when the user leaves a control in the view (on <> 0); it is off at first. This way an input can be checked as soon as they are done with it. EventData() is the control that was left, for tabs the handle from TabsCreate. It is sent when moving to a different control, to a gadget and to another view in the same window, not when moving to another window, a dialog or another program. Nothing is sent after ControlFocus, nor when the program hides, disables or frees the control. If the program gives the focus to a gadget with SetActiveGadget, that is reported too.
 
 de Meldet mit #Event_Focus, wenn der Benutzer in der View zu einem anderen Control wechselt (on <> 0), am Anfang ist es aus. Das geht mit Klick, Tab, Pfeiltasten, Alt+Buchstabe oder einem Screenreader. EventData() ist das neue Control, bei Reitern das Handle aus TabsCreate. Nach ControlFocus kommt nichts, auch nicht, wenn das Programm das Control mit dem Fokus versteckt, sperrt oder freigibt, und nicht, wenn das Fenster wieder nach vorn kommt. Geht der Benutzer zu einem Gadget, meldet das PureBasic; kommt er von dort zurück, meldet sich auch dasselbe Control wieder.
 en Sends #Event_Focus when the user moves to a different control in the view (on <> 0); it is off at first. This can be by click, Tab, arrow keys, Alt+letter or a screen reader. EventData() is the new control, for tabs the handle from TabsCreate. Nothing is sent after ControlFocus, nor when the program hides, disables or frees the control with the focus, nor when the window comes back to the front. When the user goes to a gadget, PureBasic reports it; when they come back from there, even the same control is reported again.
@@ -3266,6 +3281,7 @@ name pfad path
 name platz space
 name preis price
 name protokoll log
+name plz postcode
 name rahmen frame
 name raster grid
 name reiter tabs
@@ -3381,3 +3397,15 @@ en as wide as the button
 
 code umschalten
 en toggle
+
+code Die Postleitzahl hat fünf Ziffern
+en The postal code has five digits
+
+code er hat dieses Control verlassen
+en they have left this control
+
+code seit 1.12, die anderen beiden seit 1.11
+en since 1.12, the other two since 1.11
+
+code Der Name fehlt noch.
+en The name is still missing.
