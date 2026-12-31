@@ -27,6 +27,7 @@ extrn '__imp_GetClientRect' as GetClientRect:qword
 extrn '__imp_ScreenToClient' as ScreenToClient:qword
 extrn '__imp_SetFocus' as SetFocus:qword
 extrn '__imp_GetAncestor' as GetAncestor:qword
+extrn '__imp_GetFocus' as GetFocus:qword
 extrn '__imp_GetNextDlgTabItem' as GetNextDlgTabItem:qword
 extrn '__imp_SetCapture' as SetCapture:qword
 extrn '__imp_ReleaseCapture' as ReleaseCapture:qword
@@ -118,7 +119,11 @@ struct VIEW
   zoom     dd ?                                  ; Prozent, ein Aufklappfenster hat dieselben Werte
   zooming  dd ?                                  ; 1 = Strg+Mausrad ändert zoom, siehe ViewEnableZoom
   zoom_rest dd ?                                 ; Rest des Mausrads dabei, siehe win_WheelStep
-           dd ?
+  submits  dd ?                                  ; 1 = die Eingabetaste meldet sich, siehe ViewEnableSubmit
+  known    dq ?                                  ; Handle des Controls, bei dem das Programm die Tastatur vermutet, siehe
+                                                 ; win_NoteFocus
+  tells    dd ?                                  ; 1 = ein Wechsel des Fokus meldet sich, siehe ViewEnableFocus
+  lent     dd ?                                  ; 1 = das Fenster bekam den Fokus, ohne dass jemand ein Control nannte
 ends
 
 ; --- Öffentlich ---
@@ -243,29 +248,60 @@ endp
 
 ; Sagt, welches Control der View gerade die Tastatur hat. Ob es sie durch Klick, Tab oder ControlFocus bekam, ist gleich.
 ; Bei Reitern ist es das Handle aus TabsCreate, ein Control auf einer Seite nennt sich selbst. Hat ein Gadget, eine andere
-; View oder ein anderes Programm die Tastatur, ist es 0. Ein Ereignis für den Wechsel gibt es nicht. Wer zum Beispiel um
-; ein Feld ohne Rahmen einen eigenen zeichnet, fragt in einem Timer nach und zeichnet nur bei einer Änderung neu.
+; View oder ein anderes Programm die Tastatur, ist es 0. Wechselt der Benutzer selbst das Control, meldet das auf Wunsch
+; #Event_Focus, siehe ViewEnableFocus. Wer um ein Feld ohne Rahmen einen eigenen zeichnet, will auch wissen, wann es die
+; Tastatur verliert: Er fragt in einem Timer nach und zeichnet nur bei einer Änderung neu.
 ; Ausgabe: Handle des Controls, 0 = keines, auch bei Fehler
 api ViewGetFocus:i, view:i
   fastcall win_Get,[view]
   test   rax,rax
   jz     .failed
-  xor    ecx,ecx                                 ; VIEW.focus bleibt auch ohne Tastatur stehen, siehe win_OnKillFocus
-  cmp    [rax+VIEW.active],0
-  cmovne rcx,[rax+VIEW.focus]
-  test   rcx,rcx
-  jz     .none
-  mov    rdx,[rcx+OBJECT.class]
-  test   [rdx+CTLCLASS.caps],CTL_HEAD
-  jz     .found
-  mov    rcx,[rcx+WIDGET.area]                   ; einen Reiter kennt das Programm nicht, nur TABS
-  test   rcx,rcx
-  jz     .none
-.found:
-  mov    rax,[rcx+OBJECT.handle]
+  cmp    [rax+VIEW.active],0                     ; VIEW.focus bleibt auch ohne Tastatur stehen, siehe win_OnKillFocus
+  je     .none
+  fastcall win_FocusOwner,rax
+  test   rax,rax
+  jz     .failed
+  mov    rax,[rax+OBJECT.handle]
   ret
 .none:
   xor    eax,eax
+.failed:
+  ret
+endp
+
+; Meldet die Eingabetaste in Textfeldern und Zahlenfeldern der View mit #Event_Submit (on <> 0), am Anfang ist es aus.
+; EventData() ist das Feld. Das Ereignis kommt einmal je Tastendruck, auch wenn der Benutzer die Taste hält. Ein Zahlenfeld
+; übernimmt vorher die getippte Zahl; ändert sich dabei sein Wert, kommt #Event_Change zuerst. Im Editor bleibt die
+; Eingabetaste eine neue Zeile. Hat das Fenster mit AddKeyboardShortcut selbst ein Kürzel für sie, geht das vor.
+; Ausgabe: 1, bei Fehler 0
+api ViewEnableSubmit:l, view:i, on:l
+  fastcall win_Get,[view]
+  test   rax,rax
+  jz     .failed
+  xor    ecx,ecx
+  cmp    [on],0
+  setne  cl
+  mov    [rax+VIEW.submits],ecx
+  mov    eax,1
+.failed:
+  ret
+endp
+
+; Meldet mit #Event_Focus, wenn der Benutzer in der View zu einem anderen Control wechselt (on <> 0), am Anfang ist es aus.
+; Das geht mit Klick, Tab, Pfeiltasten, Alt+Buchstabe oder einem Screenreader. EventData() ist das neue Control, bei Reitern
+; das Handle aus TabsCreate. Nach ControlFocus kommt nichts, auch nicht, wenn das Programm das Control mit dem Fokus versteckt,
+; sperrt oder freigibt, und nicht, wenn das Fenster wieder nach vorn kommt. Geht der Benutzer zu einem Gadget, meldet
+; das PureBasic; kommt er von dort zurück, meldet sich auch dasselbe Control wieder.
+; Ausgabe: 1, bei Fehler 0
+api ViewEnableFocus:l, view:i, on:l
+  fastcall win_Get,[view]
+  test   rax,rax
+  jz     .failed
+  xor    ecx,ecx
+  cmp    [on],0
+  setne  cl
+  mov    [rax+VIEW.tells],ecx
+  mov    eax,1
 .failed:
   ret
 endp
@@ -1202,6 +1238,7 @@ func win_OnMouseDown uses rbx rsi, view:i, message:l, wparam:i, lparam:i
   fastcall wgt_Get,[wparam]
   test   rax,rax
   jz     .done
+  fastcall win_NoteFocus,rbx,1
   cmp    [rbx+VIEW.capture],rsi
   jne    .done
 .pressed:
@@ -1709,8 +1746,77 @@ func win_SetFocus uses rbx, view:i, widget:i
   ret
 endp
 
+; Das Control in VIEW.focus, so wie das Programm es kennt: Ein einzelner Reiter ist ihm fremd, es kennt nur TABS.
+; Ausgabe: rax = Control oder 0, zerstört: rcx, rdx
+func win_FocusOwner, view:i
+  mov    rax,[rcx+VIEW.focus]
+  test   rax,rax
+  jz     .done
+  mov    rdx,[rax+OBJECT.class]
+  test   [rdx+CTLCLASS.caps],CTL_HEAD
+  jz     .done
+  mov    rax,[rax+WIDGET.area]
+.done:
+  ret
+endp
+
+; Merkt sich, welches Control den Fokus hat. War es für das Programm bisher ein anderes und hat der Benutzer es selbst
+; gewechselt, bekommt es #Event_Focus. Wer den Fokus bewegt, ruft dies danach auf: win_SetFocus weiß nicht, für wen es
+; läuft. Eingabe: user = 1: der Benutzer, 0 = das Programm; zerstört: flüchtige Register
+func win_NoteFocus uses rbx, view:i, user:l
+  mov    rbx,[view]
+  mov    [rbx+VIEW.lent],0
+  cmp    [user],0
+  je     .note
+  cmp    [rbx+VIEW.active],0                     ; das Fenster nahm ihn nicht an
+  je     .done
+.note:
+  fastcall win_FocusOwner,rbx
+  xor    ecx,ecx
+  test   rax,rax
+  jz     .store
+  mov    rcx,[rax+OBJECT.handle]
+.store:
+  cmp    rcx,[rbx+VIEW.known]
+  je     .done
+  mov    [rbx+VIEW.known],rcx
+  cmp    [user],0
+  je     .done
+  cmp    [rbx+VIEW.tells],0
+  je     .done
+  test   rax,rax
+  jz     .done
+  fastcall wgt_Post,rax,AUI_EVENT_FOCUS
+.done:
+  ret
+endp
+
+; Liegt ein Fenster mit der View im selben Programmfenster, zum Beispiel ein Gadget oder eine andere View? Das Programmfenster
+; selbst zählt nicht: Es bekommt den Fokus kurz, wenn es wieder nach vorn kommt.
+; Eingabe: other = HWND oder 0, Ausgabe: eax = 1 oder 0, zerstört: flüchtige Register
+func win_IsBeside uses rbx, view:i, other:i
+  mov    rbx,[view]
+  mov    rax,[other]
+  test   rax,rax
+  jz     .no
+  cmp    rax,[rbx+VIEW.window]
+  je     .no
+  invoke GetAncestor,rax,GA_ROOT
+  cmp    rax,[other]
+  je     .no
+  mov    [other],rax
+  invoke GetAncestor,[rbx+VIEW.window],GA_ROOT
+  cmp    rax,[other]
+  jne    .no
+  mov    eax,1
+  ret
+.no:
+  xor    eax,eax
+  ret
+endp
+
 ; Gibt einem Control den Fokus und holt dafür den Tastaturfokus in die View. Dabei kann fremder Code
-; laufen, danach sind Control und View vielleicht schon freigegeben.
+; laufen, danach sind Control und View vielleicht schon freigegeben. Danach fehlt noch win_NoteFocus.
 ; Zerstört: flüchtige Register
 func win_FocusWidget uses rbx, widget:i
   mov    rdx,[widget]
@@ -1718,6 +1824,12 @@ func win_FocusWidget uses rbx, widget:i
   fastcall win_SetFocus,rbx,rdx
   cmp    [rbx+VIEW.active],0
   jne    .done
+  invoke GetFocus
+  fastcall win_IsBeside,rbx,rax
+  test   eax,eax
+  jz     .no_beside
+  mov    [rbx+VIEW.known],0                      ; vorher: Was fremder Code danach setzt, soll gelten
+.no_beside:
   mov    rcx,[rbx+VIEW.window]
   mov    rax,[rbx+OBJECT.handle]
   mov    rbx,[win_focusing]                      ; fremder Code kann hierher zurückkommen
@@ -1745,9 +1857,14 @@ endp
 ; Das Fenster bekommt den Tastaturfokus. Kam er mit Tab, beginnt er beim ersten oder letzten Control,
 ; sonst bei dem aus win_FocusWidget oder dort, wo er zuletzt war.
 func win_OnSetFocus uses rbx rsi, view:i, message:l, wparam:i, lparam:i
+  locals
+    .beside dd ?                                 ; 1 = er kommt von einem Gadget oder einer anderen View
+    .user   dd ?                                 ; für win_NoteFocus, -1 = nicht aufrufen
+  endl
   mov    rbx,[view]
   mov    [rbx+VIEW.active],1
   fastcall win_Hook,rbx
+  mov    [.user],-1
   mov    rsi,[rbx+VIEW.focus]
   mov    rax,[rbx+OBJECT.handle]
   cmp    rax,[win_focusing]                      ; das Control steht schon fest, auch wenn Tab unten ist
@@ -1755,6 +1872,13 @@ func win_OnSetFocus uses rbx rsi, view:i, message:l, wparam:i, lparam:i
   mov    rax,[rbx+VIEW.window]                   ; er war schon hier, siehe win_OnKillFocus
   cmp    [wparam],rax
   je     .set
+  mov    [.user],0
+  fastcall win_IsBeside,rbx,[wparam]
+  mov    [.beside],eax
+  test   eax,eax
+  jz     .no_beside
+  mov    [rbx+VIEW.known],0                      ; auch das Control von vorhin ist jetzt wieder ein anderes
+.no_beside:
   invoke GetKeyState,VK_TAB
   test   ax,ax
   js     .by_tab
@@ -1763,6 +1887,7 @@ func win_OnSetFocus uses rbx rsi, view:i, message:l, wparam:i, lparam:i
   xor    eax,eax
   jmp    .search
 .by_tab:
+  mov    [.user],1
   mov    [rbx+VIEW.cues],1
   invoke GetKeyState,VK_SHIFT
   movsx  eax,ax
@@ -1776,8 +1901,16 @@ func win_OnSetFocus uses rbx rsi, view:i, message:l, wparam:i, lparam:i
 .set:
   mov    [rbx+VIEW.focus],rsi
   test   rsi,rsi
-  jz     .done
+  jz     .note
   fastcall wgt_SetState,rsi,WGT_FOCUSED,1
+.note:
+  cmp    [.user],0
+  jl     .done
+  fastcall win_NoteFocus,rbx,[.user]
+  cmp    [.user],0
+  jne    .done
+  mov    eax,[.beside]
+  mov    [rbx+VIEW.lent],eax                     ; siehe acc_SetFocus
 .done:
   xor    eax,eax
   ret
@@ -1793,6 +1926,11 @@ func win_OnKillFocus uses rbx, view:i, message:l, wparam:i, lparam:i
   je     .done
   mov    [rbx+VIEW.active],0
   fastcall win_Unhook,rbx
+  fastcall win_IsBeside,rbx,[wparam]             ; Geht er an ein anderes Fenster, kommt er von dort unverändert wieder
+  test   eax,eax
+  jz     .no_beside
+  mov    [rbx+VIEW.known],0
+.no_beside:
   mov    rcx,[rbx+VIEW.focus]
   test   rcx,rcx
   jz     .done
@@ -1979,6 +2117,7 @@ func win_OnTab uses rbx, view:i, message:l, wparam:i, lparam:i
   jz     .done
 .set:
   fastcall win_SetFocus,rbx,rax
+  fastcall win_NoteFocus,rbx,1
 .reveal:
   fastcall scr_Reveal,[rbx+VIEW.focus]
 .done:
@@ -2119,6 +2258,7 @@ func win_Forget uses rbx rsi, view:i, widget:i
   fastcall win_NextFocus,rbx,rsi,1
 .focus:
   fastcall win_SetFocus,rbx,rax
+  fastcall win_NoteFocus,rbx,0
 .done:
   ret
 endp

@@ -86,6 +86,7 @@ dark = AUI::MenuAdd(menu, "Dark theme")
 AUI::DragEnable(tasks, #True)
 AUI::DropEnable(tasks, AUI::#Drop_Private)
 AUI::ListEnableMenu(tasks, #True) ; Right click, menu key and Shift+F10
+AUI::ViewEnableSubmit(view, #True) ; Enter in the text field
 
 AUI::ControlSetTooltip(add, "Appends the task to the end of the list")
 AUI::ControlSetTooltip(priority, "How important is the new task?")
@@ -103,14 +104,16 @@ Repeat
   Select WaitWindowEvent()
     Case AUI::#Event
       Select EventData()
-        Case add
-          text$ = Trim(AUI::ControlGetText(field))
-          If text$
-            AUI::ListAdd(tasks, AUI::ControlGetText(priority) + ": " + text$)
-            AUI::ControlSetValue(tasks, AUI::ListCount(tasks) - 1) ; selects it and scrolls to it
-            AUI::ControlSetText(field, "")
+        Case add, field
+          If EventType() <> AUI::#Event_Change ; so either a click on the button or Enter in the field
+            text$ = Trim(AUI::ControlGetText(field))
+            If text$
+              AUI::ListAdd(tasks, AUI::ControlGetText(priority) + ": " + text$)
+              AUI::ControlSetValue(tasks, AUI::ListCount(tasks) - 1) ; selects it and scrolls to it
+              AUI::ControlSetText(field, "")
+            EndIf
+            AUI::ControlFocus(field)
           EndIf
-          AUI::ControlFocus(field)
         Case tasks
           Select EventType()
             Case AUI::#Event_Menu

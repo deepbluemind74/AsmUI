@@ -717,7 +717,7 @@ func num_Event uses rbx, number:i, event:l, a:i, b:i
   cmp    rcx,VK_RETURN
   jne    .field
   fastcall num_Settle,rbx
-  jmp    .unused                                 ; das Programm darf sie auch sehen
+  jmp    .field                                  ; das meldet sie, siehe fld_Submit
 .step:
   fastcall num_Step,rbx,edx
   jmp    .used

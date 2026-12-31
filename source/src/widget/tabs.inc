@@ -428,12 +428,14 @@ func tab_Select, tabs:i, index:l
   jz     .done
 .show:
   fastcall tab_Show,[tabs],rax
+  mov    rcx,[tabs]
+  fastcall win_NoteFocus,[rcx+WIDGET.view],0
 .done:
   ret
 endp
 
 ; Zeigt die Seite eines Reiters und versteckt die alte. Hatte darin etwas den Fokus, bekommt ihn der
-; Reiter: Von dort geht es mit Tab in die neue Seite.
+; Reiter: Von dort geht es mit Tab in die neue Seite. Danach fehlt noch win_NoteFocus.
 ; Ausgabe: eax = 1, wenn sich etwas geändert hat, zerstört: flüchtige Register
 func tab_Show uses rbx rsi rdi, tabs:i, head:i
   mov    rbx,[tabs]
@@ -478,6 +480,7 @@ func tab_Take uses rbx, head:i
   fastcall tab_Show,rbx,rdx
   test   eax,eax
   jz     .done
+  fastcall win_NoteFocus,[rbx+WIDGET.view],1
   fastcall wgt_Post,rbx,AUI_EVENT_CHANGE
 .done:
   ret
@@ -561,6 +564,7 @@ func tab_PageFree uses rbx rsi rdi, page:i
 .last:
   mov    [rbx+TABS.shown],0
 .free:
+  fastcall win_NoteFocus,[rbx+WIDGET.view],0     ; auch tab_Show kann ihn bewegt haben
   mov    rcx,[page]
   mov    [rcx+TABPAGE.head],0
   mov    [rsi+TABHEAD.page],0

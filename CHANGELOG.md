@@ -4,6 +4,12 @@
 
 Programs written for an earlier version 1.x compile unchanged with every later one.
 
+## 1.11.0
+
+- Enter key: after `ViewEnableSubmit` it sends `#Event_Submit` in text fields and number fields, once per key press. A number field accepts its value first
+- Focus: after `ViewEnableFocus`, `#Event_Focus` is sent when the user moves to a different control, not for `ControlFocus`
+- Without these two functions everything stays as it was
+
 ## 1.10.0
 
 - Tabs on the left: with `TabsSetVertical` the tabs stand one below the other on the left, with the page beside them in full height

@@ -84,6 +84,27 @@ Procedure AUI_ViewGetFocus(anzeige)
   EndIf
 EndProcedure
 
+Procedure AUI_ViewEnableFocus(status)
+  AUI::ViewEnableFocus(view, #True)
+
+  ; in der Hauptschleife
+  If EventType() = AUI::#Event_Focus
+    Select EventData()                             ; Hilfe zu dem Control, in dem er jetzt ist
+      Case name   : AUI::ControlSetText(status, "Vor- und Nachname")
+      Case button : AUI::ControlSetText(status, "Speichert die Eingaben")
+    EndSelect
+  EndIf
+EndProcedure
+
+Procedure AUI_ViewEnableSubmit()
+  AUI::ViewEnableSubmit(view, #True)
+
+  ; in der Hauptschleife
+  If EventType() = AUI::#Event_Submit And EventData() = name
+    Debug AUI::ControlGetText(name)                ; dasselbe wie ein Klick auf den Button daneben
+  EndIf
+EndProcedure
+
 Procedure AUI_ViewWindow()
   GetClientRect_(AUI::ViewWindow(view), @innen.RECT)
   Debug innen\right                                ; Breite in echten Pixeln, bei 150 % also mehr als in ViewCreate
@@ -1337,6 +1358,8 @@ AUI_ViewSetZoom() : Ran("AUI_ViewSetZoom")
 AUI_ViewGetZoom() : Ran("AUI_ViewGetZoom") : AUI::ViewSetZoom(view, 100)
 AUI_ViewWindow() : Ran("AUI_ViewWindow")
 AUI_ViewEnableZoom() : Ran("AUI_ViewEnableZoom") : AUI::ViewEnableZoom(view, #False)
+AUI_ViewEnableFocus(0) : Ran("AUI_ViewEnableFocus") : AUI::ViewEnableFocus(view, #False)
+AUI_ViewEnableSubmit() : Ran("AUI_ViewEnableSubmit") : AUI::ViewEnableSubmit(view, #False)
 AUI_ObjectFree() : Ran("AUI_ObjectFree")
 
 AUI_LabelCreate() : Ran("AUI_LabelCreate")

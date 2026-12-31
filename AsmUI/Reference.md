@@ -1,4 +1,4 @@
-# AsmUI 1.10.0 – Reference
+# AsmUI 1.11.0 – Reference
 
 AsmUI draws modern controls in ordinary PureBasic windows. It is linked into your program, no DLL is needed. Requirements: PureBasic 6.50 x64 with the ASM or C backend, Windows 10 or later. For C, C# and other languages there are `asmui.dll` and `asmui_svg.dll`, see "Other languages".
 
@@ -89,6 +89,35 @@ If a function fails, it returns 0 and `AUI::LastError()` gives the reason. A wro
 | `#Event_Drop` | the user dropped something, EventData() is the target |
 | `#Event_Drag` | the user wants to drag something, EventData() is the source |
 | `#Event_Menu` | the user wants a context menu, EventData() is the page of the tab, the list or the table |
+| `#Event_Submit` | Enter in a text field or number field, only after ViewEnableSubmit |
+| `#Event_Focus` | the user has moved to a different control, only after ViewEnableFocus |
+
+**Enter and focus (since 1.11).** Two events are off at first; each view turns them on for itself:
+
+```purebasic
+AUI::ViewEnableSubmit(view, #True)
+AUI::ViewEnableFocus(view, #True)
+
+; in the event loop
+If event = AUI::#Event
+  Select EventType()
+    Case AUI::#Event_Submit             ; Enter in a text field or number field
+      If EventData() = suchfeld : Debug "Search for " + AUI::ControlGetText(suchfeld) : EndIf
+    Case AUI::#Event_Focus              ; the user is now in this control
+      If EventData() = suchfeld : AUI::ControlSetText(status, "Enter a name or place") : EndIf
+  EndSelect
+EndIf
+```
+
+`#Event_Submit` is sent once per key press, in a number field only after the `#Event_Change` for a new value. `#Event_Focus` is sent when the user arrives at a control that did not have the keyboard before. Whatever the click or key triggers there is reported afterwards. When they leave a number field, its `#Event_Change` still comes before.
+
+| What happens | `#Event_Focus` |
+|---|---|
+| Click, Tab, arrow keys in radio buttons, Ctrl+Tab in tabs, Alt+letter, screen reader | yes |
+| `ControlFocus`; the program hides, disables or frees the control with the focus | no, `ViewGetFocus` returns the new one |
+| Moving to a gadget | no, PureBasic reports that with `#PB_EventType_Focus` |
+| Back from a gadget or another view | yes, even to the same control |
+| Returning to the window, for example from a dialog | no |
 
 ## Framework
 
@@ -225,7 +254,7 @@ EndIf
 
 `Result.i = AUI::ViewGetFocus(view.i)`
 
-Tells which control of the view has the keyboard focus right now, no matter whether it came by a click, by Tab or by ControlFocus. For tabs it is the handle from TabsCreate; a control on a page is returned itself. If a gadget, another view or another program has the keyboard, it is 0. There is no event for the change. To draw your own frame around a field without one, for example, ask in a timer and redraw only when something has changed.
+Tells which control of the view has the keyboard focus right now, no matter whether it came by a click, by Tab or by ControlFocus. For tabs it is the handle from TabsCreate; a control on a page is returned itself. If a gadget, another view or another program has the keyboard, it is 0. When the user moves to a different control, #Event_Focus reports it on request, see ViewEnableFocus. To draw your own frame around a field without one, you also need to know when it loses the keyboard: ask in a timer and redraw only when something has changed.
 
 **Returns:** handle of the control, 0 = none, also on error
 
@@ -234,6 +263,43 @@ Tells which control of the view has the keyboard focus right now, no matter whet
 If AUI::ViewGetFocus(view) <> focus
   focus = AUI::ViewGetFocus(view)
   AUI::CustomRedraw(gauge)                       ; color of your own frame
+EndIf
+```
+
+### ViewEnableFocus
+
+`Result.l = AUI::ViewEnableFocus(view.i, on.l)`
+
+Sends #Event_Focus when the user moves to a different control in the view (on <> 0); it is off at first. This can be by click, Tab, arrow keys, Alt+letter or a screen reader. EventData() is the new control, for tabs the handle from TabsCreate. Nothing is sent after ControlFocus, nor when the program hides, disables or frees the control with the focus, nor when the window comes back to the front. When the user goes to a gadget, PureBasic reports it; when they come back from there, even the same control is reported again.
+
+**Returns:** 1, or 0 on error
+
+```purebasic
+AUI::ViewEnableFocus(view, #True)
+
+; in the main loop
+If EventType() = AUI::#Event_Focus
+  Select EventData()                             ; help for the control they are in now
+    Case name   : AUI::ControlSetText(status, "Vor- und Nachname")
+    Case button : AUI::ControlSetText(status, "Speichert die Eingaben")
+  EndSelect
+EndIf
+```
+
+### ViewEnableSubmit
+
+`Result.l = AUI::ViewEnableSubmit(view.i, on.l)`
+
+Sends #Event_Submit for the Enter key in text fields and number fields of the view (on <> 0); it is off at first. EventData() is the field. The event is sent once per key press, even if the user holds the key. A number field accepts the typed number first; if this changes its value, #Event_Change is sent before. In an editor, Enter remains a new line. If the window has a shortcut of its own for the key, set with AddKeyboardShortcut, that takes precedence.
+
+**Returns:** 1, or 0 on error
+
+```purebasic
+AUI::ViewEnableSubmit(view, #True)
+
+; in the main loop
+If EventType() = AUI::#Event_Submit And EventData() = name
+  Debug AUI::ControlGetText(name)                ; the same as a click on the button beside it
 EndIf
 ```
 
@@ -1798,6 +1864,8 @@ AUI::TextFieldSetFrame(searchGroup, #False)
 ```
 
 A right click, the menu key or Shift+F10 opens a context menu in the text field. It is German if Windows is set to German, otherwise English; the Windows function `SetThreadUILanguage` changes this for the program, in PureBasic with `Import "kernel32.lib"`. Tabs, lists and tables send `#Event_Menu` on request, see `TabsEnableMenu` and `ListEnableMenu`. For all other controls the parent window receives the message `#WM_CONTEXTMENU`. There you can open your own menu with `MenuShow`.
+
+The Enter key sends `#Event_Submit` if the view allows it with `ViewEnableSubmit`, see "Events".
 
 `TextFieldReplace` inserts text at the cursor or replaces the selection, in an editor too. Unlike after `ControlSetText`, the user can undo this with Ctrl+Z. This is how to replace everything at once, as a single step:
 
@@ -3911,6 +3979,7 @@ AUI::ControlSetText(status, "Saved")             ; a screen reader reads this
 | Custom controls | with `#Role_Button`, `#Role_Switch` and `#Role_Slider` like button, switch and slider; with `#Role_List` Up, Down, Home, End and Enter; otherwise whatever their procedure provides |
 | Chart | like slider: from position to position; for horizontal bars, Down and Page Down go down; with `ZoomEnable` also plus, minus and 0 |
 | Number field | Up and Down, Page Up and Page Down; Enter accepts the typed number; otherwise like text field |
+| Text field and number field with `ViewEnableSubmit` | Enter sends `#Event_Submit` |
 | List | arrows, Page Up and Page Down, Home, End; typing jumps to the item starting with it |
 | List with multiple selection | in addition Shift for a range, Ctrl to move without selecting, Ctrl+Space toggles, Ctrl+A selects all |
 | Table | like list, the first column is searched; Left and Right scroll horizontally |

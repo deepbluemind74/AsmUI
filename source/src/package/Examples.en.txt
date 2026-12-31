@@ -253,6 +253,8 @@ de das Einfügen und das Entfernen verschieben die Nummern
 en inserting and removing shift the numbers
 de Rechtsklick, Menütaste und Umschalt+F10
 en Right click, menu key and Shift+F10
+de Eingabetaste im Textfeld
+en Enter in the text field
 de an der Maus, mit der Tastatur unter der Aufgabe
 en at the mouse, below the task for the keyboard
 de Aufgaben
@@ -306,6 +308,8 @@ de Ohne Beschriftung daneben braucht ein Control einen Namen für Screenreader
 en Without a caption next to it, a control needs a name for screen readers
 de Wichtigkeit
 en Priority
+de also ein Klick auf den Button oder die Eingabetaste im Feld
+en so either a click on the button or Enter in the field
 de wählt sie und scrollt hin
 en selects it and scrolls to it
 de #Event_Theme: der hohe Kontrast von Windows ging an oder aus

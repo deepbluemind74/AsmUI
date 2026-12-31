@@ -1300,6 +1300,7 @@ func lst_AskMenu uses rbx rsi, list:i, at:l, x:l, y:l
   mov    rbx,rax
   test   [rbx+WIDGET.flags],WGT_FOCUSED
   jz     .used
+  fastcall win_NoteFocus,[rbx+WIDGET.view],1
   fastcall lst_Hit,rbx,[y]
   mov    esi,eax
   mov    [rbx+LIST.click_row],-1                 ; links, rechts, links ist kein Doppelklick

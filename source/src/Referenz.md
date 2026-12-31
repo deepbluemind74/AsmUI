@@ -67,13 +67,42 @@ Programm selbst setzt. Eine Ausnahme ist `#Event_Theme`, siehe „Hoher Kontrast
 
 @CONSTANTS Event@
 
+**Eingabetaste und Fokus (seit 1.11).** Zwei Ereignisse sind am Anfang aus, jede View schaltet sie für sich ein:
+
+```purebasic
+AUI::ViewEnableSubmit(view, #True)
+AUI::ViewEnableFocus(view, #True)
+
+; in der Ereignisschleife
+If event = AUI::#Event
+  Select EventType()
+    Case AUI::#Event_Submit             ; Eingabetaste in einem Textfeld oder Zahlenfeld
+      If EventData() = suchfeld : Debug "Suche nach " + AUI::ControlGetText(suchfeld) : EndIf
+    Case AUI::#Event_Focus              ; der Benutzer ist jetzt in diesem Control
+      If EventData() = suchfeld : AUI::ControlSetText(status, "Name oder Ort eingeben") : EndIf
+  EndSelect
+EndIf
+```
+
+`#Event_Submit` kommt einmal je Tastendruck, im Zahlenfeld erst nach dem `#Event_Change` für einen neuen Wert. `#Event_Focus` kommt, wenn der
+Benutzer bei einem Control ankommt, das die Tastatur vorher nicht hatte. Was der Klick oder die Taste dort auslöst, meldet sich danach. Verlässt er ein
+Zahlenfeld, kommt dessen `#Event_Change` noch davor.
+
+| Was geschieht | `#Event_Focus` |
+|---|---|
+| Klick, Tab, Pfeiltasten im Optionsfeld, Strg+Tab in Reitern, Alt+Buchstabe, Screenreader | ja |
+| `ControlFocus`; das Programm versteckt oder sperrt das Control mit dem Fokus oder gibt es frei | nein, `ViewGetFocus` nennt das neue |
+| Wechsel zu einem Gadget | nein, das meldet PureBasic mit `#PB_EventType_Focus` |
+| zurück aus einem Gadget oder einer anderen View | ja, auch auf dasselbe Control |
+| Rückkehr ins Fenster, zum Beispiel aus einem Dialog | nein |
+
 ## Framework
 
 @FUNCTIONS Init Shutdown LastError Version@
 
 ## View
 
-@FUNCTIONS ViewCreate ViewResize ViewSetZoom ViewGetZoom ViewEnableZoom ViewGetFocus ViewWindow ObjectFree@
+@FUNCTIONS ViewCreate ViewResize ViewSetZoom ViewGetZoom ViewEnableZoom ViewGetFocus ViewEnableFocus ViewEnableSubmit ViewWindow ObjectFree@
 
 ### Eine View als Bild
 
@@ -440,6 +469,8 @@ Windows deutsch eingestellt ist, sonst englisch; die Windows-Funktion `SetThread
 PureBasic mit `Import "kernel32.lib"`. Reiter, Listen und Tabellen
 melden sich auf Wunsch mit `#Event_Menu`, siehe `TabsEnableMenu` und `ListEnableMenu`. Bei allen anderen Controls bekommt das übergeordnete
 Fenster die Nachricht `#WM_CONTEXTMENU`. Dort lässt sich mit `MenuShow` ein eigenes Menü öffnen.
+
+Die Eingabetaste meldet sich mit `#Event_Submit`, wenn die View es mit `ViewEnableSubmit` erlaubt, siehe „Ereignisse“.
 
 `TextFieldReplace` fügt Text am Cursor ein oder ersetzt die Auswahl, auch im Editor. Anders als nach `ControlSetText` kann der Benutzer
 das mit Strg+Z zurücknehmen. So wird alles auf einmal ersetzt, als ein Schritt:
@@ -1545,6 +1576,7 @@ AUI::ControlSetText(status, "Gespeichert") ; wird vorgelesen
 | eigene Controls | mit `#Role_Button`, `#Role_Switch` und `#Role_Slider` wie Button, Schalter und Slider; mit `#Role_List` Pfeil auf und ab, Pos1, Ende und Eingabetaste; sonst was ihre Prozedur vorsieht |
 | Diagramm | wie Slider: von Stelle zu Stelle; bei waagerechten Balken gehen Pfeil ab und Bild ab nach unten; mit `ZoomEnable` dazu Plus, Minus und 0 |
 | Zahlenfeld | Pfeil auf und ab, Bild auf und ab; Eingabetaste übernimmt die getippte Zahl; sonst wie Textfeld |
+| Textfeld und Zahlenfeld, mit `ViewEnableSubmit` | Eingabetaste meldet `#Event_Submit` |
 | Liste | Pfeile, Bild auf und ab, Pos1, Ende; Tippen springt zum Eintrag, der so beginnt |
 | Liste mit Mehrfachauswahl | dazu Umschalt für einen Bereich, Strg zum Bewegen ohne zu wählen, Strg+Leertaste schaltet um, Strg+A wählt alle |
 | Tabelle | wie Liste, gesucht wird in der ersten Spalte; Pfeil links und rechts scrollen waagerecht |

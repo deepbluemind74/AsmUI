@@ -286,6 +286,8 @@ func win_OnLetter uses rbx, view:i, message:l, wparam:i, lparam:i
   mov    rcx,[rax+WIDGET.view]
   cmp    [rcx+VIEW.active],0                     ; das Fenster nimmt den Fokus gerade nicht an
   je     .done
+  fastcall win_NoteFocus,rcx,1
+  fastcall wgt_Get,[wparam]
   fastcall scr_Reveal,rax
   cmp    [lparam],0
   je     .done

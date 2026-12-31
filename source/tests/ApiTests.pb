@@ -50,6 +50,7 @@ CheckQuad(AUI::PaintSetFont(font), 0, "PaintSetFont außerhalb von #Custom_Paint
 CheckQuad(AUI::ControlSetText(control, "Neuer Text"), 1, "ControlSetText")
 CheckQuad(AUI::ControlResize(control, 0, 20, 90, 20), 1, "ControlResize")
 CheckQuad(AUI::ControlFocus(control), 1, "ControlFocus") : CheckQuad(AUI::ViewGetFocus(view), control, "ViewGetFocus") ; ausführlich in FocusTests.pb
+CheckQuad(AUI::ViewEnableFocus(view, #True), 1, "ViewEnableFocus") : CheckQuad(AUI::ViewEnableSubmit(view, #True), 1, "ViewEnableSubmit") : AUI::ViewEnableFocus(view, #False) : AUI::ViewEnableSubmit(view, #False)
 CheckQuad(AUI::ControlEnable(control, #False), 1, "ControlEnable")
 CheckQuad(AUI::ControlShow(control, #False), 1, "ControlShow")
 CheckQuad(AUI::ControlFocus(control), 0, "ControlFocus, versteckt")

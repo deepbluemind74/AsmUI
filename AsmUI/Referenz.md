@@ -1,4 +1,4 @@
-# AsmUI 1.10.0 – Referenz
+# AsmUI 1.11.0 – Referenz
 
 AsmUI zeichnet moderne Controls in normale PureBasic-Fenster. Es gehört zum Programm, eine DLL ist
 nicht nötig. Voraussetzung: PureBasic 6.50 x64 mit ASM- oder C-Backend, Windows 10 oder neuer. Für C, C# und andere
@@ -104,6 +104,37 @@ Programm selbst setzt. Eine Ausnahme ist `#Event_Theme`, siehe „Hoher Kontrast
 | `#Event_Drop` | der Benutzer hat etwas abgelegt, EventData() ist das Ziel |
 | `#Event_Drag` | der Benutzer will etwas ziehen, EventData() ist die Quelle |
 | `#Event_Menu` | der Benutzer will ein Kontextmenü, EventData() ist die Seite des Reiters, die Liste oder die Tabelle |
+| `#Event_Submit` | Eingabetaste in einem Textfeld oder Zahlenfeld, nur nach ViewEnableSubmit |
+| `#Event_Focus` | der Benutzer ist zu einem anderen Control gewechselt, nur nach ViewEnableFocus |
+
+**Eingabetaste und Fokus (seit 1.11).** Zwei Ereignisse sind am Anfang aus, jede View schaltet sie für sich ein:
+
+```purebasic
+AUI::ViewEnableSubmit(view, #True)
+AUI::ViewEnableFocus(view, #True)
+
+; in der Ereignisschleife
+If event = AUI::#Event
+  Select EventType()
+    Case AUI::#Event_Submit             ; Eingabetaste in einem Textfeld oder Zahlenfeld
+      If EventData() = suchfeld : Debug "Suche nach " + AUI::ControlGetText(suchfeld) : EndIf
+    Case AUI::#Event_Focus              ; der Benutzer ist jetzt in diesem Control
+      If EventData() = suchfeld : AUI::ControlSetText(status, "Name oder Ort eingeben") : EndIf
+  EndSelect
+EndIf
+```
+
+`#Event_Submit` kommt einmal je Tastendruck, im Zahlenfeld erst nach dem `#Event_Change` für einen neuen Wert. `#Event_Focus` kommt, wenn der
+Benutzer bei einem Control ankommt, das die Tastatur vorher nicht hatte. Was der Klick oder die Taste dort auslöst, meldet sich danach. Verlässt er ein
+Zahlenfeld, kommt dessen `#Event_Change` noch davor.
+
+| Was geschieht | `#Event_Focus` |
+|---|---|
+| Klick, Tab, Pfeiltasten im Optionsfeld, Strg+Tab in Reitern, Alt+Buchstabe, Screenreader | ja |
+| `ControlFocus`; das Programm versteckt oder sperrt das Control mit dem Fokus oder gibt es frei | nein, `ViewGetFocus` nennt das neue |
+| Wechsel zu einem Gadget | nein, das meldet PureBasic mit `#PB_EventType_Focus` |
+| zurück aus einem Gadget oder einer anderen View | ja, auch auf dasselbe Control |
+| Rückkehr ins Fenster, zum Beispiel aus einem Dialog | nein |
 
 ## Framework
 
@@ -252,8 +283,9 @@ EndIf
 
 Sagt, welches Control der View gerade die Tastatur hat. Ob es sie durch Klick, Tab oder ControlFocus bekam, ist gleich.
 Bei Reitern ist es das Handle aus TabsCreate, ein Control auf einer Seite nennt sich selbst. Hat ein Gadget, eine andere
-View oder ein anderes Programm die Tastatur, ist es 0. Ein Ereignis für den Wechsel gibt es nicht. Wer zum Beispiel um
-ein Feld ohne Rahmen einen eigenen zeichnet, fragt in einem Timer nach und zeichnet nur bei einer Änderung neu.
+View oder ein anderes Programm die Tastatur, ist es 0. Wechselt der Benutzer selbst das Control, meldet das auf Wunsch
+#Event_Focus, siehe ViewEnableFocus. Wer um ein Feld ohne Rahmen einen eigenen zeichnet, will auch wissen, wann es die
+Tastatur verliert: Er fragt in einem Timer nach und zeichnet nur bei einer Änderung neu.
 
 **Ausgabe:** Handle des Controls, 0 = keines, auch bei Fehler
 
@@ -262,6 +294,50 @@ ein Feld ohne Rahmen einen eigenen zeichnet, fragt in einem Timer nach und zeich
 If AUI::ViewGetFocus(view) <> fokus
   fokus = AUI::ViewGetFocus(view)
   AUI::CustomRedraw(anzeige)                     ; Farbe des eigenen Rahmens
+EndIf
+```
+
+### ViewEnableFocus
+
+`Ergebnis.l = AUI::ViewEnableFocus(view.i, on.l)`
+
+Meldet mit #Event_Focus, wenn der Benutzer in der View zu einem anderen Control wechselt (on <> 0), am Anfang ist es aus.
+Das geht mit Klick, Tab, Pfeiltasten, Alt+Buchstabe oder einem Screenreader. EventData() ist das neue Control, bei Reitern
+das Handle aus TabsCreate. Nach ControlFocus kommt nichts, auch nicht, wenn das Programm das Control mit dem Fokus versteckt,
+sperrt oder freigibt, und nicht, wenn das Fenster wieder nach vorn kommt. Geht der Benutzer zu einem Gadget, meldet
+das PureBasic; kommt er von dort zurück, meldet sich auch dasselbe Control wieder.
+
+**Ausgabe:** 1, bei Fehler 0
+
+```purebasic
+AUI::ViewEnableFocus(view, #True)
+
+; in der Hauptschleife
+If EventType() = AUI::#Event_Focus
+  Select EventData()                             ; Hilfe zu dem Control, in dem er jetzt ist
+    Case name   : AUI::ControlSetText(status, "Vor- und Nachname")
+    Case button : AUI::ControlSetText(status, "Speichert die Eingaben")
+  EndSelect
+EndIf
+```
+
+### ViewEnableSubmit
+
+`Ergebnis.l = AUI::ViewEnableSubmit(view.i, on.l)`
+
+Meldet die Eingabetaste in Textfeldern und Zahlenfeldern der View mit #Event_Submit (on <> 0), am Anfang ist es aus.
+EventData() ist das Feld. Das Ereignis kommt einmal je Tastendruck, auch wenn der Benutzer die Taste hält. Ein Zahlenfeld
+übernimmt vorher die getippte Zahl; ändert sich dabei sein Wert, kommt #Event_Change zuerst. Im Editor bleibt die
+Eingabetaste eine neue Zeile. Hat das Fenster mit AddKeyboardShortcut selbst ein Kürzel für sie, geht das vor.
+
+**Ausgabe:** 1, bei Fehler 0
+
+```purebasic
+AUI::ViewEnableSubmit(view, #True)
+
+; in der Hauptschleife
+If EventType() = AUI::#Event_Submit And EventData() = name
+  Debug AUI::ControlGetText(name)                ; dasselbe wie ein Klick auf den Button daneben
 EndIf
 ```
 
@@ -2023,6 +2099,8 @@ Windows deutsch eingestellt ist, sonst englisch; die Windows-Funktion `SetThread
 PureBasic mit `Import "kernel32.lib"`. Reiter, Listen und Tabellen
 melden sich auf Wunsch mit `#Event_Menu`, siehe `TabsEnableMenu` und `ListEnableMenu`. Bei allen anderen Controls bekommt das übergeordnete
 Fenster die Nachricht `#WM_CONTEXTMENU`. Dort lässt sich mit `MenuShow` ein eigenes Menü öffnen.
+
+Die Eingabetaste meldet sich mit `#Event_Submit`, wenn die View es mit `ViewEnableSubmit` erlaubt, siehe „Ereignisse“.
 
 `TextFieldReplace` fügt Text am Cursor ein oder ersetzt die Auswahl, auch im Editor. Anders als nach `ControlSetText` kann der Benutzer
 das mit Strg+Z zurücknehmen. So wird alles auf einmal ersetzt, als ein Schritt:
@@ -4427,6 +4505,7 @@ AUI::ControlSetText(status, "Gespeichert")       ; ein Screenreader liest das vo
 | eigene Controls | mit `#Role_Button`, `#Role_Switch` und `#Role_Slider` wie Button, Schalter und Slider; mit `#Role_List` Pfeil auf und ab, Pos1, Ende und Eingabetaste; sonst was ihre Prozedur vorsieht |
 | Diagramm | wie Slider: von Stelle zu Stelle; bei waagerechten Balken gehen Pfeil ab und Bild ab nach unten; mit `ZoomEnable` dazu Plus, Minus und 0 |
 | Zahlenfeld | Pfeil auf und ab, Bild auf und ab; Eingabetaste übernimmt die getippte Zahl; sonst wie Textfeld |
+| Textfeld und Zahlenfeld, mit `ViewEnableSubmit` | Eingabetaste meldet `#Event_Submit` |
 | Liste | Pfeile, Bild auf und ab, Pos1, Ende; Tippen springt zum Eintrag, der so beginnt |
 | Liste mit Mehrfachauswahl | dazu Umschalt für einen Bereich, Strg zum Bewegen ohne zu wählen, Strg+Leertaste schaltet um, Strg+A wählt alle |
 | Tabelle | wie Liste, gesucht wird in der ersten Spalte; Pfeil links und rechts scrollen waagerecht |

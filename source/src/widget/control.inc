@@ -537,6 +537,9 @@ api ControlFocus:l, control:i
   fastcall wgt_Get,[control]
   test   rax,rax
   jz     .failed
+  mov    rcx,[rax+WIDGET.view]
+  fastcall win_NoteFocus,rcx,0
+  fastcall wgt_Get,[control]
   mov    rax,[rax+WIDGET.view]
   cmp    [rax+VIEW.active],0
   je     .refused

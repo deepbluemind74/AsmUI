@@ -6,7 +6,6 @@
 ; direkt zur View oder zum Scrollbereich.
 
 extrn '__imp_CharUpperW' as CharUpperW:qword
-extrn '__imp_GetFocus' as GetFocus:qword
 
 ACC_NONE = -1                                    ; diese Eigenschaft gibt es hier nicht
 
@@ -1362,6 +1361,11 @@ func acc_SetFocus uses rbx rsi, request:i, item:i
   mov    rcx,[rbx+WIDGET.view]
   cmp    [rcx+VIEW.active],0
   je     .refused
+  cmp    [rcx+VIEW.lent],0                       ; UIA gibt den Fokus zuerst dem Fenster. Kam er dabei aus einem Gadget,
+  je     .note                                   ; ist auch das Control von vorhin wieder ein neues
+  mov    [rcx+VIEW.known],0
+.note:
+  fastcall win_NoteFocus,rcx,1
   fastcall scr_Reveal,rbx
   test   esi,esi
   js     .done

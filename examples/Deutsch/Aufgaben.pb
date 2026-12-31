@@ -85,6 +85,7 @@ dark = AUI::MenuAdd(menu, "Dunkles Design")
 AUI::DragEnable(tasks, #True)
 AUI::DropEnable(tasks, AUI::#Drop_Private)
 AUI::ListEnableMenu(tasks, #True) ; Rechtsklick, Menütaste und Umschalt+F10
+AUI::ViewEnableSubmit(view, #True) ; Eingabetaste im Textfeld
 
 AUI::ControlSetTooltip(add, "Hängt die Aufgabe unten an die Liste an")
 AUI::ControlSetTooltip(priority, "Wie wichtig ist die neue Aufgabe?")
@@ -102,14 +103,16 @@ Repeat
   Select WaitWindowEvent()
     Case AUI::#Event
       Select EventData()
-        Case add
-          text$ = Trim(AUI::ControlGetText(field))
-          If text$
-            AUI::ListAdd(tasks, AUI::ControlGetText(priority) + ": " + text$)
-            AUI::ControlSetValue(tasks, AUI::ListCount(tasks) - 1) ; wählt sie und scrollt hin
-            AUI::ControlSetText(field, "")
+        Case add, field
+          If EventType() <> AUI::#Event_Change ; also ein Klick auf den Button oder die Eingabetaste im Feld
+            text$ = Trim(AUI::ControlGetText(field))
+            If text$
+              AUI::ListAdd(tasks, AUI::ControlGetText(priority) + ": " + text$)
+              AUI::ControlSetValue(tasks, AUI::ListCount(tasks) - 1) ; wählt sie und scrollt hin
+              AUI::ControlSetText(field, "")
+            EndIf
+            AUI::ControlFocus(field)
           EndIf
-          AUI::ControlFocus(field)
         Case tasks
           Select EventType()
             Case AUI::#Event_Menu

@@ -178,6 +178,7 @@ func opt_Event uses rbx rsi, control:i, event:l, a:i, b:i
   cmp    rax,rbx
   je     .used
   fastcall win_SetFocus,[rbx+WIDGET.view],rsi
+  fastcall win_NoteFocus,[rbx+WIDGET.view],1
   fastcall scr_Reveal,rsi
   fastcall ctl_Change,rsi,1
 .used:

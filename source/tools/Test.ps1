@@ -112,6 +112,8 @@ $variants = @(
     @{ Test = 'MixTests'; Suffix = '';        Title = '';                            Options = '/DPIWINDOWAWARE' }
     @{ Test = 'PhotoTests'; Suffix = '';      Title = '';                            Options = '/DPIWINDOWAWARE' }
     @{ Test = 'FocusTests'; Suffix = '';      Title = '';                            Options = '/DPIWINDOWAWARE' }
+    @{ Test = 'FocusEventTests'; Suffix = ''; Title = '';                            Options = '/DPIWINDOWAWARE' }
+    @{ Test = 'SubmitTests'; Suffix = '';     Title = '';                            Options = '/DPIWINDOWAWARE' }
     @{ Test = 'TabTests'; Suffix = '';        Title = '';                            Options = '/DPIWINDOWAWARE' }
     @{ Test = 'TabMoveTests'; Suffix = '';    Title = '';                            Options = '/DPIWINDOWAWARE' }
     @{ Test = 'TabMenuTests'; Suffix = '';    Title = '';                            Options = '/DPIWINDOWAWARE' }

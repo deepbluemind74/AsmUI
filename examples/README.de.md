@@ -14,7 +14,7 @@ Eine Datei in der PureBasic-IDE öffnen und mit F5 starten. Die Programme finden
 | `AlleControls.pb` | jedes Control zum Ausprobieren, Reiter oben oder links |
 | `Formular.pb` | ein Formular aus Zeilen und Spalten, das mit dem Fenster wächst, helles und dunkles Design, Alt+Buchstabe |
 | `Einstellungen.pb` | eine Seite mit Einstellungen im Scrollbereich, Design und Akzentfarbe |
-| `Aufgaben.pb` | eine Aufgabenliste mit ComboBox, Kontextmenü, Tooltips und Umordnen mit Drag-and-drop |
+| `Aufgaben.pb` | eine Aufgabenliste mit ComboBox, Eingabetaste im Textfeld, Kontextmenü, Tooltips und Umordnen mit Drag-and-drop |
 | `Dateien.pb` | Menüleiste mit Untermenüs, Liste mit Bildern und Mehrfachauswahl, Dateien aus dem Explorer |
 | `Tabelle.pb` | eine Tabelle, deren Spalten sich sortieren und ziehen lassen, Ändern und Entfernen von Zeilen |
 | `Notizen.pb` | ein mehrzeiliger Editor mit Menüleiste, Laden und Speichern, dazu ein Protokoll |

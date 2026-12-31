@@ -14,7 +14,7 @@ Open a file in the PureBasic IDE and start it with F5. The programs find the lib
 | `AllControls.pb` | every control to try out, tabs at the top or on the left |
 | `Form.pb` | a form with rows and columns that grows with the window, light and dark theme, Alt+letter |
 | `Settings.pb` | a settings page with a scroll area, theme and accent color |
-| `Tasks.pb` | a task list with combo box, context menu, tooltips and reordering by drag and drop |
+| `Tasks.pb` | a task list with combo box, Enter in the text field, context menu, tooltips and reordering by drag and drop |
 | `Files.pb` | menu bar with submenus, a list with pictures and multiple selection, files dropped from Explorer |
 | `Table.pb` | a table whose columns can be sorted and resized, changing and removing rows |
 | `Notes.pb` | a multi-line editor with menu bar, loading and saving, and a log |

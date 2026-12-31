@@ -368,5 +368,5 @@ AUI::ObjectFree(a)
 For k = 0 To 5 : AUI::ControlFocus(Create(k, 10, 10 + k * 40, 200, 30)) : Next : Shot()
 CheckQuad(AUI::Shutdown(), 0, "Shutdown mit allen Controls: kein Leck")
 
-CheckAllFunctions("ControlGetX,ControlGetY,ControlGetWidth,ControlGetHeight,ControlGetVisible,ViewEnableZoom,Font,ControlSetFont,ViewSetZoom,ViewGetZoom,ViewGetFocus,Animation,Drop,Drag,ViewSetAccessKeys,ControlSetAccessible,Custom,Paint,Path,Outline,Tabs,Group,NumberField,Knob,ControlSetAccessible,List,Combo,Menu,ControlSetTooltip,ControlReveal,ScrollArea,Option,Board,Image,Picture,ControlSetPicture,ErrorSet,Test,Row,Column,Layout,Theme,TextField,Version,Event,ViewResize,ControlTextPointer,Table,ControlSetScrollX,ControlGetScrollX,Editor") ; FieldTests.pb, SvgTests.pb
+CheckAllFunctions("ControlGetX,ControlGetY,ControlGetWidth,ControlGetHeight,ControlGetVisible,ViewEnable,Font,ControlSetFont,ViewSetZoom,ViewGetZoom,ViewGetFocus,Animation,Drop,Drag,ViewSetAccessKeys,ControlSetAccessible,Custom,Paint,Path,Outline,Tabs,Group,NumberField,Knob,ControlSetAccessible,List,Combo,Menu,ControlSetTooltip,ControlReveal,ScrollArea,Option,Board,Image,Picture,ControlSetPicture,ErrorSet,Test,Row,Column,Layout,Theme,TextField,Version,Event,ViewResize,ControlTextPointer,Table,ControlSetScrollX,ControlGetScrollX,Editor") ; FieldTests.pb, SvgTests.pb
 TestEnd()

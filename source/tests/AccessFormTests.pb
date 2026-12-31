@@ -67,6 +67,16 @@ Clicks = 0 : CheckText(Act(i, "invoke"), "ok", "Schließen") : CheckEvents(1, AU
 CheckText(Tree(eTabs), "Tab Einstellungen[TabItem Zweite,TabItem Erste,Button " + a$ + ",Pane Erste[Button auf A]]", "verschoben") : CheckText(Get(eA, #UIA_PositionInSetPropertyId) + Get(eB, #UIA_PositionInSetPropertyId), "21", "neue Nummern") : CheckNews("Children Einstellungen", "verschoben")
 AUI::TabsSetClosable(tabs, 0) : CheckText(Get(i, #UIA_NamePropertyId), #Gone, "das Kreuz ist weg") : AUI::TabsMove(a, 0) : SkipNews() : Clicks = 0
 
+; --- #Event_Focus: Ein Screenreader handelt für den Benutzer ---
+
+Define gadget = StringGadget(1, 10, #High + 10, 100, 25, ""), eButtonA
+AUI::ControlSetValue(tabs, 0) : AUI::ControlEnable(number, 1) : AUI::TextFieldSetReadOnly(number, 0) : AUI::ControlFocus(buttonA) : Pump() : eButtonA = Find("auf A") : Clicks = 0
+CheckText(Act(eNumber, "focus"), "ok", "Fokus, ausgeschaltet") : CheckEvents(0, 0, 0, "Fokus, ausgeschaltet") : AUI::ViewEnableFocus(view, 1) : AUI::ControlFocus(buttonA) : CheckEvents(0, 0, 0, "ControlFocus")
+CheckText(Act(eNumber, "focus"), "ok", "Fokus") : CheckEvents(1, AUI::#Event_Focus, number, "Fokus") : CheckText(Act(eNumber, "focus"), "ok", "noch einmal") : CheckEvents(0, 0, 0, "noch einmal") : CheckText(Act(eButtonA, "focus"), "ok", "Button") : CheckEvents(1, AUI::#Event_Focus, buttonA, "Button")
+SetFocus_(gadget) : CheckEvents(0, 0, 0, "zum Gadget") : CheckText(Act(eButtonA, "focus"), "ok", "aus dem Gadget auf dasselbe Control") : CheckEvents(1, AUI::#Event_Focus, buttonA, "aus dem Gadget auf dasselbe Control")
+SetFocus_(gadget) : Pump() : CheckText(Act(eNumber, "focus"), "ok", "aus dem Gadget auf ein anderes") : CheckEvents(1, AUI::#Event_Focus, number, "aus dem Gadget auf ein anderes")
+AUI::ControlFocus(buttonA) : Pump() : Clicks = 0 : CheckText(Act(eB, "select"), "ok", "Reiter wählen, der Fokus war auf der Seite") : Pump() : CheckQuad(Clicks, 2, "Fokus und Änderung") : CheckQuad(AUI::ViewGetFocus(view), tabs, "der Reiter hat ihn") : Clicks = 0 : AUI::ViewEnableFocus(view, 0)
+
 ; --- Viele Aufrufe, Freigabe, Ende ---
 
 ok = #True : For i = 1 To 40 : If Act(eA, "select") + Act(eB, "select") <> "okok" : ok = #False : EndIf : Next : Check(ok, "40-mal hin und her") : SkipNews()

@@ -1,4 +1,4 @@
-﻿/* asmui.h - AsmUI 1.10.0 für C und C++, Windows x64
+﻿/* asmui.h - AsmUI 1.11.0 für C und C++, Windows x64
 
    Erzeugt von tools\Build.ps1. Jede Funktion heißt wie in Referenz.md, statt AUI::ButtonCreate() also
    AUI_ButtonCreate(), jede Konstante ebenso: AUI_Event_Click statt AUI::#Event_Click. Was für andere Sprachen anders
@@ -12,7 +12,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define AUI_VERSION 11000 /* muss zu AUI_Version() passen */
+#define AUI_VERSION 11100 /* muss zu AUI_Version() passen */
 
 #define AUI_ErrorCode_None 0 /* alles in Ordnung */
 #define AUI_ErrorCode_NotInitialized 1 /* Init() fehlt */
@@ -50,6 +50,8 @@
 #define AUI_Event_Drop 8 /* der Benutzer hat etwas abgelegt, handle ist das Ziel */
 #define AUI_Event_Drag 9 /* der Benutzer will etwas ziehen, handle ist die Quelle */
 #define AUI_Event_Menu 10 /* der Benutzer will ein Kontextmenü, handle ist die Seite des Reiters, die Liste oder die Tabelle */
+#define AUI_Event_Submit 11 /* Eingabetaste in einem Textfeld oder Zahlenfeld, nur nach ViewEnableSubmit */
+#define AUI_Event_Focus 12 /* der Benutzer ist zu einem anderen Control gewechselt, nur nach ViewEnableFocus */
 #define AUI_Landmark_None 0 /* kein Bereich */
 #define AUI_Landmark_Main 1 /* Hauptteil, davon nur einer je Fenster */
 #define AUI_Landmark_Navigation 2 /* Navigation */
@@ -316,6 +318,8 @@ __declspec(dllimport) int32_t AUI_ThemeSetColor(int32_t theme, int32_t index, in
 __declspec(dllimport) int32_t AUI_ThemeTitleBar(intptr_t window);
 __declspec(dllimport) int32_t AUI_Version(void);
 __declspec(dllimport) intptr_t AUI_ViewCreate(intptr_t parent, int32_t x, int32_t y, int32_t width, int32_t height);
+__declspec(dllimport) int32_t AUI_ViewEnableFocus(intptr_t view, int32_t on);
+__declspec(dllimport) int32_t AUI_ViewEnableSubmit(intptr_t view, int32_t on);
 __declspec(dllimport) int32_t AUI_ViewEnableZoom(intptr_t view, int32_t on);
 __declspec(dllimport) intptr_t AUI_ViewGetFocus(intptr_t view);
 __declspec(dllimport) int32_t AUI_ViewGetZoom(intptr_t view);

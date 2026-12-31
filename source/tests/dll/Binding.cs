@@ -234,6 +234,7 @@ static class Binding
         Equal(AUI.ControlResize(gui, 350, 150, 40, 20), 1, "Oberfläche verschieben");
         Equal(AUI.ControlGetX(gui) + "," + AUI.ControlGetY(gui) + "," + AUI.ControlGetWidth(gui) + "," + AUI.ControlGetHeight(gui) + "," + AUI.ControlGetVisible(gui), "350,150,40,20,1", "Lage und Sichtbarkeit");
         Equal(AUI.ViewEnableZoom(view, 1) + AUI.ViewEnableZoom(view, 0), 2, "ViewEnableZoom");
+        Equal(AUI.ViewEnableSubmit(view, 1) + AUI.ViewEnableSubmit(view, 0) + AUI.ViewEnableFocus(view, 1) + AUI.ViewEnableFocus(view, 0), 4, "ViewEnableSubmit und ViewEnableFocus");
         events.Clear();
         Click(view, 370, 160);
         Pump();

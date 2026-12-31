@@ -10,7 +10,7 @@ CompilerIf #PB_Compiler_OS <> #PB_OS_Windows Or #PB_Compiler_Processor <> #PB_Pr
 CompilerEndIf
 
 DeclareModule AUI
-  #Version = 11000 ; muss zu AUI::Version() passen, sonst stammen .pbi und .obj aus verschiedenen Builds
+  #Version = 11100 ; muss zu AUI::Version() passen, sonst stammen .pbi und .obj aus verschiedenen Builds
 
   ; Ergebnis von AUI::LastError()
   #ErrorCode_None = 0 ; alles in Ordnung
@@ -53,6 +53,8 @@ DeclareModule AUI
   #Event_Drop = #PB_EventType_FirstCustomValue + 8 ; der Benutzer hat etwas abgelegt, EventData() ist das Ziel
   #Event_Drag = #PB_EventType_FirstCustomValue + 9 ; der Benutzer will etwas ziehen, EventData() ist die Quelle
   #Event_Menu = #PB_EventType_FirstCustomValue + 10 ; der Benutzer will ein Kontextmenü, EventData() ist die Seite des Reiters, die Liste oder die Tabelle
+  #Event_Submit = #PB_EventType_FirstCustomValue + 11 ; Eingabetaste in einem Textfeld oder Zahlenfeld, nur nach ViewEnableSubmit
+  #Event_Focus = #PB_EventType_FirstCustomValue + 12 ; der Benutzer ist zu einem anderen Control gewechselt, nur nach ViewEnableFocus
 
   ; Flags für LabelCreate() und TableAddColumn(), Werte für ThemeSet(), ThemeSetColor() und ThemeGetColor()
   #Landmark_None = 0 ; kein Bereich
@@ -308,6 +310,8 @@ DeclareModule AUI
     ViewEnableZoom.l(view.i, on.l) As "AUI_ViewEnableZoom"
     ViewGetZoom.l(view.i) As "AUI_ViewGetZoom"
     ViewGetFocus.i(view.i) As "AUI_ViewGetFocus"
+    ViewEnableSubmit.l(view.i, on.l) As "AUI_ViewEnableSubmit"
+    ViewEnableFocus.l(view.i, on.l) As "AUI_ViewEnableFocus"
     ViewWindow.i(view.i) As "AUI_ViewWindow"
     ObjectFree.l(handle.i) As "AUI_ObjectFree"
     Version.l() As "AUI_Version"

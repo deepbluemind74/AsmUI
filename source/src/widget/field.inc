@@ -1449,6 +1449,26 @@ func fld_KeyDown uses rbx rsi rdi, field:i, key:i
   ret
 endp
 
+; Die Eingabetaste wurde gedrückt: Ein einzeiliges Feld meldet das, wenn die View es erlaubt. Die Taste selbst bleibt
+; unbenutzt, das Programm darf sie auch sehen.
+; Eingabe: flags = lParam von WM_KEYDOWN, zerstört: flüchtige Register
+func fld_Submit, field:i, flags:l
+  mov    rax,[rcx+OBJECT.class]
+  test   [rax+CTLCLASS.caps],CTL_LINES
+  jnz    .done
+  mov    rax,[rcx+WIDGET.view]
+  cmp    [rax+VIEW.submits],0
+  je     .done
+  bt     [flags],30                              ; Wiederholung einer gehaltenen Taste
+  jc     .done
+  fastcall fld_IsDown,VK_MENU                    ; AltGr, denn Alt allein kommt als WM_SYSKEYDOWN
+  test   eax,eax
+  jnz    .done
+  fastcall wgt_Post,[field],AUI_EVENT_SUBMIT
+.done:
+  ret
+endp
+
 ; Ein Zeichen wurde getippt. Zeichen außerhalb der ersten Ebene, zum Beispiel Emoji, kommen als zwei
 ; Nachrichten.
 ; Ausgabe: rax = 0, wenn das Feld es nicht benutzt, zerstört: flüchtige Register
@@ -1618,6 +1638,7 @@ func fld_Menu uses rbx rsi rdi r12, field:i, x:l, y:l, key:l
   mov    rbx,rax
   test   [rbx+WIDGET.flags],WGT_FOCUSED
   jz     .done
+  fastcall win_NoteFocus,[rbx+WIDGET.view],1
   fastcall fld_Finish,rbx
   cmp    [key],0
   jne    .at_caret
@@ -2033,6 +2054,10 @@ func fld_Event uses rbx, field:i, event:l, a:i, b:i
   jmp    .unused
 
 .key:
+  cmp    [a],VK_RETURN
+  jne    .no_return
+  fastcall fld_Submit,rbx,dword [b]
+.no_return:
   fastcall fld_KeyDown,rbx,[a]
   ret
 .char:

@@ -4,6 +4,12 @@
 
 Programme für eine frühere Version 1.x lassen sich mit jeder späteren unverändert übersetzen.
 
+## 1.11.0
+
+- Eingabetaste: Nach `ViewEnableSubmit` meldet sie in Textfeld und Zahlenfeld `#Event_Submit`, einmal je Tastendruck. Ein Zahlenfeld übernimmt vorher seinen Wert
+- Fokus: Nach `ViewEnableFocus` kommt `#Event_Focus`, wenn der Benutzer zu einem anderen Control wechselt, nicht bei `ControlFocus`
+- Ohne die beiden Funktionen bleibt alles wie bisher
+
 ## 1.10.0
 
 - Reiter links: Mit `TabsSetVertical` stehen die Reiter links untereinander, die Seite rechts daneben in der vollen Höhe

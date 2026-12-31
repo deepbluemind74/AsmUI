@@ -7,8 +7,8 @@
 #   code         ein Text oder Kommentar in einem Beispiel, steht nur hier, wenn er sich ändert
 #   name         ein Variablen- oder Prozedurname in einem Beispiel
 
-de # AsmUI 1.10.0 – Referenz
-en # AsmUI 1.10.0 – Reference
+de # AsmUI 1.11.0 – Referenz
+en # AsmUI 1.11.0 – Reference
 
 de AsmUI zeichnet moderne Controls in normale PureBasic-Fenster. Es gehört zum Programm, eine DLL ist nicht nötig. Voraussetzung: PureBasic 6.50 x64 mit ASM- oder C-Backend, Windows 10 oder neuer. Für C, C# und andere Sprachen gibt es `asmui.dll` und `asmui_svg.dll`, siehe „Andere Sprachen“.
 en AsmUI draws modern controls in ordinary PureBasic windows. It is linked into your program, no DLL is needed. Requirements: PureBasic 6.50 x64 with the ASM or C backend, Windows 10 or later. For C, C# and other languages there are `asmui.dll` and `asmui_svg.dll`, see "Other languages".
@@ -161,6 +161,36 @@ de | `#Event_Close` | der Benutzer will eine Seite schließen, EventData() ist d
 en | `#Event_Close` | the user wants to close a page, EventData() is the page |
 de | `#Event_Menu` | der Benutzer will ein Kontextmenü, EventData() ist die Seite des Reiters, die Liste oder die Tabelle |
 en | `#Event_Menu` | the user wants a context menu, EventData() is the page of the tab, the list or the table |
+
+de | `#Event_Submit` | Eingabetaste in einem Textfeld oder Zahlenfeld, nur nach ViewEnableSubmit |
+en | `#Event_Submit` | Enter in a text field or number field, only after ViewEnableSubmit |
+
+de | `#Event_Focus` | der Benutzer ist zu einem anderen Control gewechselt, nur nach ViewEnableFocus |
+en | `#Event_Focus` | the user has moved to a different control, only after ViewEnableFocus |
+
+de **Eingabetaste und Fokus (seit 1.11).** Zwei Ereignisse sind am Anfang aus, jede View schaltet sie für sich ein:
+en **Enter and focus (since 1.11).** Two events are off at first; each view turns them on for itself:
+
+de `#Event_Submit` kommt einmal je Tastendruck, im Zahlenfeld erst nach dem `#Event_Change` für einen neuen Wert. `#Event_Focus` kommt, wenn der Benutzer bei einem Control ankommt, das die Tastatur vorher nicht hatte. Was der Klick oder die Taste dort auslöst, meldet sich danach. Verlässt er ein Zahlenfeld, kommt dessen `#Event_Change` noch davor.
+en `#Event_Submit` is sent once per key press, in a number field only after the `#Event_Change` for a new value. `#Event_Focus` is sent when the user arrives at a control that did not have the keyboard before. Whatever the click or key triggers there is reported afterwards. When they leave a number field, its `#Event_Change` still comes before.
+
+de | Was geschieht | `#Event_Focus` |
+en | What happens | `#Event_Focus` |
+
+de | Klick, Tab, Pfeiltasten im Optionsfeld, Strg+Tab in Reitern, Alt+Buchstabe, Screenreader | ja |
+en | Click, Tab, arrow keys in radio buttons, Ctrl+Tab in tabs, Alt+letter, screen reader | yes |
+
+de | `ControlFocus`; das Programm versteckt oder sperrt das Control mit dem Fokus oder gibt es frei | nein, `ViewGetFocus` nennt das neue |
+en | `ControlFocus`; the program hides, disables or frees the control with the focus | no, `ViewGetFocus` returns the new one |
+
+de | Wechsel zu einem Gadget | nein, das meldet PureBasic mit `#PB_EventType_Focus` |
+en | Moving to a gadget | no, PureBasic reports that with `#PB_EventType_Focus` |
+
+de | zurück aus einem Gadget oder einer anderen View | ja, auch auf dasselbe Control |
+en | Back from a gadget or another view | yes, even to the same control |
+
+de | Rückkehr ins Fenster, zum Beispiel aus einem Dialog | nein |
+en | Returning to the window, for example from a dialog | no |
 
 de | `#Event_Move` | der Benutzer hat einen Reiter verschoben, EventData() ist seine Seite |
 en | `#Event_Move` | the user moved a tab, EventData() is its page |
@@ -716,6 +746,9 @@ en Shows a text field or an editor without its frame (on = 0) or with it again, 
 de Ein Rechtsklick, die Menütaste oder Umschalt+F10 öffnen im Textfeld ein Kontextmenü. Es ist deutsch, wenn Windows deutsch eingestellt ist, sonst englisch; die Windows-Funktion `SetThreadUILanguage` ändert das für das Programm, in PureBasic mit `Import "kernel32.lib"`. Reiter, Listen und Tabellen melden sich auf Wunsch mit `#Event_Menu`, siehe `TabsEnableMenu` und `ListEnableMenu`. Bei allen anderen Controls bekommt das übergeordnete Fenster die Nachricht `#WM_CONTEXTMENU`. Dort lässt sich mit `MenuShow` ein eigenes Menü öffnen.
 en A right click, the menu key or Shift+F10 opens a context menu in the text field. It is German if Windows is set to German, otherwise English; the Windows function `SetThreadUILanguage` changes this for the program, in PureBasic with `Import "kernel32.lib"`. Tabs, lists and tables send `#Event_Menu` on request, see `TabsEnableMenu` and `ListEnableMenu`. For all other controls the parent window receives the message `#WM_CONTEXTMENU`. There you can open your own menu with `MenuShow`.
 
+de Die Eingabetaste meldet sich mit `#Event_Submit`, wenn die View es mit `ViewEnableSubmit` erlaubt, siehe „Ereignisse“.
+en The Enter key sends `#Event_Submit` if the view allows it with `ViewEnableSubmit`, see "Events".
+
 de `TextFieldReplace` fügt Text am Cursor ein oder ersetzt die Auswahl, auch im Editor. Anders als nach `ControlSetText` kann der Benutzer das mit Strg+Z zurücknehmen. So wird alles auf einmal ersetzt, als ein Schritt:
 en `TextFieldReplace` inserts text at the cursor or replaces the selection, in an editor too. Unlike after `ControlSetText`, the user can undo this with Ctrl+Z. This is how to replace everything at once, as a single step:
 
@@ -1052,8 +1085,14 @@ en **Parameters:** percent = 25 to 400, initially 100; values below or above are
 de **Ausgabe:** Zoom der View in Prozent, bei Fehler 0
 en **Returns:** zoom of the view in percent, or 0 on error
 
-de Sagt, welches Control der View gerade die Tastatur hat. Ob es sie durch Klick, Tab oder ControlFocus bekam, ist gleich. Bei Reitern ist es das Handle aus TabsCreate, ein Control auf einer Seite nennt sich selbst. Hat ein Gadget, eine andere View oder ein anderes Programm die Tastatur, ist es 0. Ein Ereignis für den Wechsel gibt es nicht. Wer zum Beispiel um ein Feld ohne Rahmen einen eigenen zeichnet, fragt in einem Timer nach und zeichnet nur bei einer Änderung neu.
-en Tells which control of the view has the keyboard focus right now, no matter whether it came by a click, by Tab or by ControlFocus. For tabs it is the handle from TabsCreate; a control on a page is returned itself. If a gadget, another view or another program has the keyboard, it is 0. There is no event for the change. To draw your own frame around a field without one, for example, ask in a timer and redraw only when something has changed.
+de Sagt, welches Control der View gerade die Tastatur hat. Ob es sie durch Klick, Tab oder ControlFocus bekam, ist gleich. Bei Reitern ist es das Handle aus TabsCreate, ein Control auf einer Seite nennt sich selbst. Hat ein Gadget, eine andere View oder ein anderes Programm die Tastatur, ist es 0. Wechselt der Benutzer selbst das Control, meldet das auf Wunsch #Event_Focus, siehe ViewEnableFocus. Wer um ein Feld ohne Rahmen einen eigenen zeichnet, will auch wissen, wann es die Tastatur verliert: Er fragt in einem Timer nach und zeichnet nur bei einer Änderung neu.
+en Tells which control of the view has the keyboard focus right now, no matter whether it came by a click, by Tab or by ControlFocus. For tabs it is the handle from TabsCreate; a control on a page is returned itself. If a gadget, another view or another program has the keyboard, it is 0. When the user moves to a different control, #Event_Focus reports it on request, see ViewEnableFocus. To draw your own frame around a field without one, you also need to know when it loses the keyboard: ask in a timer and redraw only when something has changed.
+
+de Meldet mit #Event_Focus, wenn der Benutzer in der View zu einem anderen Control wechselt (on <> 0), am Anfang ist es aus. Das geht mit Klick, Tab, Pfeiltasten, Alt+Buchstabe oder einem Screenreader. EventData() ist das neue Control, bei Reitern das Handle aus TabsCreate. Nach ControlFocus kommt nichts, auch nicht, wenn das Programm das Control mit dem Fokus versteckt, sperrt oder freigibt, und nicht, wenn das Fenster wieder nach vorn kommt. Geht der Benutzer zu einem Gadget, meldet das PureBasic; kommt er von dort zurück, meldet sich auch dasselbe Control wieder.
+en Sends #Event_Focus when the user moves to a different control in the view (on <> 0); it is off at first. This can be by click, Tab, arrow keys, Alt+letter or a screen reader. EventData() is the new control, for tabs the handle from TabsCreate. Nothing is sent after ControlFocus, nor when the program hides, disables or frees the control with the focus, nor when the window comes back to the front. When the user goes to a gadget, PureBasic reports it; when they come back from there, even the same control is reported again.
+
+de Meldet die Eingabetaste in Textfeldern und Zahlenfeldern der View mit #Event_Submit (on <> 0), am Anfang ist es aus. EventData() ist das Feld. Das Ereignis kommt einmal je Tastendruck, auch wenn der Benutzer die Taste hält. Ein Zahlenfeld übernimmt vorher die getippte Zahl; ändert sich dabei sein Wert, kommt #Event_Change zuerst. Im Editor bleibt die Eingabetaste eine neue Zeile. Hat das Fenster mit AddKeyboardShortcut selbst ein Kürzel für sie, geht das vor.
+en Sends #Event_Submit for the Enter key in text fields and number fields of the view (on <> 0); it is off at first. EventData() is the field. The event is sent once per key press, even if the user holds the key. A number field accepts the typed number first; if this changes its value, #Event_Change is sent before. In an editor, Enter remains a new line. If the window has a shortcut of its own for the key, set with AddKeyboardShortcut, that takes precedence.
 
 de **Ausgabe:** Handle des Controls, 0 = keines, auch bei Fehler
 en **Returns:** handle of the control, 0 = none, also on error
@@ -2139,6 +2178,9 @@ en | Menu bar | Alt or F10 enters and leaves, Alt+letter opens a menu; inside, L
 
 de | Scrollbereich | Pfeile, auch links und rechts, wenn er waagerecht scrollt, Bild auf und ab, Pos1 und Ende, wenn das Control darin sie nicht selbst braucht |
 en | Scroll area | arrows, also left and right if it scrolls horizontally, Page Up and Page Down, Home and End, if the control inside does not need them itself |
+
+de | Textfeld und Zahlenfeld, mit `ViewEnableSubmit` | Eingabetaste meldet `#Event_Submit` |
+en | Text field and number field with `ViewEnableSubmit` | Enter sends `#Event_Submit` |
 
 de | Textfeld | Pfeile, Pos1, Ende, mit Strg wortweise, mit Umschalt auswählend; Strg+A, C, X, V, Z, Y; Menütaste |
 en | Text field | arrows, Home, End, by word with Ctrl, selecting with Shift; Ctrl+A, C, X, V, Z, Y; menu key |
@@ -3303,6 +3345,24 @@ en - **Double click:** The second quick click at the same spot sends `#Custom_Mo
 
 code Strg+Mausrad vergrößert und verkleinert
 en Ctrl+mouse wheel enlarges and shrinks
+
+code Eingabetaste in einem Textfeld oder Zahlenfeld
+en Enter in a text field or number field
+
+code Suche nach 
+en Search for 
+
+code der Benutzer ist jetzt in diesem Control
+en the user is now in this control
+
+code Name oder Ort eingeben
+en Enter a name or place
+
+code dasselbe wie ein Klick auf den Button daneben
+en the same as a click on the button beside it
+
+code Hilfe zu dem Control, in dem er jetzt ist
+en help for the control they are in now
 
 code in der Hauptschleife
 en in the main loop
